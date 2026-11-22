@@ -36,10 +36,7 @@ ID сессии — ID первой покупки; сделки одной да
 
 ## Калькуляторы и полнота данных
 
-`ClosedPositionSessionCalculator` строит сессии и интервалы количества. Фабрика выбирает отдельные файлы:
-`DefaultClosedSessionBondCalculator`, `FloaterClosedSessionBondCalculator` (через `BondCouponClassifier`),
-`ZoClosedSessionBondCalculator` (номинал USD/EUR/CNY, рублёвые торги). Сейчас все распределяют каждый купон
-по дням через `ClosedSessionCouponAccrualCalculator`; правила типов можно менять независимо.
+`ClosedPositionSessionCalculator` строит сессии и интервалы количества, затем передаёт их в `ClosedPositionBuilderFactory`. `DefaultClosedPositionBuilder` обрабатывает обычные и нераспознанные типы; общие денежные поля собирает `ClosedPositionResultAssembler`. Действующие расчёты флоатеров и ЗО пока подключены через адаптер к старому контракту купонного калькулятора. Все калькуляторы распределяют каждый купон по дням через `ClosedSessionCouponAccrualCalculator`; правила типов можно менять независимо.
 Для флоатеров при отсутствии `Value` и `ValueInRub` повторяется последняя известная сумма купона по длительности текущего периода; Default и ЗО fallback не используют.
 
 ЗО предпочитают `ValueInRub`. При совпадающих валютах используется `Value`; при разных — рублёвая сумма,

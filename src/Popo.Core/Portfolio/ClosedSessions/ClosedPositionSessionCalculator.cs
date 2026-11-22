@@ -135,47 +135,22 @@ public sealed class ClosedPositionSessionCalculator
         DateOnly endDate,
         DateTimeOffset calculatedAt)
     {
-        var calculator = new ClosedSessionBondCalculatorFactory().Create(instrument);
         var sessionInstrument = instrument with { Trades = session.Trades };
-        var coupon = calculator.CalculateCouponIncome(sessionInstrument, session.Holdings);
-        var amortization = new ClosedSessionAmortizationCalculator().Calculate(sessionInstrument, session.Holdings);
+        var input = new ClosedPositionBuildInput(
+            sessionInstrument,
+            session.Id,
+            session.StartDate,
+            endDate,
+            session.BoughtQuantity,
+            session.BoughtCleanAmount,
+            session.SoldCleanAmount,
+            session.Commission,
+            session.InvestedCapitalDays,
+            session.Holdings,
+            calculatedAt);
 
-        var bodyPnl = session.SoldCleanAmount + amortization.Amount - session.BoughtCleanAmount;
-        var totalPnl = bodyPnl + coupon.Amount - session.Commission;
-        var totalPnlPercent = session.BoughtCleanAmount > 0 ? totalPnl / session.BoughtCleanAmount * 100 : null;
-        var holdingDays = endDate.DayNumber - session.StartDate.DayNumber;
-        double? annualizedPnlPercent = session.InvestedCapitalDays > 0 && totalPnl.HasValue
-            ? totalPnl.Value * 365 / session.InvestedCapitalDays * 100
-            : null;
-        var incompleteReason = string.Join(" ",
-            new[] { coupon.IncompleteReason, amortization.IncompleteReason }
-                .Where(reason => !string.IsNullOrEmpty(reason)));
-
-        return new ClosedPositionSession(
-            Id: session.Id,
-            SecId: instrument.SecId,
-            BoardId: instrument.BoardId,
-            CurrencyId: instrument.CurrencyId,
-            ShortName: instrument.ShortName,
-            StartDate: session.StartDate,
-            EndDate: endDate,
-            HoldingDays: holdingDays,
-            BoughtQuantity: session.BoughtQuantity,
-            BoughtCleanAmount: session.BoughtCleanAmount,
-            SoldCleanAmount: session.SoldCleanAmount,
-            Commission: session.Commission.Round(),
-            AmortizationIncome: amortization.Amount.Round(),
-            BodyPnl: bodyPnl.Round(),
-            CouponIncome: coupon.Amount.Round(),
-            TotalPnl: totalPnl.Round(),
-            TotalPnlPercent: totalPnlPercent.Round(),
-            AnnualizedPnlPercent: annualizedPnlPercent.Round(),
-            IsComplete: coupon.Amount.HasValue && amortization.Amount.HasValue,
-            IncompleteReason: incompleteReason.Length > 0 ? incompleteReason : null,
-            CalculatorKind: calculator.Kind,
-            CalculatedAt: calculatedAt);
+        return new ClosedPositionBuilderFactory().Create(instrument).Build(input);
     }
-
     /// <summary>Хранит состояние одной сессии и согласованно изменяет количество, суммы и историю сделок.</summary>
     private sealed class Session(Guid id, DateOnly startDate)
     {

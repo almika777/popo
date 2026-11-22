@@ -41,3 +41,16 @@ public sealed record ClosedPositionSession(
     string? IncompleteReason, string CalculatorKind, DateTimeOffset CalculatedAt);
 
 public sealed record ClosedSessionIncome(double? Amount, string? IncompleteReason = null);
+
+public sealed record ClosedPositionBuildInput(
+    ClosedSessionInstrument Instrument,
+    Guid SessionId,
+    DateOnly StartDate,
+    DateOnly EndDate,
+    double BoughtQuantity,
+    double BoughtCleanAmount,
+    double SoldCleanAmount,
+    double Commission,
+    double InvestedCapitalDays,
+    IReadOnlyList<ClosedSessionHolding> Holdings,
+    DateTimeOffset CalculatedAt);
