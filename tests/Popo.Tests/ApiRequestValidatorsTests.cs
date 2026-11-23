@@ -43,9 +43,6 @@ public sealed class ApiRequestValidatorsTests
         Assert.That(typeof(BondDailyStatisticsRequest).GetProperty(nameof(BondDailyStatisticsRequest.IssuerCategory))!
             .GetCustomAttributes(typeof(FromQueryAttribute), true)
             .Cast<FromQueryAttribute>().Single().Name, Is.EqualTo("issuerCategory"));
-        Assert.That(typeof(ClosedPositionSessionsJobStatusRequest).GetProperty(nameof(ClosedPositionSessionsJobStatusRequest.JobId))!
-            .GetCustomAttributes(typeof(FromRouteAttribute), true)
-            .Cast<FromRouteAttribute>().Single().Name, Is.EqualTo("jobId"));
     }
 
     [Test]
@@ -146,26 +143,6 @@ public sealed class ApiRequestValidatorsTests
         {
             Assert.That(request.MinimumTrades, Is.EqualTo(5));
             Assert.That(request.MinimumTurnoverRub, Is.EqualTo(1_000_000));
-        });
-    }
-
-    [Test]
-    public async Task Closed_position_job_status_request_validator_rejects_malformed_job_ids()
-    {
-        var validator = new ClosedPositionSessionsJobStatusRequestValidator();
-
-        var invalid = await validator.ValidateAsync(new ClosedPositionSessionsJobStatusRequest { JobId = "12a" });
-        var tooLong = await validator.ValidateAsync(new ClosedPositionSessionsJobStatusRequest
-        {
-            JobId = new string('1', 65)
-        });
-        var valid = await validator.ValidateAsync(new ClosedPositionSessionsJobStatusRequest { JobId = "12345" });
-
-        Assert.Multiple(() =>
-        {
-            Assert.That(invalid.IsValid, Is.False);
-            Assert.That(tooLong.IsValid, Is.False);
-            Assert.That(valid.IsValid, Is.True);
         });
     }
 

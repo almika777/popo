@@ -8,9 +8,7 @@ public sealed class DefaultClosedPositionBuilder : IClosedPositionBuilder
     {
         var coupon = new ClosedSessionCouponAccrualCalculator()
             .Calculate(input.Instrument, input.Holdings);
-        var amortization = new ClosedSessionAmortizationCalculator()
-            .Calculate(input.Instrument, input.Holdings);
 
-        return ClosedPositionResultAssembler.Build(input, Kind, coupon, amortization);
+        return ClosedPositionResultAssembler.Build(input, Kind, coupon, new ClosedSessionIncome(0));
     }
 }

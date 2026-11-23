@@ -2,11 +2,11 @@ namespace Popo.Core.Portfolio.ClosedSessions;
 
 public sealed class ClosedPositionBuilderFactory
 {
-    public IClosedPositionBuilder Create(ClosedSessionInstrument instrument)
+    public IClosedPositionBuilder Create(ClosedSessionInstrument instrument) => instrument.BondType switch
     {
-        var calculator = new ClosedSessionBondCalculatorFactory().Create(instrument);
-        return calculator is DefaultClosedSessionBondCalculator
-            ? new DefaultClosedPositionBuilder()
-            : new ClosedSessionIncomeBuilderAdapter(calculator);
-    }
+        "Флоатер" or "Облигация с плавающим купоном" => new FloaterClosedPositionBuilder(),
+        "Валютная облигация" or "Валютные облигации" => new CurrencyClosedPositionBuilder(),
+        "Амортизируемая облигация" => new AmortizingClosedPositionBuilder(),
+        _ => new DefaultClosedPositionBuilder()
+    };
 }

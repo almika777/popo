@@ -63,3 +63,4 @@ cash-рекомендаций существует, но текущий ручн
 В Docker Compose по умолчанию используется контейнер `database` с volume `popo-postgres-data`.
 Оба host-а получают одну строку подключения через `ConnectionStrings__DefaultConnection`.
 Для внешней базы задайте полную `POPO_DB_CONNECTION_STRING` в `.env`.
+Backend и Jobs устанавливают корневой и промежуточный сертификаты НУЦ Минцифры из `certs/moex/` в системное хранилище CA контейнера для подключения к MOEX. При ротации сертификатов обновите файлы по [инструкции MOEX](https://www.moex.com/en/keeping-access-to-moex-services) и пересоберите образы.

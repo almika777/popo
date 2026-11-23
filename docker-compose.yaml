@@ -34,8 +34,11 @@ services:
 
         FROM mcr.microsoft.com/dotnet/aspnet:10.0
         WORKDIR /app
+        COPY certs/moex/russian_trusted_root_ca.crt /usr/local/share/ca-certificates/
+        COPY certs/moex/russian_trusted_sub_ca.crt /usr/local/share/ca-certificates/
         RUN apt-get update \
-            && apt-get install -y --no-install-recommends libgssapi-krb5-2 \
+            && apt-get install -y --no-install-recommends ca-certificates libgssapi-krb5-2 \
+            && update-ca-certificates \
             && rm -rf /var/lib/apt/lists/*
         COPY --from=build /app .
         ENV ASPNETCORE_HTTP_PORTS=8080
@@ -73,8 +76,11 @@ services:
 
         FROM mcr.microsoft.com/dotnet/aspnet:10.0
         WORKDIR /app
+        COPY certs/moex/russian_trusted_root_ca.crt /usr/local/share/ca-certificates/
+        COPY certs/moex/russian_trusted_sub_ca.crt /usr/local/share/ca-certificates/
         RUN apt-get update \
-            && apt-get install -y --no-install-recommends libgssapi-krb5-2 \
+            && apt-get install -y --no-install-recommends ca-certificates libgssapi-krb5-2 \
+            && update-ca-certificates \
             && rm -rf /var/lib/apt/lists/*
         COPY --from=build /app .
         ENV ASPNETCORE_HTTP_PORTS=8080
