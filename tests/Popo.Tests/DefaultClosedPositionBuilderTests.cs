@@ -8,11 +8,12 @@ namespace Popo.Tests;
 public sealed class DefaultClosedPositionBuilderTests
 {
     [TestCaseSource(nameof(ClosedPositionCases))]
-    public void Build_CalculatesClosedPosition(ClosedPositionBuildInput input, ClosedPositionSession expected)
+    public void Calculate_BuildsClosedPositionFromTrades(
+        ClosedSessionInstrument instrument, DateTimeOffset calculatedAt, ClosedPositionSession[] expected)
     {
-        var result = new DefaultClosedPositionBuilder().Build(input);
+        var results = new ClosedPositionSessionCalculator().Calculate(instrument, calculatedAt);
 
-        Assert.That(result, Is.EqualTo(expected));
+        Assert.That(results, Is.EqualTo(expected));
     }
 
     private static IEnumerable<TestCaseData> ClosedPositionCases()
@@ -35,14 +36,11 @@ public sealed class DefaultClosedPositionBuilderTests
                 "RU000A000001", "TQCB", "RUB", "Test bond", "RUB", "Фикс с известным купоном", "",
                 2, 1000, null, trades,
                 [new(startDate, startDate.AddDays(10), 22, null, "RUB")], [], []);
-            var input = new ClosedPositionBuildInput(
-                instrument, sessionId, startDate, endDate,
-                2, 2000, 2200, 4, 10010, [new(startDate, endDate, 2)], calculatedAt);
             var expected = new ClosedPositionSession(
                 sessionId, "RU000A000001", "TQCB", "RUB", "Test bond", startDate, endDate, 5,
                 2, 2000, 2200, 4, 0, 200, 22, 218, 10.9, 794.91, true, null, "Default", calculatedAt);
 
-            yield return new TestCaseData(input, expected).SetName("Build_CompleteFixedCouponSession");
+            yield return new TestCaseData(instrument, calculatedAt, new[] { expected }).SetName("Calculate_CompleteFixedCouponSession");
         }
 
         {
@@ -69,14 +67,11 @@ public sealed class DefaultClosedPositionBuilderTests
                 12, 1000, null, trades,
                 [new(startDate, secondCouponStartDate, 30, null, "RUB"),
                  new(secondCouponStartDate, secondCouponEndDate, 30, null, "RUB")], [], []);
-            var input = new ClosedPositionBuildInput(
-                instrument, sessionId, startDate, endDate, 10, 10000, 11000, 20, 380380,
-                [new(startDate, partialSaleDate, 10), new(partialSaleDate, endDate, 6)], calculatedAt);
             var expected = new ClosedPositionSession(
                 sessionId, "RU000A000002", "TQCB", "RUB", "Partial sale bond", startDate, endDate, 50,
                 10, 10000, 11000, 20, 0, 1000, 380, 1360, 13.6, 130.5, true, null, "Default", calculatedAt);
 
-            yield return new TestCaseData(input, expected).SetName("Build_PartialSaleAccruesCouponOnRemainingQuantity");
+            yield return new TestCaseData(instrument, calculatedAt, new[] { expected }).SetName("Calculate_PartialSaleAccruesCouponOnRemainingQuantity");
         }
         {
             // Покупка 10 бумаг, через 10 дней докупка 5, ещё через 20 дней продажа всех 15.
@@ -98,14 +93,11 @@ public sealed class DefaultClosedPositionBuilderTests
             var instrument = new ClosedSessionInstrument(
                 "RU000A000003", "TQCB", "RUB", "Additional purchase bond", "RUB", "Фикс с известным купоном", "",
                 12, 1000, null, trades, [new(startDate, endDate, 30, null, "RUB")], [], []);
-            var input = new ClosedPositionBuildInput(
-                instrument, sessionId, startDate, endDate, 15, 15500, 18000, 30, 410400,
-                [new(startDate, additionalPurchaseDate, 10), new(additionalPurchaseDate, endDate, 15)], calculatedAt);
             var expected = new ClosedPositionSession(
                 sessionId, "RU000A000003", "TQCB", "RUB", "Additional purchase bond", startDate, endDate, 30,
                 15, 15500, 18000, 30, 0, 2500, 400, 2870, 18.52, 255.25, true, null, "Default", calculatedAt);
 
-            yield return new TestCaseData(input, expected).SetName("Build_AdditionalPurchaseAccruesCouponOnIncreasedQuantity");
+            yield return new TestCaseData(instrument, calculatedAt, new[] { expected }).SetName("Calculate_AdditionalPurchaseAccruesCouponOnIncreasedQuantity");
         }
         {
             // Покупка 10 бумаг на 20 дней; два известных купона дают 1 и 2 руб. в день.
@@ -129,14 +121,11 @@ public sealed class DefaultClosedPositionBuilderTests
                 12, 1000, null, trades,
                 [new(couponStartDate, nextCouponStartDate, 30, null, "RUB"),
                  new(nextCouponStartDate, nextCouponEndDate, 60, null, "RUB")], [], []);
-            var input = new ClosedPositionBuildInput(
-                instrument, sessionId, startDate, endDate, 10, 10000, 10500, 20, 200200,
-                [new(startDate, endDate, 10)], calculatedAt);
             var expected = new ClosedPositionSession(
                 sessionId, "RU000A000004", "TQCB", "RUB", "Changing coupon bond", startDate, endDate, 20,
                 10, 10000, 10500, 20, 0, 500, 300, 780, 7.8, 142.21, true, null, "Default", calculatedAt);
 
-            yield return new TestCaseData(input, expected).SetName("Build_UsesEachKnownCouponPeriod");
+            yield return new TestCaseData(instrument, calculatedAt, new[] { expected }).SetName("Calculate_UsesEachKnownCouponPeriod");
         }
 
         {
@@ -157,14 +146,11 @@ public sealed class DefaultClosedPositionBuilderTests
             var instrument = new ClosedSessionInstrument(
                 "RU000A000005", "TQCB", "RUB", "Loss bond", "RUB", "Фикс с известным купоном", "",
                 12, 1000, null, trades, [new(startDate, couponEndDate, 30, null, "RUB")], [], []);
-            var input = new ClosedPositionBuildInput(
-                instrument, sessionId, startDate, endDate, 10, 10000, 9000, 20, 100100,
-                [new(startDate, endDate, 10)], calculatedAt);
             var expected = new ClosedPositionSession(
                 sessionId, "RU000A000005", "TQCB", "RUB", "Loss bond", startDate, endDate, 10,
                 10, 10000, 9000, 20, 0, -1000, 100, -920, -9.2, -335.46, true, null, "Default", calculatedAt);
 
-            yield return new TestCaseData(input, expected).SetName("Build_AccountsForLossAndBothCommissions");
+            yield return new TestCaseData(instrument, calculatedAt, new[] { expected }).SetName("Calculate_AccountsForLossAndBothCommissions");
         }
 
         {
@@ -185,13 +171,105 @@ public sealed class DefaultClosedPositionBuilderTests
             var instrument = new ClosedSessionInstrument(
                 "RU000A000006", "TQCB", "RUB", "Same day bond", "RUB", "Фикс с известным купоном", "",
                 12, 1000, null, trades, [new(couponStartDate, couponEndDate, 30, null, "RUB")], [], []);
-            var input = new ClosedPositionBuildInput(
-                instrument, sessionId, tradeDate, tradeDate, 2, 2000, 2100, 4, 0, [], calculatedAt);
             var expected = new ClosedPositionSession(
                 sessionId, "RU000A000006", "TQCB", "RUB", "Same day bond", tradeDate, tradeDate, 0,
                 2, 2000, 2100, 4, 0, 100, 0, 96, 4.8, null, true, null, "Default", calculatedAt);
 
-            yield return new TestCaseData(input, expected).SetName("Build_SameDayTradeHasNoCouponOrAnnualizedReturn");
+            yield return new TestCaseData(instrument, calculatedAt, new[] { expected }).SetName("Calculate_SameDayTradeHasNoCouponOrAnnualizedReturn");
+        }
+        {
+            // 10 бумаг по 1000 руб., НКД покупки 100 руб. на бумагу; затем продажа 4 и 6 бумаг.
+            // Тело 1000, купон 380, комиссии 20, итог 1360, доходность 13.6%.
+            // Капитал-дни: (10000 + 1000 НКД + 10 комиссии) × 20 + 6606 × 30 = 418380.
+            // Годовая оценка 118.65%; НКД сделок в денежный итог не входит.
+            var startDate = new DateOnly(2026, 6, 1);
+            var partialSaleDate = new DateOnly(2026, 6, 21);
+            var secondCouponStartDate = new DateOnly(2026, 7, 1);
+            var endDate = new DateOnly(2026, 7, 21);
+            var secondCouponEndDate = new DateOnly(2026, 7, 31);
+            var sessionId = Guid.Parse("81000000-0000-0000-0000-000000000001");
+            var calculatedAt = new DateTimeOffset(2026, 7, 22, 9, 30, 0, TimeSpan.FromHours(3));
+            var trades = new ClosedSessionTrade[]
+            {
+                new(sessionId, startDate, TradeSide.Buy, 10, 1000, 10, 100),
+                new(Guid.Parse("81000000-0000-0000-0000-000000000002"), partialSaleDate,
+                    TradeSide.Sell, 4, 1100, 4),
+                new(Guid.Parse("81000000-0000-0000-0000-000000000003"), endDate,
+                    TradeSide.Sell, 6, 1100, 6)
+            };
+            var instrument = new ClosedSessionInstrument(
+                "RU000A000081", "TQCB", "RUB", "Accrued interest bond", "RUB", "Фикс с известным купоном", "", 12, 1000, null,
+                trades, [new(startDate, secondCouponStartDate, 30, null, "RUB"),
+                         new(secondCouponStartDate, secondCouponEndDate, 30, null, "RUB")], [], []);
+            var expected = new ClosedPositionSession(
+                sessionId, "RU000A000081", "TQCB", "RUB", "Accrued interest bond", startDate, endDate, 50,
+                10, 10000, 11000, 20, 0, 1000, 380, 1360, 13.6, 118.65, true, null, "Default", calculatedAt);
+
+            yield return new TestCaseData(instrument, calculatedAt, new[] { expected })
+                .SetName("Calculate_PurchaseAccruedInterestIncludedInCapitalDaysAfterPartialSale");
+        }
+        {
+            // Продали весь остаток и в тот же день открыли новую позицию; затем закрыли и её.
+            // Первая сессия: тело 200, купон 20, комиссии 4, итог 216, годовых 358,04%.
+            // Вторая сессия: тело 100, купон 10, комиссии 2, итог 108, годовых 437,51%.
+            var startDate = new DateOnly(2026, 8, 1);
+            var reopenDate = new DateOnly(2026, 8, 11);
+            var endDate = new DateOnly(2026, 8, 21);
+            var couponEndDate = new DateOnly(2026, 8, 31);
+            var firstSessionId = Guid.Parse("91000000-0000-0000-0000-000000000001");
+            var secondSessionId = Guid.Parse("91000000-0000-0000-0000-000000000003");
+            var calculatedAt = new DateTimeOffset(2026, 8, 22, 9, 30, 0, TimeSpan.FromHours(3));
+            var trades = new ClosedSessionTrade[]
+            {
+                new(firstSessionId, startDate, TradeSide.Buy, 2, 1000, 2, 100),
+                new(Guid.Parse("91000000-0000-0000-0000-000000000002"), reopenDate, TradeSide.Sell, 2, 1100, 2),
+                new(secondSessionId, reopenDate, TradeSide.Buy, 1, 900, 1),
+                new(Guid.Parse("91000000-0000-0000-0000-000000000004"), endDate, TradeSide.Sell, 1, 1000, 1)
+            };
+            var instrument = new ClosedSessionInstrument(
+                "RU000A000091", "TQCB", "RUB", "Same-day reopening bond", "RUB", "Фикс с известным купоном", "", 12, 1000, null,
+                trades, [new(startDate, couponEndDate, 30, null, "RUB")], [], []);
+            var expected = new ClosedPositionSession[]
+            {
+                new(firstSessionId, "RU000A000091", "TQCB", "RUB", "Same-day reopening bond", startDate, reopenDate, 10,
+                    2, 2000, 2200, 4, 0, 200, 20, 216, 10.8, 358.04, true, null, "Default", calculatedAt),
+                new(secondSessionId, "RU000A000091", "TQCB", "RUB", "Same-day reopening bond", reopenDate, endDate, 10,
+                    1, 900, 1000, 2, 0, 100, 10, 108, 12, 437.51, true, null, "Default", calculatedAt)
+            };
+
+            yield return new TestCaseData(instrument, calculatedAt, expected).SetName("Calculate_ReopenedOnClosingDayCreatesSeparateSessions");
+        }
+        {
+            // Продали весь остаток, через 5 дней открыли новую позицию и потом закрыли её.
+            // Первая сессия: тело 200, купон 20, комиссии 4, итог 216, годовых 358,04%.
+            // Вторая сессия: тело 100, купон 10, комиссии 2, итог 108, годовых 437,51%.
+            var startDate = new DateOnly(2026, 9, 1);
+            var closeDate = new DateOnly(2026, 9, 11);
+            var reopenDate = new DateOnly(2026, 9, 16);
+            var endDate = new DateOnly(2026, 9, 26);
+            var couponEndDate = new DateOnly(2026, 10, 1);
+            var firstSessionId = Guid.Parse("a1000000-0000-0000-0000-000000000001");
+            var secondSessionId = Guid.Parse("a1000000-0000-0000-0000-000000000003");
+            var calculatedAt = new DateTimeOffset(2026, 9, 27, 9, 30, 0, TimeSpan.FromHours(3));
+            var trades = new ClosedSessionTrade[]
+            {
+                new(firstSessionId, startDate, TradeSide.Buy, 2, 1000, 2, 100),
+                new(Guid.Parse("a1000000-0000-0000-0000-000000000002"), closeDate, TradeSide.Sell, 2, 1100, 2),
+                new(secondSessionId, reopenDate, TradeSide.Buy, 1, 900, 1),
+                new(Guid.Parse("a1000000-0000-0000-0000-000000000004"), endDate, TradeSide.Sell, 1, 1000, 1)
+            };
+            var instrument = new ClosedSessionInstrument(
+                "RU000A0000A1", "TQCB", "RUB", "Later reopening bond", "RUB", "Фикс с известным купоном", "", 12, 1000, null,
+                trades, [new(startDate, couponEndDate, 30, null, "RUB")], [], []);
+            var expected = new ClosedPositionSession[]
+            {
+                new(firstSessionId, "RU000A0000A1", "TQCB", "RUB", "Later reopening bond", startDate, closeDate, 10,
+                    2, 2000, 2200, 4, 0, 200, 20, 216, 10.8, 358.04, true, null, "Default", calculatedAt),
+                new(secondSessionId, "RU000A0000A1", "TQCB", "RUB", "Later reopening bond", reopenDate, endDate, 10,
+                    1, 900, 1000, 2, 0, 100, 10, 108, 12, 437.51, true, null, "Default", calculatedAt)
+            };
+
+            yield return new TestCaseData(instrument, calculatedAt, expected).SetName("Calculate_ReopenedOnLaterDayCreatesSeparateSessions");
         }
     }
 }
