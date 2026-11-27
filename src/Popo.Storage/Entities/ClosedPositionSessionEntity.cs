@@ -6,14 +6,15 @@ public sealed class ClosedPositionSessionEntity
     public string SecId { get; set; } = string.Empty;
     public string BoardId { get; set; } = string.Empty;
     public string CurrencyId { get; set; } = string.Empty;
+    public string? ResultCurrencyId { get; set; }
     public string ShortName { get; set; } = string.Empty;
     public DateOnly StartDate { get; set; }
     public DateOnly EndDate { get; set; }
     public int HoldingDays { get; set; }
     public double BoughtQuantity { get; set; }
-    public double BoughtCleanAmount { get; set; }
-    public double SoldCleanAmount { get; set; }
-    public double Commission { get; set; }
+    public double? BoughtCleanAmount { get; set; }
+    public double? SoldCleanAmount { get; set; }
+    public double? Commission { get; set; }
     public double? AmortizationIncome { get; set; }
     public double? BodyPnl { get; set; }
     public double? CouponIncome { get; set; }

@@ -22,7 +22,7 @@ public sealed class ClosedPositionBuilderFactoryTests
         };
         var instrument = new ClosedSessionInstrument(
             "FACTORY-BOND", "TQCB", "RUB", "Factory bond", "RUB", bondType, "", 12, 1000, null,
-            trades, [new(startDate, startDate.AddDays(30), 30, null, "RUB")], [], []);
+            trades, [new(startDate, startDate.AddDays(30), 30, null, "RUB", startDate.AddDays(25))], [], []);
         var input = new ClosedPositionBuildInput(
             instrument, sessionId, startDate, endDate, 1, 1000, 1100, 0,
             [new(startDate, endDate, 1)], calculatedAt);
@@ -37,8 +37,8 @@ public sealed class ClosedPositionBuilderFactoryTests
             Assert.That(result.IsComplete, Is.EqualTo(available));
             if (available)
             {
-                Assert.That(result.CouponIncome, Is.EqualTo(10));
-                Assert.That(result.TotalPnl, Is.EqualTo(110));
+                Assert.That(result.CouponIncome, Is.EqualTo(expectedKind == "Currency" ? 0 : 10));
+                Assert.That(result.TotalPnl, Is.EqualTo(expectedKind == "Currency" ? 100 : 110));
                 Assert.That(result.IncompleteReason, Is.Null);
             }
             else
@@ -64,11 +64,11 @@ public sealed class ClosedPositionBuilderFactoryTests
             .SetName("Factory_Floater");
         yield return new TestCaseData("Облигация с плавающим купоном", typeof(FloaterClosedPositionBuilder), "Floater", true)
             .SetName("Factory_FloatingCouponBond");
-        yield return new TestCaseData("Валютная облигация", typeof(CurrencyClosedPositionBuilder), "Currency", false)
+        yield return new TestCaseData("Валютная облигация", typeof(CurrencyClosedPositionBuilder), "Currency", true)
             .SetName("Factory_CurrencyBond");
-        yield return new TestCaseData("Валютные облигации", typeof(CurrencyClosedPositionBuilder), "Currency", false)
+        yield return new TestCaseData("Валютные облигации", typeof(CurrencyClosedPositionBuilder), "Currency", true)
             .SetName("Factory_CurrencyBonds");
-        yield return new TestCaseData("Амортизируемая облигация", typeof(AmortizingClosedPositionBuilder), "Amortizing", false)
+        yield return new TestCaseData("Амортизируемая облигация", typeof(AmortizingClosedPositionBuilder), "Amortizing", true)
             .SetName("Factory_AmortizingBond");
         yield return new TestCaseData("Неизвестный тип", typeof(DefaultClosedPositionBuilder), "Default", true)
             .SetName("Factory_UnknownTypeUsesDefault");

@@ -5,14 +5,15 @@ export type ClosedPositionSession = {
   secId: string;
   boardId: string;
   currencyId: string;
+  resultCurrencyId: string;
   shortName: string;
   startDate: string;
   endDate: string;
   holdingDays: number;
   boughtQuantity: number;
-  boughtCleanAmount: number;
-  soldCleanAmount: number;
-  commission: number;
+  boughtCleanAmount: number | null;
+  soldCleanAmount: number | null;
+  commission: number | null;
   amortizationIncome: number | null;
   bodyPnl: number | null;
   couponIncome: number | null;

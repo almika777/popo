@@ -71,7 +71,7 @@ namespace Popo.Storage.Migrations
                         .HasPrecision(28, 8)
                         .HasColumnType("double precision");
 
-                    b.Property<double>("BoughtCleanAmount")
+                    b.Property<double?>("BoughtCleanAmount")
                         .HasPrecision(28, 8)
                         .HasColumnType("double precision");
 
@@ -86,7 +86,7 @@ namespace Popo.Storage.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<double>("Commission")
+                    b.Property<double?>("Commission")
                         .HasPrecision(28, 8)
                         .HasColumnType("double precision");
 
@@ -110,6 +110,9 @@ namespace Popo.Storage.Migrations
                     b.Property<bool>("IsComplete")
                         .HasColumnType("boolean");
 
+                    b.Property<string>("ResultCurrencyId")
+                        .HasColumnType("text");
+
                     b.Property<string>("SecId")
                         .IsRequired()
                         .HasColumnType("text");
@@ -118,7 +121,7 @@ namespace Popo.Storage.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<double>("SoldCleanAmount")
+                    b.Property<double?>("SoldCleanAmount")
                         .HasPrecision(28, 8)
                         .HasColumnType("double precision");
 

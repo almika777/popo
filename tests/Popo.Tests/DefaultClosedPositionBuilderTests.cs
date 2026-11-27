@@ -271,5 +271,31 @@ public sealed class DefaultClosedPositionBuilderTests
 
             yield return new TestCaseData(instrument, calculatedAt, expected).SetName("Calculate_ReopenedOnLaterDayCreatesSeparateSessions");
         }
+
+        {
+            // Дата фиксации не влияет на расчёт обычной бумаги: одинаковые купоны остаются одним периодом.
+            var startDate = new DateOnly(2026, 1, 1);
+            var endDate = new DateOnly(2026, 1, 6);
+            var sessionId = Guid.Parse("c1000000-0000-0000-0000-000000000001");
+            var calculatedAt = new DateTimeOffset(2026, 2, 1, 9, 30, 0, TimeSpan.FromHours(3));
+            var trades = new ClosedSessionTrade[]
+            {
+                new(sessionId, startDate, TradeSide.Buy, 2, 1_000, 2),
+                new(Guid.Parse("c1000000-0000-0000-0000-000000000002"), endDate, TradeSide.Sell, 2, 1_100, 2)
+            };
+            var coupons = new ClosedSessionCoupon[]
+            {
+                new(startDate, startDate.AddDays(10), 22, null, "RUB", null),
+                new(startDate, startDate.AddDays(10), 22, null, "RUB", startDate.AddDays(8))
+            };
+            var instrument = new ClosedSessionInstrument(
+                "RU000A0000D1", "TQCB", "RUB", "Duplicate coupon bond", "RUB", "Фикс с известным купоном", "",
+                2, 1_000, null, trades, coupons, [], []);
+            var expected = new ClosedPositionSession(
+                sessionId, "RU000A0000D1", "TQCB", "RUB", "Duplicate coupon bond", startDate, endDate, 5,
+                2, 2_000, 2_200, 4, 0, 200, 22, 218, 10.9, 794.91, true, null, "Default", calculatedAt);
+            yield return new TestCaseData(instrument, calculatedAt, new[] { expected })
+                .SetName("Calculate_IgnoresRecordDateWhenDeduplicatingCoupons");
+        }
     }
 }

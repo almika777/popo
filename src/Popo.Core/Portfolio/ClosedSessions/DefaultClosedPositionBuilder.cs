@@ -9,7 +9,7 @@ public class DefaultClosedPositionBuilder : IClosedPositionBuilder
     public virtual ClosedPositionSession Build(ClosedPositionBuildInput input)
     {
         var coupon = CalculateCouponIncome(input);
-        return CreateResult(input, coupon);
+        return CreateResult(input, coupon, CalculateInvestedCapitalDays(input));
     }
 
     /// <summary>Сумма вложенного капитала, взвешенная на дни его фактического удержания.</summary>
@@ -51,7 +51,9 @@ public class DefaultClosedPositionBuilder : IClosedPositionBuilder
     protected virtual ClosedSessionIncome CalculateCouponIncome(ClosedPositionBuildInput input)
     {
         double total = 0;
-        var periods = input.Instrument.Coupons.Distinct().ToArray();
+        var periods = input.Instrument.Coupons
+            .DistinctBy(period => (period.StartDate, period.EndDate, period.Value, period.ValueInRub, period.FaceUnit))
+            .ToArray();
         foreach (var holding in input.Holdings)
         {
             for (var date = holding.From; date < holding.To; date = date.AddDays(1))
@@ -84,13 +86,12 @@ public class DefaultClosedPositionBuilder : IClosedPositionBuilder
 
     /// <summary>Формирует итоговые показатели сессии из купонов и сделок.</summary>
     protected virtual ClosedPositionSession CreateResult(
-        ClosedPositionBuildInput input, ClosedSessionIncome coupon)
+        ClosedPositionBuildInput input, ClosedSessionIncome coupon, double? investedCapitalDays)
     {
         var bodyPnl = input.SoldCleanAmount - input.BoughtCleanAmount;
         var totalPnl = bodyPnl + coupon.Amount - input.Commission;
         double? totalPnlPercent = input.BoughtCleanAmount > 0
             ? totalPnl / input.BoughtCleanAmount * 100 : null;
-        var investedCapitalDays = CalculateInvestedCapitalDays(input);
         double? annualizedPnlPercent = investedCapitalDays > 0 && totalPnl.HasValue
             ? totalPnl.Value * 365 / investedCapitalDays.Value * 100 : null;
         var incompleteReason = coupon.IncompleteReason;
@@ -122,7 +123,7 @@ public class DefaultClosedPositionBuilder : IClosedPositionBuilder
 
     /// <summary>Показывает недоступный результат для ещё не реализованного типа облигации.</summary>
     protected ClosedPositionSession CreateUnavailableResult(ClosedPositionBuildInput input)
-        => CreateResult(input, new ClosedSessionIncome(null, "Расчёт для этого типа облигации ещё не реализован."))
+        => CreateResult(input, new ClosedSessionIncome(null, "Расчёт для этого типа облигации ещё не реализован."), CalculateInvestedCapitalDays(input))
             with { AmortizationIncome = null, BodyPnl = null };
 
     /// <summary>Переводит сумму купона в валюту торгов по опубликованной рублёвой сумме или историческому курсу.</summary>

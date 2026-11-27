@@ -137,5 +137,58 @@ public sealed class AmortizingClosedPositionBuilderTests
             yield return new TestCaseData(instrument, calculatedAt, new[] { expected })
                 .SetName("Calculate_PurchaseAccruedInterestIncludedInCapitalDays");
         }
+        {
+            // Сумма частичной выплаты неизвестна: купон считается, тело и итог недоступны.
+            var startDate = new DateOnly(2026, 9, 1);
+            var amortizationDate = new DateOnly(2026, 9, 11);
+            var endDate = new DateOnly(2026, 9, 21);
+            var maturityDate = new DateOnly(2026, 12, 31);
+            var sessionId = Guid.Parse("f1000000-0000-0000-0000-000000000001");
+            var calculatedAt = new DateTimeOffset(2026, 9, 22, 9, 30, 0, TimeSpan.FromHours(3));
+            var trades = new ClosedSessionTrade[]
+            {
+                new(sessionId, startDate, TradeSide.Buy, 2, 1000, 0),
+                new(Guid.Parse("f1000000-0000-0000-0000-000000000002"), endDate, TradeSide.Sell, 2, 1000, 0)
+            };
+            var instrument = new ClosedSessionInstrument(
+                "RU000A0000F1", "TQCB", "RUB", "Unknown amortization", "RUB", "Амортизируемая облигация", "",
+                12, 1000, maturityDate, trades, [new(startDate, endDate, 20, null, "RUB")],
+                [new(amortizationDate, null, null, null, 1000, "RUB")], []);
+            var expected = new ClosedPositionSession(
+                sessionId, "RU000A0000F1", "TQCB", "RUB", "Unknown amortization", startDate, endDate, 20,
+                2, 2000, 2000, 0, null, null, 40, null, null, null, false,
+                "Недостаточно данных для отделения частичной амортизации от погашения на 2026-09-11.",
+                "Amortizing", calculatedAt);
+
+            yield return new TestCaseData(instrument, calculatedAt, new[] { expected })
+                .SetName("Calculate_UnknownAmortizationLeavesResultIncomplete");
+        }
+
+        {
+            // До покупки погашено 900 из 1000; финальные 100 учтены продажей и не добавляются ещё раз.
+            // Купон 20; тело 100 − 100 = 0; итог 20, или 20%; капитал-дни 100 × 20, годовых 365%.
+            var earlierAmortDate = new DateOnly(2026, 9, 21);
+            var startDate = new DateOnly(2026, 10, 1);
+            var redemptionDate = new DateOnly(2026, 10, 11);
+            var endDate = new DateOnly(2026, 10, 21);
+            var sessionId = Guid.Parse("a2000000-0000-0000-0000-000000000001");
+            var calculatedAt = new DateTimeOffset(2026, 10, 22, 9, 30, 0, TimeSpan.FromHours(3));
+            var trades = new ClosedSessionTrade[]
+            {
+                new(sessionId, startDate, TradeSide.Buy, 1, 100, 0),
+                new(Guid.Parse("a2000000-0000-0000-0000-000000000002"), endDate, TradeSide.Sell, 1, 100, 0)
+            };
+            var instrument = new ClosedSessionInstrument(
+                "RU000A0000A2", "TQCB", "RUB", "Final redemption", "RUB", "Амортизируемая облигация", "",
+                12, 1000, null, trades, [new(startDate, endDate, 20, null, "RUB")],
+                [new(earlierAmortDate, 900, null, null, 1000, "RUB"),
+                 new(redemptionDate, 100, null, null, 1000, "RUB")], []);
+            var expected = new ClosedPositionSession(
+                sessionId, "RU000A0000A2", "TQCB", "RUB", "Final redemption", startDate, endDate, 20,
+                1, 100, 100, 0, 0, 0, 20, 20, 20, 365, true, null, "Amortizing", calculatedAt);
+
+            yield return new TestCaseData(instrument, calculatedAt, new[] { expected })
+                .SetName("Calculate_ExcludesFinalRedemptionEnteredAsSale");
+        }
     }
 }

@@ -5,7 +5,7 @@ public sealed record ClosedSessionTrade(
     double AccruedInterest = 0);
 
 public sealed record ClosedSessionCoupon(
-    DateOnly StartDate, DateOnly EndDate, double? Value, double? ValueInRub, string FaceUnit);
+    DateOnly StartDate, DateOnly EndDate, double? Value, double? ValueInRub, string FaceUnit, DateOnly? RecordDate = null);
 
 public sealed record ClosedSessionAmortization(
     DateOnly Date, double? Value, double? ValueInRub, double? ValuePercent,
@@ -35,10 +35,14 @@ public sealed record ClosedSessionHolding(DateOnly From, DateOnly To, double Qua
 public sealed record ClosedPositionSession(
     Guid Id, string SecId, string BoardId, string CurrencyId, string ShortName,
     DateOnly StartDate, DateOnly EndDate, int HoldingDays, double BoughtQuantity,
-    double BoughtCleanAmount, double SoldCleanAmount, double Commission,
+    double? BoughtCleanAmount, double? SoldCleanAmount, double? Commission,
     double? AmortizationIncome, double? BodyPnl, double? CouponIncome, double? TotalPnl,
     double? TotalPnlPercent, double? AnnualizedPnlPercent, bool IsComplete,
-    string? IncompleteReason, string CalculatorKind, DateTimeOffset CalculatedAt);
+    string? IncompleteReason, string CalculatorKind, DateTimeOffset CalculatedAt)
+{
+    /// <summary>Валюта денежных показателей; CurrencyId остаётся валютой торгов позиции.</summary>
+    public string ResultCurrencyId { get; init; } = CurrencyId;
+}
 
 public sealed record ClosedSessionIncome(double? Amount, string? IncompleteReason = null);
 

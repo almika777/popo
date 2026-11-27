@@ -37,7 +37,7 @@ public sealed class ClosedPositionSessionsProvider(IDbContextFactory<PopoDbConte
                 x.IsComplete,
                 x.IncompleteReason,
                 x.CalculatorKind,
-                x.CalculatedAt))
+                x.CalculatedAt) { ResultCurrencyId = x.ResultCurrencyId ?? x.CurrencyId })
             .ToListAsync(cancellationToken);
     }
 
@@ -53,6 +53,7 @@ public sealed class ClosedPositionSessionsProvider(IDbContextFactory<PopoDbConte
             Id = x.Id, SecId = x.SecId,
             BoardId = x.BoardId,
             CurrencyId = x.CurrencyId,
+            ResultCurrencyId = x.ResultCurrencyId,
             ShortName = x.ShortName,
             StartDate = x.StartDate,
             EndDate = x.EndDate,

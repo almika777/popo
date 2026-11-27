@@ -131,7 +131,7 @@ public sealed class ClosedPositionSessionSourceProvider(IDbContextFactory<PopoDb
             group.Select(x => new ClosedSessionTrade(x.Id, x.TradeDate, x.Side, x.Quantity,
                 x.Price, x.Commission, x.AccruedInterest)).ToArray(),
             schedule.Select(x => new ClosedSessionCoupon(x.StartDate, x.CouponDate,
-                x.Value, x.ValueInRub, x.FaceUnit)).ToArray(),
+                x.Value, x.ValueInRub, x.FaceUnit, x.RecordDate)).ToArray(),
             amortizations.Select(x => new ClosedSessionAmortization(x.AmortDate,
                 x.Value, x.ValueInRub, x.ValuePercent,
                 x.InitialFaceValue, x.FaceUnit)).ToArray(), currencyRates);

@@ -28,8 +28,12 @@ function renderResult(value: number | null, row: ClosedPositionSession, percent 
     </Tooltip>;
   }
   return <Typography.Text type={value >= 0 ? "success" : "danger"}>
-    {value > 0 ? "+" : ""}{number.format(value)}{percent ? "%" : ` ${row.currencyId}`}
+    {value > 0 ? "+" : ""}{number.format(value)}{percent ? "%" : ` ${row.resultCurrencyId}`}
   </Typography.Text>;
+}
+
+function renderAmount(value: number | null, row: ClosedPositionSession) {
+  return value == null ? "Недоступно" : `${number.format(value)} ${row.resultCurrencyId}`;
 }
 
 function MobileClosedSessionDetailRow({ label, children }: { label: string; children: ReactNode }) {
@@ -58,12 +62,12 @@ function MobileClosedSessionSheetContent({ row }: { row: ClosedPositionSession }
       <MobileClosedSessionDetailRow label="Итого">{renderResult(row.totalPnl, row)}</MobileClosedSessionDetailRow>
       <MobileClosedSessionDetailRow label="Итого, %">{renderResult(row.totalPnlPercent, row, true)}</MobileClosedSessionDetailRow>
       <MobileClosedSessionDetailRow label="Годовых, оценка">{renderResult(row.annualizedPnlPercent, row, true)}</MobileClosedSessionDetailRow>
-      <MobileClosedSessionDetailRow label="НКД, оценка">{renderResult(row.couponIncome, row)}</MobileClosedSessionDetailRow>
+      <MobileClosedSessionDetailRow label="Купонный доход, оценка">{renderResult(row.couponIncome, row)}</MobileClosedSessionDetailRow>
       <MobileClosedSessionDetailRow label="Результат тела">{renderResult(row.bodyPnl, row)}</MobileClosedSessionDetailRow>
       <MobileClosedSessionDetailRow label="Куплено бумаг">{quantity.format(row.boughtQuantity)} шт.</MobileClosedSessionDetailRow>
-      <MobileClosedSessionDetailRow label="Сумма покупок без НКД">{number.format(row.boughtCleanAmount)} {row.currencyId}</MobileClosedSessionDetailRow>
-      <MobileClosedSessionDetailRow label="Сумма продаж без НКД">{number.format(row.soldCleanAmount)} {row.currencyId}</MobileClosedSessionDetailRow>
-      <MobileClosedSessionDetailRow label="Комиссии">{number.format(row.commission)} {row.currencyId}</MobileClosedSessionDetailRow>
+      <MobileClosedSessionDetailRow label="Сумма покупок без НКД">{renderAmount(row.boughtCleanAmount, row)}</MobileClosedSessionDetailRow>
+      <MobileClosedSessionDetailRow label="Сумма продаж без НКД">{renderAmount(row.soldCleanAmount, row)}</MobileClosedSessionDetailRow>
+      <MobileClosedSessionDetailRow label="Комиссии">{renderAmount(row.commission, row)}</MobileClosedSessionDetailRow>
       <MobileClosedSessionDetailRow label="Амортизация">{renderResult(row.amortizationIncome, row)}</MobileClosedSessionDetailRow>
       <MobileClosedSessionDetailRow label="Рассчитано">{dayjs(row.calculatedAt).format("DD.MM.YYYY HH:mm")}</MobileClosedSessionDetailRow>
     </div>
@@ -182,8 +186,9 @@ export default function ClosedPositionSessionsTab() {
     <Card title="Закрытые позиции" extra={<Button type="primary" loading={queueing || jobId !== null} disabled={loading} onClick={() => void recalculate()}>Пересчитать</Button>}>
       <Space orientation="vertical" size="middle" style={{ width: "100%" }}>
         <Typography.Paragraph type="secondary" style={{ margin: 0 }}>
-          Каждая строка — отдельная закрытая сессия владения облигацией. НКД оценивается по каждому купонному периоду за дни владения с учётом количества бумаг.
-          Комиссии вычтены из итогового результата; налоги и НКД сделок в итог не входят. Годовая доходность — линейная оценка: итог × 365 / капитал-дни × 100. Капитал-дни учитывают вложения, НКД и комиссии покупки за дни владения; реинвестирование не учитывается.
+          Каждая строка — отдельная закрытая сессия владения облигацией. Для обычных бумаг и флоатеров купонный доход оценивается по дням владения.
+          Для валютных бумаг он рассчитывается по НКД сделок и купонному графику MOEX в рублях; фактическое зачисление брокером не подтверждается.
+          Комиссии вычтены из итогового результата, налоги не учитываются. Годовая доходность — линейная оценка: итог × 365 / капитал-дни × 100. Капитал-дни учитывают вложения, НКД и комиссии покупки; реинвестирование не учитывается.
         </Typography.Paragraph>
         {error && <Alert type="error" showIcon title={error} />}
         {jobId && <Alert type="info" showIcon title={stateLabels[jobState ?? ""] ?? "Ожидается завершение пересчёта"} />}
@@ -202,12 +207,12 @@ export default function ClosedPositionSessionsTab() {
             <Descriptions bordered size="small" column={{ xs: 1, sm: 2, lg: 3 }} items={[
               { key: "startDate", label: "Начало", children: dayjs(row.startDate).format("DD.MM.YYYY") },
               { key: "endDate", label: "Закрытие", children: dayjs(row.endDate).format("DD.MM.YYYY") },
-              { key: "couponIncome", label: "НКД, оценка", children: renderResult(row.couponIncome, row) },
+              { key: "couponIncome", label: "Купонный доход, оценка", children: renderResult(row.couponIncome, row) },
               { key: "bodyPnl", label: "Результат тела", children: renderResult(row.bodyPnl, row) },
               { key: "quantity", label: "Куплено бумаг", children: quantity.format(row.boughtQuantity) },
-              { key: "invested", label: "Сумма покупок без НКД", children: `${number.format(row.boughtCleanAmount)} ${row.currencyId}` },
-              { key: "sold", label: "Сумма продаж без НКД", children: `${number.format(row.soldCleanAmount)} ${row.currencyId}` },
-              { key: "commission", label: "Комиссии", children: `${number.format(row.commission)} ${row.currencyId}` },
+              { key: "invested", label: "Сумма покупок без НКД", children: renderAmount(row.boughtCleanAmount, row) },
+              { key: "sold", label: "Сумма продаж без НКД", children: renderAmount(row.soldCleanAmount, row) },
+              { key: "commission", label: "Комиссии", children: renderAmount(row.commission, row) },
               { key: "amortization", label: "Амортизация", children: renderResult(row.amortizationIncome, row) },
               { key: "calculated", label: "Рассчитано", children: dayjs(row.calculatedAt).format("DD.MM.YYYY HH:mm") }
             ]} />
@@ -226,7 +231,7 @@ export default function ClosedPositionSessionsTab() {
                   type="button"
                   aria-haspopup="dialog"
                   aria-expanded={selected}
-                  aria-label={`${bondName}, ${row.holdingDays} дней владения, итог ${row.totalPnl == null ? "недоступен" : `${number.format(row.totalPnl)} ${row.currencyId}`}`}
+                  aria-label={`${bondName}, ${row.holdingDays} дней владения, итог ${row.totalPnl == null ? "недоступен" : `${number.format(row.totalPnl)} ${row.resultCurrencyId}`}`}
                   onClick={() => {
                     setMobileSession(row);
                     setMobileSheetOpen(true);

@@ -1,11 +1,65 @@
+using Popo.Core.Extensions;
+
 namespace Popo.Core.Portfolio.ClosedSessions;
 
 public sealed class AmortizingClosedPositionBuilder : DefaultClosedPositionBuilder
 {
     public override string Kind => "Amortizing";
 
-    public override ClosedPositionSession Build(ClosedPositionBuildInput input)
-        => CreateUnavailableResult(input);
+    /// <summary>Добавляет доход от амортизаций к результату закрытой сессии.</summary>
+    protected override ClosedPositionSession CreateResult(ClosedPositionBuildInput input, ClosedSessionIncome coupon, double? capitalDays)
+    {
+        var result = base.CreateResult(input, coupon, capitalDays);
+        var amortization = CalculateAmortizationIncome(input);
+        var bodyPnl = input.SoldCleanAmount + amortization.Amount - input.BoughtCleanAmount;
+        var totalPnl = bodyPnl + coupon.Amount - input.Commission;
+        double? totalPnlPercent = input.BoughtCleanAmount > 0
+            ? totalPnl / input.BoughtCleanAmount * 100 : null;
+        double? annualizedPnlPercent = capitalDays > 0 && totalPnl.HasValue
+            ? totalPnl.Value * 365 / capitalDays.Value * 100 : null;
+        var incompleteReason = string.Join(" ",
+            new[] { coupon.IncompleteReason, amortization.IncompleteReason }
+                .Where(reason => !string.IsNullOrEmpty(reason)));
+
+        return result with
+        {
+            AmortizationIncome = amortization.Amount.Round(),
+            BodyPnl = bodyPnl.Round(),
+            TotalPnl = totalPnl.Round(),
+            TotalPnlPercent = totalPnlPercent.Round(),
+            AnnualizedPnlPercent = annualizedPnlPercent.Round(),
+            IsComplete = coupon.Amount.HasValue && amortization.Amount.HasValue && capitalDays.HasValue,
+            IncompleteReason = incompleteReason.Length > 0 ? incompleteReason : null
+        };
+    }
+
+    /// <summary>Начисляет частичные выплаты на ранее купленные бумаги после продаж в дату выплаты.</summary>
+    private ClosedSessionIncome CalculateAmortizationIncome(ClosedPositionBuildInput input)
+    {
+        var (partialAmortizations, uncertainDates) = SelectPartialAmortizations(input);
+        double total = 0;
+        foreach (var amortization in partialAmortizations)
+        {
+            var openingQuantity = input.Holdings
+                .Where(holding => holding.From < amortization.Date && amortization.Date <= holding.To)
+                .Sum(holding => holding.Quantity);
+            var soldQuantity = input.Instrument.Trades
+                .Where(trade => trade.Date == amortization.Date && trade.Side == TradeSide.Sell)
+                .Sum(trade => trade.Quantity);
+            var eligibleQuantity = Math.Max(0, openingQuantity - soldQuantity);
+            if (eligibleQuantity == 0)
+                continue;
+            if (uncertainDates.Contains(amortization.Date))
+                return new ClosedSessionIncome(null,
+                    $"Недостаточно данных для отделения частичной амортизации от погашения на {amortization.Date:yyyy-MM-dd}.");
+            var amount = CalculateAmortizationPerBond(input, amortization);
+            if (!amount.HasValue)
+                return new ClosedSessionIncome(null,
+                    $"Неизвестна сумма амортизации или курс на {amortization.Date:yyyy-MM-dd}.");
+            total += eligibleQuantity * amount.Value;
+        }
+        return new ClosedSessionIncome(total);
+    }
 
     /// <summary>Уменьшает вложенный капитал на частичные выплаты амортизации.</summary>
     protected internal override double? CalculateInvestedCapitalDays(ClosedPositionBuildInput input)
