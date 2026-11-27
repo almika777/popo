@@ -51,6 +51,5 @@ public sealed record ClosedPositionBuildInput(
     double BoughtCleanAmount,
     double SoldCleanAmount,
     double Commission,
-    double InvestedCapitalDays,
     IReadOnlyList<ClosedSessionHolding> Holdings,
     DateTimeOffset CalculatedAt);

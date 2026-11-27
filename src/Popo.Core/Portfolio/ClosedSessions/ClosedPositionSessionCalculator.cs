@@ -145,7 +145,6 @@ public sealed class ClosedPositionSessionCalculator
             session.BoughtCleanAmount,
             session.SoldCleanAmount,
             session.Commission,
-            session.InvestedCapitalDays,
             session.Holdings,
             calculatedAt);
 
@@ -173,12 +172,6 @@ public sealed class ClosedPositionSessionCalculator
         /// <summary>Чистая стоимость всех покупок без НКД и комиссий.</summary>
         public double BoughtCleanAmount { get; private set; }
 
-        /// <summary>Вложенный капитал оставшегося количества, включая НКД и комиссию покупки.</summary>
-        private double InvestedCapital { get; set; }
-
-        /// <summary>Сумма вложенного капитала, взвешенная на дни его фактического удержания.</summary>
-        public double InvestedCapitalDays { get; private set; }
-
         /// <summary>Чистая выручка всех продаж без НКД и комиссий.</summary>
         public double SoldCleanAmount { get; private set; }
 
@@ -200,7 +193,6 @@ public sealed class ClosedPositionSessionCalculator
             BoughtQuantity += purchase.Quantity;
             BoughtCleanAmount += purchase.Quantity * purchase.Price;
             Commission += purchase.Commission;
-            InvestedCapital += purchase.Quantity * (purchase.Price + purchase.AccruedInterest) + purchase.Commission;
         }
 
         /// <summary>Уменьшает остаток и накапливает чистую выручку и комиссию продажи.</summary>
@@ -208,8 +200,6 @@ public sealed class ClosedPositionSessionCalculator
         public void AddSale(ClosedSessionTrade sale)
         {
             _trades.Add(sale);
-            if (Quantity > 0)
-                InvestedCapital *= (Quantity - sale.Quantity) / Quantity;
             Quantity -= sale.Quantity;
             SoldCleanAmount += sale.Quantity * sale.Price;
             Commission += sale.Commission;
@@ -226,7 +216,6 @@ public sealed class ClosedPositionSessionCalculator
             if (date > _lastHoldingDate && Quantity > 0)
             {
                 _holdings.Add(new ClosedSessionHolding(_lastHoldingDate, date, Quantity));
-                InvestedCapitalDays += InvestedCapital * (date.DayNumber - _lastHoldingDate.DayNumber);
             }
             _lastHoldingDate = date;
         }

@@ -24,7 +24,7 @@ public sealed class ClosedPositionBuilderFactoryTests
             "FACTORY-BOND", "TQCB", "RUB", "Factory bond", "RUB", bondType, "", 12, 1000, null,
             trades, [new(startDate, startDate.AddDays(30), 30, null, "RUB")], [], []);
         var input = new ClosedPositionBuildInput(
-            instrument, sessionId, startDate, endDate, 1, 1000, 1100, 0, 10000,
+            instrument, sessionId, startDate, endDate, 1, 1000, 1100, 0,
             [new(startDate, endDate, 1)], calculatedAt);
 
         var builder = new ClosedPositionBuilderFactory().Create(instrument);
