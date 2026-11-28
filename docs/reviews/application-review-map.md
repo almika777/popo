@@ -166,7 +166,7 @@ POST /recalculate ── Recalculate → S13.RecalculateAsync
       └─ K08 ClosedPositionSessionsService.RecalculateAsync
          ├─ K09.MoscowTime.Today → ToMoscow(DateTimeOffset) → Zone
          ├─ D21 ClosedPositionSessionSourceProvider.GetAsync
-         ├─ K08 ClosedPositionSessionCalculator.Calculate → K08 типовые калькуляторы
+         ├─ K08 ClosedPositionSessionCalculator.Calculate → фабрика и билдеры закрытых позиций
          └─ D15 ClosedPositionSessionsProvider.ReplaceAsync
 
 GET /recalculation/{jobId} ── GetStatus → S13.GetStatus
@@ -272,7 +272,7 @@ J04 ClosedPositionSessionsJob.UpdateAsync [проверено 21.10.2026]
 └─ K08 ClosedPositionSessionsService.RecalculateAsync
    ├─ K09.MoscowTime.Today → ToMoscow(DateTimeOffset) → Zone
    ├─ D21.ClosedPositionSessionSourceProvider.GetAsync
-   ├─ K08 ClosedPositionSessionCalculator.Calculate → типовые калькуляторы
+   ├─ K08 ClosedPositionSessionCalculator.Calculate → фабрика и билдеры закрытых позиций
    └─ D15.ClosedPositionSessionsProvider.ReplaceAsync [C04 читает D15.GetAsync]
 
 J02 — синхронизационные jobs
@@ -656,19 +656,11 @@ J01 InitializationBootstrapService/RecurringJobsScheduler запускают и�
   - [x] `CashFlow.ValueInRub` — просмотрено как часть контракта K07; фактическое значение может быть в валюте расчётов, см. R10.
 - **K08 Закрытые сессии**, вызывается J04; не смешивать с K02/K03.
   - [x] `ClosedPositionSessionsService.RecalculateAsync` — оркестрирует чтение D21, расчёт K08 и атомарную публикацию D15; все три зависимости проверены. Дата передаётся как `MoscowTime.Today`; замечание R07 о некорректных сделках остаётся открытым в калькуляторе.
-  - [x] `ClosedPositionSessionCalculator.Calculate` — проверены внутренние `BuildClosedSessions`, `OrderDailyTrades`, `CreateSalePortion`, `CalculateSessionResult` и методы вложенного `Session`: `AddPurchase`, `AddSale`, `RecordHoldingUntil`.
-  - [x] `ClosedSessionBondCalculatorFactory.Create`.
-  - [x] `DefaultClosedSessionBondCalculator.CalculateCouponIncome`.
-  - [x] `FloaterClosedSessionBondCalculator.CalculateCouponIncome`.
-  - [x] `ZoClosedSessionBondCalculator.CalculateCouponIncome`.
-  - [x] `ClosedSessionCouponAccrualCalculator.Calculate`.
-  - [x] `ClosedSessionAmortizationCalculator.Calculate`.
-  - [x] `ClosedSessionCurrencyConverter.IsRuble`.
-  - [x] `ClosedSessionCurrencyConverter.Convert`.
-  - Приватные `GetRate` и `Normalize` проверены в составе `ClosedSessionCurrencyConverter.Convert`.
+  - [ ] `ClosedPositionSessionCalculator.Calculate` и подготовка капитал-дней после переноса в билдеры. Тесты проверяют сделки, повторное открытие, капитал-дни, частичные амортизации и распознавание полного погашения.
+  - [ ] `ClosedPositionBuilderFactory.Create` и билдеры закрытых позиций после переноса расчёта. Тесты проверяют выбор по типу, недоступный результат заглушек и путь обычной бумаги и флоатера от сделок до рассчитанной сессии, включая НКД покупки и повторное открытие; сохранение в БД не проверяется.
 
 - **K09 Общие Core-правила**, методы используются несколькими ветками и проверяются здесь один раз.
-  - [x] `BondCouponClassifier.IsFloater` — проверен в K08; K02 остаётся отдельным непроверенным caller.
+  - [x] `BondCouponClassifier.IsFloater` — используется в K02.
   - [ ] `MoscowTime.AddTimeToToday`.
   - [ ] `MoscowTime.ToUtc(DateTime)`.
   - [ ] `MoscowTime.ToUtc(DateTimeOffset)`.

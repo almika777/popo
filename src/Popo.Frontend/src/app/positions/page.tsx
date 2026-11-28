@@ -11,13 +11,13 @@ import { portfolioLedgerApi, type PortfolioPosition, type PositionTotals } from 
 import { getPositionAverageBuyPrice } from "../../lib/position-average-price";
 import { positionDetailsPath } from "../../lib/position-details";
 import { getPositionLiquidityLevel, type PositionLiquidityLevel } from "../../lib/position-liquidity";
-import { buildPositionAnnualizedBreakdownView } from "../../lib/position-annualized-breakdown";
+
 import ClosedPositionSessionsTab from "./closed-sessions-tab";
 
 const number = new Intl.NumberFormat("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const nominalNumber = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 4 });
 const integer = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 });
-const annualizedResultExplanation = "Оценка, % = 365 × результат позиции ÷ сумму капитал-дней всех открытых лотов × 100. Капитал лота — оставшееся количество бумаг × (чистая цена покупки + уплаченный НКД + комиссия); капитал-дни — капитал лота × дни владения. Частичные продажи уменьшают остаток лота. Результат и срок рассчитываются на одну дату. Это линейная оценка, не прогноз и не YTM; купонный результат может быть приблизительным.";
+
 const liquidityTextType: Record<PositionLiquidityLevel, "success" | "warning" | "danger"> = {
   low: "success",
   medium: "warning",
@@ -31,43 +31,6 @@ function MobilePositionDetailRow({ label, value, separated = false }: { label: R
       <span className="position-mobile-detail-row__value">{value}</span>
     </div>
   </div>;
-}
-
-function AnnualizedReturnBreakdownDetails({ row }: { row: PortfolioPosition }) {
-  const view = buildPositionAnnualizedBreakdownView(row.approximateAnnualizedReturnBreakdown, row.currencyId);
-  if (view == null) return null;
-
-  return <div className="position-annualized-breakdown">
-    <Typography.Text type="secondary">На {view.valuationDate}</Typography.Text>
-    <Typography.Text type="secondary">{view.formula}</Typography.Text>
-    <details className="position-annualized-breakdown__details">
-      <summary>Расшифровка по лотам ({view.lots.length})</summary>
-      <div className="position-annualized-breakdown__lots">
-        {view.lots.map((lot, index) => <article className="position-annualized-breakdown__lot" key={`${lot.tradeDate}-${index}`}>
-          <div className="position-annualized-breakdown__lot-heading">
-            <Typography.Text strong>Покупка {lot.tradeDate} · {lot.quantity} шт.</Typography.Text>
-            <Typography.Text strong>{lot.capitalDays}</Typography.Text>
-          </div>
-          <dl className="position-annualized-breakdown__lot-values">
-            <div><dt>Чистая цена</dt><dd>{lot.purchaseCleanPrice}</dd></div>
-            <div><dt>НКД за бумагу</dt><dd>{lot.paidAccruedInterest}</dd></div>
-            <div><dt>Комиссия за бумагу</dt><dd>{lot.commission}</dd></div>
-            <div><dt>Вложенный капитал</dt><dd>{lot.investedCapital}</dd></div>
-            <div><dt>Дней владения</dt><dd>{lot.holdingDays}</dd></div>
-            <div><dt>Капитал-дни</dt><dd>{lot.capitalDays}</dd></div>
-          </dl>
-        </article>)}
-      </div>
-    </details>
-  </div>;
-}
-
-function AnnualizedReturnUnavailableMessage({ row }: { row: PortfolioPosition }) {
-  if (row.approximateAnnualizedReturnUnavailableReason !== "QuoteBeforeLatestOpenPurchase") return null;
-
-  return <Typography.Text className="position-annualized-unavailable" type="secondary">
-    Не хватает актуальной котировки MOEX: последняя котировка раньше последней открытой покупки.
-  </Typography.Text>;
 }
 
 function MobilePositionSheetContent({ row }: { row: PortfolioPosition }) {
@@ -121,14 +84,6 @@ function MobilePositionSheetContent({ row }: { row: PortfolioPosition }) {
             </Typography.Text>}
         separated
       />
-      <MobilePositionDetailRow
-        label={<Tooltip title={annualizedResultExplanation} trigger={["hover", "click"]}><span>Годовых, оценка <InfoCircleOutlined aria-label="Пояснение к годовой оценке" /></span></Tooltip>}
-        value={row.approximateAnnualizedTotalPnlPercent == null
-          ? "Нет данных"
-          : <Typography.Text type={row.approximateAnnualizedTotalPnlPercent >= 0 ? "success" : "danger"}>{formatResult(row.approximateAnnualizedTotalPnlPercent)}%</Typography.Text>}
-      />
-      <AnnualizedReturnUnavailableMessage row={row} />
-      <AnnualizedReturnBreakdownDetails row={row} />
     </section>
     <Link className="position-mobile-sheet__link" href={positionDetailsPath(row.secId, row.boardId)}>
       Подробнее <RightOutlined aria-hidden="true" />
@@ -256,23 +211,6 @@ export default function PositionsPage() {
     },
   ];
 
-  const expandedRowRender = (row: PortfolioPosition) => {
-    const annualized = row.approximateAnnualizedTotalPnlPercent;
-
-    return <div className="position-details-grid">
-      <div className="position-detail-metric">
-        <Typography.Text type="secondary">Годовых, оценка</Typography.Text>
-        {annualized == null
-          ? <Typography.Text strong>Нет данных</Typography.Text>
-          : <Tooltip title={annualizedResultExplanation} trigger={["hover", "click"]}>
-              <Typography.Text strong type={annualized >= 0 ? "success" : "danger"}>{formatResult(annualized)}%</Typography.Text>
-            </Tooltip>}
-        <AnnualizedReturnUnavailableMessage row={row} />
-        <AnnualizedReturnBreakdownDetails row={row} />
-        <Typography.Text type="secondary">Линейная оценка · не YTM</Typography.Text>
-      </div>
-    </div>;
-  };
 
   return <main className="app-content">
     <div className="positions-page-heading">
@@ -290,7 +228,7 @@ export default function PositionsPage() {
           key: "open",
           label: "Открытые позиции",
           children: <>
-            <Typography.Paragraph className="positions-page-description" type="secondary">Средняя цена покупки показывает фактическую чистую цену сделок. Ценовой результат рассчитывается относительно текущего номинала; купонный результат и его годовая экстраполяция остаются приблизительной оценкой.</Typography.Paragraph>
+            <Typography.Paragraph className="positions-page-description" type="secondary">Средняя цена покупки показывает фактическую чистую цену сделок. Ценовой результат рассчитывается относительно текущего номинала; купонный результат остаётся приблизительной оценкой.</Typography.Paragraph>
             <Card className="positions-open-card">
               <div className="positions-summary positions-summary-desktop">
                 <div className="position-summary-item">
@@ -318,7 +256,6 @@ export default function PositionsPage() {
                 dataSource={rows}
                 tableLayout="fixed"
                 scroll={{ x: 1080 }}
-                expandable={{ expandedRowRender, columnWidth: 40, rowExpandable: () => true }}
                 pagination={{ pageSize: 20 }}
               />
               <section className="positions-mobile-list" aria-label="Открытые позиции">

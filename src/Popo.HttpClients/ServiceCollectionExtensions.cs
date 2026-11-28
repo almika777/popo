@@ -13,7 +13,8 @@ public static class ServiceCollectionExtensions
             client.BaseAddress = new Uri("https://iss.moex.com/iss/");
             client.Timeout = TimeSpan.FromSeconds(30);
             client.DefaultRequestHeaders.Accept.ParseAdd("application/json");
-        });
+        }).ConfigurePrimaryHttpMessageHandler(MoexHttpHandler.Create)
+          .AddHttpMessageHandler(() => new MoexHostHandler());
         services.AddScoped<MoexIssClient>();
         services.AddScoped<IMoexHttpClient, MoexHttpClient>();
         services.AddHttpClient<ICbondClient, CbondClient>(client =>

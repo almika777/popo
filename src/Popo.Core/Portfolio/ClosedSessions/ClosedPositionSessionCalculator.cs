@@ -135,47 +135,21 @@ public sealed class ClosedPositionSessionCalculator
         DateOnly endDate,
         DateTimeOffset calculatedAt)
     {
-        var calculator = new ClosedSessionBondCalculatorFactory().Create(instrument);
         var sessionInstrument = instrument with { Trades = session.Trades };
-        var coupon = calculator.CalculateCouponIncome(sessionInstrument, session.Holdings);
-        var amortization = new ClosedSessionAmortizationCalculator().Calculate(sessionInstrument, session.Holdings);
+        var input = new ClosedPositionBuildInput(
+            sessionInstrument,
+            session.Id,
+            session.StartDate,
+            endDate,
+            session.BoughtQuantity,
+            session.BoughtCleanAmount,
+            session.SoldCleanAmount,
+            session.Commission,
+            session.Holdings,
+            calculatedAt);
 
-        var bodyPnl = session.SoldCleanAmount + amortization.Amount - session.BoughtCleanAmount;
-        var totalPnl = bodyPnl + coupon.Amount - session.Commission;
-        var totalPnlPercent = session.BoughtCleanAmount > 0 ? totalPnl / session.BoughtCleanAmount * 100 : null;
-        var holdingDays = endDate.DayNumber - session.StartDate.DayNumber;
-        double? annualizedPnlPercent = session.InvestedCapitalDays > 0 && totalPnl.HasValue
-            ? totalPnl.Value * 365 / session.InvestedCapitalDays * 100
-            : null;
-        var incompleteReason = string.Join(" ",
-            new[] { coupon.IncompleteReason, amortization.IncompleteReason }
-                .Where(reason => !string.IsNullOrEmpty(reason)));
-
-        return new ClosedPositionSession(
-            Id: session.Id,
-            SecId: instrument.SecId,
-            BoardId: instrument.BoardId,
-            CurrencyId: instrument.CurrencyId,
-            ShortName: instrument.ShortName,
-            StartDate: session.StartDate,
-            EndDate: endDate,
-            HoldingDays: holdingDays,
-            BoughtQuantity: session.BoughtQuantity,
-            BoughtCleanAmount: session.BoughtCleanAmount,
-            SoldCleanAmount: session.SoldCleanAmount,
-            Commission: session.Commission.Round(),
-            AmortizationIncome: amortization.Amount.Round(),
-            BodyPnl: bodyPnl.Round(),
-            CouponIncome: coupon.Amount.Round(),
-            TotalPnl: totalPnl.Round(),
-            TotalPnlPercent: totalPnlPercent.Round(),
-            AnnualizedPnlPercent: annualizedPnlPercent.Round(),
-            IsComplete: coupon.Amount.HasValue && amortization.Amount.HasValue,
-            IncompleteReason: incompleteReason.Length > 0 ? incompleteReason : null,
-            CalculatorKind: calculator.Kind,
-            CalculatedAt: calculatedAt);
+        return new ClosedPositionBuilderFactory().Create(instrument).Build(input);
     }
-
     /// <summary>Хранит состояние одной сессии и согласованно изменяет количество, суммы и историю сделок.</summary>
     private sealed class Session(Guid id, DateOnly startDate)
     {
@@ -198,12 +172,6 @@ public sealed class ClosedPositionSessionCalculator
         /// <summary>Чистая стоимость всех покупок без НКД и комиссий.</summary>
         public double BoughtCleanAmount { get; private set; }
 
-        /// <summary>Вложенный капитал оставшегося количества, включая НКД и комиссию покупки.</summary>
-        private double InvestedCapital { get; set; }
-
-        /// <summary>Сумма вложенного капитала, взвешенная на дни его фактического удержания.</summary>
-        public double InvestedCapitalDays { get; private set; }
-
         /// <summary>Чистая выручка всех продаж без НКД и комиссий.</summary>
         public double SoldCleanAmount { get; private set; }
 
@@ -225,7 +193,6 @@ public sealed class ClosedPositionSessionCalculator
             BoughtQuantity += purchase.Quantity;
             BoughtCleanAmount += purchase.Quantity * purchase.Price;
             Commission += purchase.Commission;
-            InvestedCapital += purchase.Quantity * (purchase.Price + purchase.AccruedInterest) + purchase.Commission;
         }
 
         /// <summary>Уменьшает остаток и накапливает чистую выручку и комиссию продажи.</summary>
@@ -233,8 +200,6 @@ public sealed class ClosedPositionSessionCalculator
         public void AddSale(ClosedSessionTrade sale)
         {
             _trades.Add(sale);
-            if (Quantity > 0)
-                InvestedCapital *= (Quantity - sale.Quantity) / Quantity;
             Quantity -= sale.Quantity;
             SoldCleanAmount += sale.Quantity * sale.Price;
             Commission += sale.Commission;
@@ -251,7 +216,6 @@ public sealed class ClosedPositionSessionCalculator
             if (date > _lastHoldingDate && Quantity > 0)
             {
                 _holdings.Add(new ClosedSessionHolding(_lastHoldingDate, date, Quantity));
-                InvestedCapitalDays += InvestedCapital * (date.DayNumber - _lastHoldingDate.DayNumber);
             }
             _lastHoldingDate = date;
         }

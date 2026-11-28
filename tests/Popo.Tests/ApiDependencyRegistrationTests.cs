@@ -65,7 +65,6 @@ public sealed class ApiDependencyRegistrationTests
             typeof(BondSearchRequest),
             typeof(BondDailyStatisticsRequest),
             typeof(IssuerLogoUploadRequest),
-            typeof(ClosedPositionSessionsJobStatusRequest),
             typeof(UpsertPortfolioTradeRequest),
             typeof(UpsertMoneyMarketFundRequest),
             typeof(UpsertPortfolioValuationRequest),

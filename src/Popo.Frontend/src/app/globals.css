@@ -240,97 +240,6 @@ body {
   white-space: normal;
 }
 
-.position-details-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0;
-  padding: 6px;
-  border: 1px solid #303030;
-  border-radius: 6px;
-  background: #141414;
-}
-
-.position-detail-metric {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 6px;
-  padding: 12px 18px;
-  white-space: nowrap;
-}
-
-.position-detail-metric .ant-typography {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.position-annualized-breakdown {
-  display: grid;
-  min-width: 0;
-  gap: 8px;
-  font-size: 12px;
-  line-height: 1.45;
-  white-space: normal;
-}
-
-.position-annualized-breakdown .ant-typography {
-  overflow: visible;
-  overflow-wrap: anywhere;
-  white-space: normal;
-}
-
-.position-annualized-breakdown__details > summary {
-  color: #91caff;
-  cursor: pointer;
-  user-select: none;
-}
-
-.position-annualized-breakdown__lots {
-  display: grid;
-  gap: 8px;
-  margin-top: 8px;
-}
-
-.position-annualized-breakdown__lot {
-  min-width: 0;
-  padding: 10px;
-  border: 1px solid #303030;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.02);
-}
-
-.position-annualized-breakdown__lot-heading {
-  display: flex;
-  min-width: 0;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.position-annualized-breakdown__lot-values {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px 12px;
-  margin: 0;
-}
-
-.position-annualized-breakdown__lot-values > div {
-  display: grid;
-  min-width: 0;
-  gap: 2px;
-}
-
-.position-annualized-breakdown__lot-values dt {
-  color: #8c8c8c;
-}
-
-.position-annualized-breakdown__lot-values dd {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
 .ant-input-number-actions,
 .ant-input-number-handler-wrap {
   display: none !important;
@@ -1430,10 +1339,6 @@ input[type="number"]::-webkit-outer-spin-button {
     border-top: 1px solid #303030;
   }
 
-  .position-details-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .portfolio-metric-card {
     padding: 22px;
   }
@@ -1471,8 +1376,7 @@ input[type="number"]::-webkit-outer-spin-button {
     padding: 20px;
   }
 
-  .positions-summary,
-  .position-details-grid {
+  .positions-summary {
     grid-template-columns: 1fr;
   }
 
@@ -1486,19 +1390,6 @@ input[type="number"]::-webkit-outer-spin-button {
 
   .position-summary-item:first-child {
     padding-top: 0;
-    border-top: 0;
-  }
-
-  .position-annualized-breakdown__lot-heading {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .position-annualized-breakdown__lot-values {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .position-detail-metric:first-child {
     border-top: 0;
   }
 

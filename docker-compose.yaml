@@ -35,7 +35,7 @@ services:
         FROM mcr.microsoft.com/dotnet/aspnet:10.0
         WORKDIR /app
         RUN apt-get update \
-            && apt-get install -y --no-install-recommends libgssapi-krb5-2 \
+            && apt-get install -y --no-install-recommends ca-certificates libgssapi-krb5-2 \
             && rm -rf /var/lib/apt/lists/*
         COPY --from=build /app .
         ENV ASPNETCORE_HTTP_PORTS=8080
@@ -74,7 +74,7 @@ services:
         FROM mcr.microsoft.com/dotnet/aspnet:10.0
         WORKDIR /app
         RUN apt-get update \
-            && apt-get install -y --no-install-recommends libgssapi-krb5-2 \
+            && apt-get install -y --no-install-recommends ca-certificates libgssapi-krb5-2 \
             && rm -rf /var/lib/apt/lists/*
         COPY --from=build /app .
         ENV ASPNETCORE_HTTP_PORTS=8080
