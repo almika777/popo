@@ -59,7 +59,7 @@ import {
 import {
   buildCashFlowAdjustedValuations,
   buildRoundedScale,
-  buildYearEndForecast
+  buildPortfolioYearEndForecast
 } from "../../lib/portfolio-chart";
 
 const { Content } = Layout;
@@ -110,13 +110,8 @@ function ValuationChart({
     ? rows.slice(selectedRange[0], selectedRange[1] + 1)
     : rows;
   const chartRows = visibleRows;
-  const startValue = chartRows[0].totalValue;
-  const lastValue = chartRows.at(-1)!.totalValue;
-  const forecastChange = !selectedRange && chartRows.length > 1
-    ? buildYearEndForecast(chartRows[0].date, chartRows.at(-1)!.date, lastValue - startValue)
-    : undefined;
-  const forecast = forecastChange
-    ? { ...forecastChange, totalValue: lastValue + forecastChange.totalValue }
+  const forecast = !selectedRange
+    ? buildPortfolioYearEndForecast(chartRows, dayjs().format("YYYY-MM-DD"))
     : undefined;
   const scale = buildRoundedScale([
     ...chartRows.map((row) => row.totalValue),

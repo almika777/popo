@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   buildCashFlowAdjustedValuations,
+  buildPortfolioYearEndForecast,
   buildYearEndForecast,
   buildRoundedScale,
   toRelativePortfolioChanges
@@ -77,4 +78,68 @@ test("rebases a selected subrange independently", () => {
   ]);
 
   assert.deepEqual(result.map((row) => row.totalValue), [0, 213_901]);
+});
+
+
+test("adds only the remaining year's projected change to the latest valuation", () => {
+  const rows = [
+    { id: "start", date: "2026-01-01", totalValue: 7_767_000, comment: "" },
+    { id: "last", date: "2026-11-27", totalValue: 8_538_800, comment: "" }
+  ];
+
+  const forecast = buildPortfolioYearEndForecast(rows, "2026-11-28");
+
+  assert.equal(forecast?.date, "2026-12-31");
+  assert.ok(forecast && Math.abs(forecast.totalValue - 8_618_318.787878787) < 0.001);
+});
+
+test("uses only current-year valuations through today", () => {
+  const rows = [
+    { id: "previous", date: "2025-01-01", totalValue: 1, comment: "" },
+    { id: "start", date: "2026-01-01", totalValue: 7_767_000, comment: "" },
+    { id: "last", date: "2026-11-27", totalValue: 8_538_800, comment: "" },
+    { id: "future", date: "2027-01-01", totalValue: 99_000_000, comment: "" }
+  ];
+
+  const forecast = buildPortfolioYearEndForecast(rows, "2026-11-28");
+
+  assert.equal(forecast?.date, "2026-12-31");
+  assert.ok(forecast && Math.abs(forecast.totalValue - 8_618_318.787878787) < 0.001);
+});
+
+test("does not add growth again when the last valuation is on December 31", () => {
+  const rows = [
+    { id: "start", date: "2026-01-01", totalValue: 1_000, comment: "" },
+    { id: "last", date: "2026-12-31", totalValue: 1_100, comment: "" }
+  ];
+
+  assert.equal(buildPortfolioYearEndForecast(rows, "2026-12-31")?.totalValue, 1_100);
+});
+
+test("does not forecast without two current-year valuations", () => {
+  const rows = [
+    { id: "previous", date: "2025-12-30", totalValue: 1_000, comment: "" },
+    { id: "current", date: "2026-01-01", totalValue: 1_100, comment: "" }
+  ];
+
+  assert.equal(buildPortfolioYearEndForecast(rows, "2026-01-02"), undefined);
+  assert.equal(buildPortfolioYearEndForecast(rows, "2027-01-02"), undefined);
+});
+
+test("forecasts after excluding deposits, withdrawals, and taxes", () => {
+  const valuations = [
+    { id: "start", date: "2026-10-01", totalValue: 1_000, comment: "" },
+    { id: "deposit", date: "2026-10-05", totalValue: 1_100, comment: "" },
+    { id: "withdrawal", date: "2026-10-10", totalValue: 1_050, comment: "" },
+    { id: "tax", date: "2026-10-15", totalValue: 1_040, comment: "" },
+    { id: "last", date: "2026-10-31", totalValue: 1_070, comment: "" }
+  ];
+  const flows = [
+    { date: "2026-10-05", type: "Deposit" as const, amount: 100 },
+    { date: "2026-10-10", type: "Withdrawal" as const, amount: 50 },
+    { date: "2026-10-15", type: "Tax" as const, amount: 10 }
+  ];
+  const adjusted = buildCashFlowAdjustedValuations(valuations, flows);
+
+  assert.equal(buildPortfolioYearEndForecast(adjusted, "2026-11-01")?.totalValue, 1_131);
 });
