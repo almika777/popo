@@ -38,6 +38,22 @@ export function buildYearEndForecast(startDate: string, lastDate: string, curren
   };
 }
 
+export function buildPortfolioYearEndForecast(
+  valuations: PortfolioChartPoint[],
+  asOf: string
+): PortfolioChartPoint | undefined {
+  const yearStart = `${asOf.slice(0, 4)}-01-01`;
+  const currentYear = valuations.filter((valuation) => valuation.date >= yearStart && valuation.date <= asOf);
+  const first = currentYear[0];
+  const last = currentYear.at(-1);
+  if (!first || !last || first.date === last.date) {
+    return undefined;
+  }
+
+  const projectedChange = buildYearEndForecast(first.date, last.date, last.totalValue - first.totalValue);
+  return { ...projectedChange, totalValue: first.totalValue + projectedChange.totalValue };
+}
+
 export function buildCashFlowAdjustedValuations<T extends PortfolioChartPoint>(
   valuations: T[],
   cashFlows: PortfolioChartCashFlow[]

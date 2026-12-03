@@ -148,6 +148,29 @@ public sealed class BondAssessmentServiceFilterTests
         });
     }
 
+    [Test]
+    public async Task GetAssessments_SelectsDefaultOrFallbackCashFlowProviderBySecurityType()
+    {
+        var defaultAssessment = await AssessAsync(
+            400,
+            transformSecurity: security => security with { BondType = "Фикс с известным купоном" },
+            fallbackProvider: new CashFlowProvider(ScheduleWithRedemption(1_100d)));
+        var fallbackAssessment = await AssessAsync(
+            400,
+            transformSecurity: security => security with { BondType = "Неизвестный тип" },
+            fallbackProvider: new CashFlowProvider(ScheduleWithRedemption(1_100d)));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(defaultAssessment.Candidate, Is.Not.Null);
+            Assert.That(defaultAssessment.Ytm, Is.EqualTo(0d).Within(0.000001d));
+            Assert.That(defaultAssessment.Candidate!.Value.BuyPrice, Is.EqualTo(1_000d));
+            Assert.That(fallbackAssessment.Candidate, Is.Not.Null);
+            Assert.That(fallbackAssessment.Ytm, Is.GreaterThan(defaultAssessment.Ytm!.Value));
+            Assert.That(fallbackAssessment.Candidate!.Value.BuyPrice, Is.EqualTo(1_000d));
+        });
+    }
+
     private static InvestmentStrategySettings Settings() => new(
         CreditRating.D, null, null, 0d, 0, 100d, 0d);
 
@@ -156,7 +179,8 @@ public sealed class BondAssessmentServiceFilterTests
         int? offerDays = null,
         InvestmentStrategySettings? settings = null,
         Func<BondSecurityDto, BondSecurityDto>? transformSecurity = null,
-        Func<BondYieldSchedule, BondYieldSchedule?>? transformSchedule = null)
+        Func<BondYieldSchedule, BondYieldSchedule?>? transformSchedule = null,
+        ICashFlowProvider? fallbackProvider = null)
     {
         var settleDate = MoscowTime.Today;
         var maturityDate = settleDate.AddDays(maturityDays);
@@ -180,9 +204,25 @@ public sealed class BondAssessmentServiceFilterTests
             new RatingsProvider(),
             new MarketDataClient(),
             new HistoryProvider(),
-            new CashFlowProvider(schedule, transformSchedule));
+            new BondCashFlowProviderFactory(
+                new CashFlowProvider(schedule, transformSchedule),
+                new CashFlowProvider(schedule, transformSchedule),
+                new CashFlowProvider(schedule, transformSchedule),
+                new CashFlowProvider(schedule, transformSchedule),
+                fallbackProvider ?? new CashFlowProvider(schedule, transformSchedule)));
 
         return (await service.GetAssessmentsAsync(settings ?? Settings(), CancellationToken.None)).Single();
+    }
+
+    private static BondYieldSchedule ScheduleWithRedemption(double redemption)
+    {
+        var date = MoscowTime.Today.AddDays(400);
+        return new BondYieldSchedule(
+            date,
+            BondYieldDateType.Maturity,
+            1_000d,
+            [new CashFlow(redemption, date)],
+            [new BondYieldCashFlow(date, redemption, BondYieldCashFlowType.Redemption, false)]);
     }
 
     private sealed class BondsProvider(BondSecurityDto security) : IBondsProvider

@@ -64,7 +64,10 @@ public sealed class BondsProvider(IDbContextFactory<PopoDbContext> dbContextFact
                     CallOptionDate: security.CallOptionDate,
                     PutOptionDate: security.PutOptionDate,
                     BondSubType: security.BondSubType,
-                    ShortName: security.ShortName),
+                    ShortName: security.ShortName)
+                {
+                    NextCouponDate = security.NextCouponDate
+                },
                 MoexType = bond.Type
             };
 

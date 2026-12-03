@@ -23,6 +23,8 @@ public readonly record struct BondSecurityDto(
     string? ShortName = null,
     Popo.Core.Statistics.BondIssuerCategory? IssuerCategory = null)
 {
+    public DateOnly? NextCouponDate { get; init; }
+
     public bool IsFloater => BondCouponClassifier.IsFloater(BondType, BondSubType);
 
     public bool RequiresCouponSchedule =>
