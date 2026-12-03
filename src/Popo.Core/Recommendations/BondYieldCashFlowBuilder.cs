@@ -10,7 +10,7 @@ public static class BondYieldCashFlowBuilder
         IReadOnlyCollection<BondCouponSource> coupons,
         IReadOnlyCollection<BondPrincipalSource> principalPayments)
     {
-        if (!IsValidRequest(request))
+        if (!IsValidRequest(request) || !HasExpectedCoupon(request, coupons))
             return null;
 
         var events = new List<CashFlowEvent>();
@@ -51,8 +51,6 @@ public static class BondYieldCashFlowBuilder
             return null;
 
         double? lastKnownAnnualRate = null;
-        double? lastKnownCouponValue = null;
-        double? lastKnownCouponFaceValue = null;
         var hasRelevantFutureCoupon = false;
         BondCouponSource? offerPeriodCoupon = null;
         double? offerPeriodAnnualRate = null;
@@ -88,8 +86,7 @@ public static class BondYieldCashFlowBuilder
             lastKnownAnnualRate = annualRate;
             if (coupon.Value is { } knownPublishedValue)
             {
-                lastKnownCouponValue = knownPublishedValue;
-                lastKnownCouponFaceValue = faceAtCoupon;
+                
             }
 
             if (coversOfferDate)
@@ -103,11 +100,7 @@ public static class BondYieldCashFlowBuilder
                 continue;
 
             hasRelevantFutureCoupon = true;
-            var amount = coupon.Value is { } publishedValue
-                ? publishedValue
-                : lastKnownCouponValue is { } knownCouponValue && lastKnownCouponFaceValue is { } knownCouponFaceValue
-                    ? knownCouponValue * faceAtCoupon / knownCouponFaceValue
-                    : faceAtCoupon * annualRate.Value * periodFraction;
+            var amount = coupon.Value ?? faceAtCoupon * annualRate.Value * periodFraction;
             if (!double.IsFinite(amount) || amount < 0d)
                 return null;
 
@@ -189,7 +182,7 @@ public static class BondYieldCashFlowBuilder
             cashFlowDetails);
     }
 
-    private static bool IsValidRequest(BondYieldRequest request) =>
+    internal static bool IsValidRequest(BondYieldRequest request) =>
         !string.IsNullOrWhiteSpace(request.SecId)
         && !string.IsNullOrWhiteSpace(request.BoardId)
         && !string.IsNullOrWhiteSpace(request.Isin)
@@ -239,7 +232,7 @@ public static class BondYieldCashFlowBuilder
         return face;
     }
 
-    private static double? ResolveAnnualRate(
+    internal static double? ResolveAnnualRate(
         BondCouponSource coupon,
         double faceAtCoupon,
         double periodFraction,
@@ -265,6 +258,12 @@ public static class BondYieldCashFlowBuilder
 
         return lastKnownAnnualRate;
     }
+
+    internal static bool HasExpectedCoupon(BondYieldRequest request, IReadOnlyCollection<BondCouponSource> coupons) =>
+        request.NextCouponDate is not { } expected
+        || expected <= request.SettlementDate
+        || expected > request.YieldDate
+        || coupons.Any(coupon => coupon.Date == expected);
 
     private readonly record struct CashFlowEvent(
         CashFlow Flow,

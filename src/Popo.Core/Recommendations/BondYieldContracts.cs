@@ -31,7 +31,10 @@ public sealed record BondYieldRequest(
     string SettlementCurrency,
     double? OfferPricePercent,
     bool RequiresCouponSchedule,
-    bool RequiresExplicitRedemption = false);
+    bool RequiresExplicitRedemption = false)
+{
+    public DateOnly? NextCouponDate { get; init; }
+}
 
 public sealed record BondCouponSource(
     DateOnly Date,

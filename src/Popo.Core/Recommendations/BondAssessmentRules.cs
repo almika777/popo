@@ -71,7 +71,10 @@ internal static class BondAssessmentRules
             security.CurrencyId,
             yieldDateType == BondYieldDateType.Offer ? security.BuybackPrice : null,
             security.RequiresCouponSchedule,
-            security.RequiresExplicitRedemption);
+            security.RequiresExplicitRedemption)
+        {
+            NextCouponDate = security.NextCouponDate
+        };
         return true;
     }
 

@@ -13,13 +13,13 @@ namespace Popo.Core.Recommendations;
 /// <param name="ratingsProvider">Поставщик кредитных рейтингов эмитентов.</param>
 /// <param name="moexHttpClient">Клиент для получения текущих рыночных котировок MOEX.</param>
 /// <param name="historyProvider">Поставщик статистики дневного торгового оборота.</param>
-/// <param name="cashFlowProvider">Поставщик будущих денежных потоков для расчёта доходности.</param>
+/// <param name="cashFlowProviderFactory">Фабрика поставщиков будущих денежных потоков.</param>
 public sealed class BondAssessmentService(
     IBondsProvider bondsProvider,
     IRatingsProvider ratingsProvider,
     IMoexHttpClient moexHttpClient,
     IHistoryProvider historyProvider,
-    ICashFlowProvider cashFlowProvider) : IBondAssessmentService
+    BondCashFlowProviderFactory cashFlowProviderFactory) : IBondAssessmentService
 {
     /// <summary>
     /// Рассчитывает доступные показатели и диагностические признаки для каждой сохранённой облигации.
@@ -144,7 +144,7 @@ public sealed class BondAssessmentService(
         List<BondAssessmentIssue> issues,
         CancellationToken cancellationToken)
     {
-        var schedule = await cashFlowProvider.GetYieldSchedule(yieldRequest, cancellationToken);
+        var schedule = await cashFlowProviderFactory.Create(security).GetYieldSchedule(yieldRequest, cancellationToken);
         if (schedule is null)
         {
             issues.Add(BondAssessmentIssue.MissingYieldSchedule);

@@ -47,15 +47,15 @@ public sealed class BondYieldCashFlowBuilderTests
         Assert.That(schedule, Is.Not.Null);
         Assert.That(schedule!.CashFlows, Is.EqualTo(new[]
         {
-            new CashFlow(100d, new DateOnly(2026, 7, 1)),
+            new CashFlow(49.58904109589041d, new DateOnly(2026, 7, 1)),
             new CashFlow(400d, new DateOnly(2026, 7, 1)),
-            new CashFlow(60d, new DateOnly(2027, 1, 1)),
+            new CashFlow(30.246575342465757d, new DateOnly(2027, 1, 1)),
             new CashFlow(600d, new DateOnly(2027, 1, 1))
         }).Using(CashFlowComparer.WithTolerance(1e-10)));
     }
 
     [Test]
-    public void TryBuild_UsesLastKnownCouponAmountWithoutPeriodAnnualization()
+    public void TryBuild_UsesLastKnownAmountWhenAdjacentPeriodsHaveSameLength()
     {
         var request = MaturityRequest(
             settlementDate: new DateOnly(2026, 8, 31),
@@ -71,7 +71,29 @@ public sealed class BondYieldCashFlowBuilderTests
             []);
 
         Assert.That(schedule, Is.Not.Null);
-        Assert.That(schedule!.CashFlows[0], Is.EqualTo(new CashFlow(14.33d, new DateOnly(2026, 9, 27))));
+        Assert.That(schedule!.CashFlows[0].ValueInRub, Is.EqualTo(14.33d).Within(1e-10));
+    }
+
+    [Test]
+    public void TryBuild_ProjectsQ94CouponsUsingLatestPublishedAmountAndActualPeriodDays()
+    {
+        var request = MaturityRequest(new DateOnly(2026, 12, 2), new DateOnly(2027, 2, 13));
+        var historicalDate = new DateOnly(2026, 9, 15);
+        var firstDate = new DateOnly(2026, 12, 15);
+        var secondDate = new DateOnly(2027, 2, 13);
+        var schedule = BondYieldCashFlowBuilder.TryBuild(request,
+        [
+            Coupon(historicalDate, new DateOnly(2026, 6, 16), value: 38.02d),
+            Coupon(firstDate, historicalDate),
+            Coupon(secondDate, firstDate)
+        ], []);
+
+        Assert.That(schedule, Is.Not.Null);
+        Assert.That(schedule!.CashFlowDetails.Where(x => x.Type == BondYieldCashFlowType.Coupon)
+            .Select(x => (x.Date, x.Amount, x.IsProjected)), Is.EqualTo(new[]
+            {
+                (firstDate, 38.02d, true), (secondDate, 25.06813186813187d, true)
+            }).Using(CashFlowDetailComparer.WithTolerance(1e-8)));
     }
 
     [Test]
@@ -102,7 +124,7 @@ public sealed class BondYieldCashFlowBuilderTests
             }));
             Assert.That(schedule.CashFlowDetails.Select(x => x.Amount), Is.EqualTo(new[]
             {
-                100d, 400d, 30d, 600d
+                49.58904109589041d, 400d, 30d, 600d
             }).Within(1e-10));
         });
     }
@@ -125,7 +147,7 @@ public sealed class BondYieldCashFlowBuilderTests
         Assert.That(schedule, Is.Not.Null);
         Assert.Multiple(() =>
         {
-            Assert.That(schedule!.CashFlows[0].ValueInRub, Is.EqualTo(100d).Within(1e-10));
+            Assert.That(schedule!.CashFlows[0].ValueInRub, Is.EqualTo(49.58904109589041d).Within(1e-10));
             Assert.That(schedule.CashFlows[1], Is.EqualTo(new CashFlow(400d, new DateOnly(2026, 7, 1))));
         });
     }
@@ -419,5 +441,13 @@ public sealed class BondYieldCashFlowBuilderTests
             x.Date == y.Date && Math.Abs(x.ValueInRub - y.ValueInRub) <= tolerance;
 
         public int GetHashCode(CashFlow obj) => HashCode.Combine(obj.Date, obj.ValueInRub);
+    }
+
+    private sealed class CashFlowDetailComparer(double tolerance) : IEqualityComparer<(DateOnly Date, double Amount, bool IsProjected)>
+    {
+        public static CashFlowDetailComparer WithTolerance(double tolerance) => new(tolerance);
+        public bool Equals((DateOnly Date, double Amount, bool IsProjected) x, (DateOnly Date, double Amount, bool IsProjected) y) =>
+            x.Date == y.Date && x.IsProjected == y.IsProjected && Math.Abs(x.Amount - y.Amount) <= tolerance;
+        public int GetHashCode((DateOnly Date, double Amount, bool IsProjected) obj) => HashCode.Combine(obj.Date, obj.IsProjected);
     }
 }
