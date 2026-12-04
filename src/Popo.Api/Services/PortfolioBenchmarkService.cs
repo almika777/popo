@@ -30,17 +30,34 @@ public sealed class PortfolioBenchmarkService(
         var cashFlowsTask = cashFlowsProvider.GetCashFlowsAsync(cancellationToken);
 
         await Task.WhenAll(valuationsTask, cashFlowsTask);
-        // Cached rows cannot prove that the latest quote inside an arbitrary interval is present.
-        var lqdtPriceHistory = (await moexHttpClient.GetLqdtPriceHistoryAsync(cancellationToken))
-            .Where(value => string.Equals(value.SecId, "LQDT", StringComparison.Ordinal))
-            .ToArray();
-        if (!lqdtPriceHistory.Any(value => value.TradeDate.HasValue && value.Close is > 0))
-        {
-            throw new InvalidApplicationRequestException("MOEX не вернул торговые цены LQDT.");
-        }
-
+        MoexIndexHistory[] lqdtPriceHistory = [];
+        string? lqdtUnavailableReason = null;
         MoexIndexHistory[] tmonPriceHistory = [];
         string? tmonUnavailableReason = null;
+        if (includeLqdt)
+        {
+            try
+            {
+                lqdtPriceHistory = (await moexHttpClient.GetLqdtPriceHistoryAsync(cancellationToken))
+                    .Where(value => string.Equals(value.SecId, "LQDT", StringComparison.Ordinal))
+                    .ToArray();
+                if (!lqdtPriceHistory.Any(value => value.TradeDate.HasValue && value.Close is > 0))
+                {
+                    lqdtUnavailableReason = "MOEX не вернул торговые цены LQDT. Повторите расчёт позже.";
+                    lqdtPriceHistory = [];
+                }
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (Exception exception) when (exception is HttpRequestException or IOException or
+                                                   InvalidOperationException or JsonException or
+                                                   OperationCanceledException)
+            {
+                lqdtUnavailableReason = "Не удалось загрузить историю LQDT с MOEX. Повторите расчёт позже.";
+            }
+        }
         if (includeTmon)
         {
             try
@@ -65,7 +82,7 @@ public sealed class PortfolioBenchmarkService(
         try
         {
             PortfolioBondBenchmarkHistory? indexedBondHistory = null;
-            if (bondHistoryProvider is not null)
+            if (includeIndexedBond && bondHistoryProvider is not null)
             {
                 indexedBondHistory = await bondHistoryProvider.GetHistoryAsync(
                     BenchmarkBondSecId,
@@ -112,9 +129,16 @@ public sealed class PortfolioBenchmarkService(
             throw new InvalidApplicationRequestException(exception.Message, exception);
         }
 
-        await indexHistoryStore.UpsertAsync(lqdtPriceHistory.Concat(tmonPriceHistory).ToArray(), cancellationToken);
-        return tmonUnavailableReason is null
-            ? result
-            : result with { TmonUnavailableReason = tmonUnavailableReason };
+        var successfulHistory = lqdtPriceHistory.Concat(tmonPriceHistory).ToArray();
+        if (successfulHistory.Length > 0)
+        {
+            await indexHistoryStore.UpsertAsync(successfulHistory, cancellationToken);
+        }
+
+        return result with
+        {
+            LqdtUnavailableReason = lqdtUnavailableReason ?? result.LqdtUnavailableReason,
+            TmonUnavailableReason = tmonUnavailableReason ?? result.TmonUnavailableReason
+        };
     }
 }

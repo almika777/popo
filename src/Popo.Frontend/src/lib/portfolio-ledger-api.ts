@@ -1,6 +1,9 @@
+import { selectedPortfolioId } from "./portfolio-selection.ts";
+
 const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5109/api";
 
 export type TradeSide = "Buy" | "Sell";
+export type Portfolio = { id: number; name: string };
 export const MIN_BOND_SEARCH_LENGTH = 3;
 export type BondSearchResult = { secId: string; boardId: string; currency: string; shortName: string; accruedInterest: number | null; faceValue: number; faceUnit?: string | null };
 export type PortfolioTrade = { id: string; secId: string; boardId: string; currencyId: string; tradeDate: string; side: TradeSide; quantity: number; price: number; faceValue: number; accruedInterest: number; commission: number; commissionPercent: number; amount: number; shortName: string };
@@ -40,7 +43,7 @@ async function getPositionsPage(): Promise<PositionsPage> {
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(`${apiBaseUrl}${path}`, { ...init, headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) } });
+    response = await fetch(`${apiBaseUrl}${path}`, { ...init, headers: { "Content-Type": "application/json", "X-Portfolio-Id": selectedPortfolioId(), ...(init?.headers ?? {}) } });
   } catch {
     throw new Error("Не удалось подключиться к серверу.");
   }
@@ -57,6 +60,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const portfolioLedgerApi = {
+  getPortfolios: () => request<Portfolio[]>("/portfolios"),
+  createPortfolio: (name: string) => request<Portfolio>("/portfolios", { method: "POST", body: JSON.stringify({ name }) }),
   searchBonds: (query: string) => {
     const normalizedQuery = query.trim();
     if (normalizedQuery.length < MIN_BOND_SEARCH_LENGTH) return Promise.resolve<BondSearchResult[]>([]);

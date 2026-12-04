@@ -110,6 +110,11 @@ namespace Popo.Storage.Migrations
                     b.Property<bool>("IsComplete")
                         .HasColumnType("boolean");
 
+                    b.Property<int>("PortfolioId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1);
+
                     b.Property<string>("ResultCurrencyId")
                         .HasColumnType("text");
 
@@ -140,6 +145,8 @@ namespace Popo.Storage.Migrations
 
                     b.HasIndex("EndDate")
                         .IsDescending();
+
+                    b.HasIndex("PortfolioId");
 
                     b.HasIndex("SecId", "BoardId", "CurrencyId", "StartDate");
 
@@ -942,6 +949,11 @@ namespace Popo.Storage.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int>("PortfolioId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1);
+
                     b.Property<double>("Quantity")
                         .HasColumnType("double precision");
 
@@ -951,7 +963,7 @@ namespace Popo.Storage.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("SecId", "BoardId")
+                    b.HasIndex("PortfolioId", "SecId", "BoardId")
                         .IsUnique();
 
                     b.ToTable("MoneyMarketFunds");
@@ -974,6 +986,11 @@ namespace Popo.Storage.Migrations
                     b.Property<DateOnly>("Date")
                         .HasColumnType("date");
 
+                    b.Property<int>("PortfolioId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1);
+
                     b.Property<int>("Type")
                         .HasColumnType("integer");
 
@@ -981,7 +998,34 @@ namespace Popo.Storage.Migrations
 
                     b.HasIndex("Date");
 
+                    b.HasIndex("PortfolioId");
+
                     b.ToTable("PortfolioCashFlows");
+                });
+
+            modelBuilder.Entity("Popo.Storage.Entities.PortfolioEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Portfolios");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Основной"
+                        });
                 });
 
             modelBuilder.Entity("Popo.Storage.Entities.PortfolioTradeEntity", b =>
@@ -1012,6 +1056,11 @@ namespace Popo.Storage.Migrations
                         .HasColumnType("double precision")
                         .HasDefaultValue(1000.0);
 
+                    b.Property<int>("PortfolioId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1);
+
                     b.Property<double>("Price")
                         .HasPrecision(20, 6)
                         .HasColumnType("double precision");
@@ -1032,6 +1081,8 @@ namespace Popo.Storage.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("PortfolioId");
+
                     b.HasIndex("TradeDate", "SecId", "BoardId");
 
                     b.ToTable("PortfolioTrades");
@@ -1050,16 +1101,66 @@ namespace Popo.Storage.Migrations
                     b.Property<DateOnly>("Date")
                         .HasColumnType("date");
 
+                    b.Property<int>("PortfolioId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1);
+
                     b.Property<double>("TotalValue")
                         .HasPrecision(20, 6)
                         .HasColumnType("double precision");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Date")
+                    b.HasIndex("PortfolioId", "Date")
                         .IsUnique();
 
                     b.ToTable("PortfolioValuations");
+                });
+
+            modelBuilder.Entity("Popo.Storage.Entities.ClosedPositionSessionEntity", b =>
+                {
+                    b.HasOne("Popo.Storage.Entities.PortfolioEntity", null)
+                        .WithMany()
+                        .HasForeignKey("PortfolioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Popo.Storage.Entities.MoneyMarketFundEntity", b =>
+                {
+                    b.HasOne("Popo.Storage.Entities.PortfolioEntity", null)
+                        .WithMany()
+                        .HasForeignKey("PortfolioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Popo.Storage.Entities.PortfolioCashFlowEntity", b =>
+                {
+                    b.HasOne("Popo.Storage.Entities.PortfolioEntity", null)
+                        .WithMany()
+                        .HasForeignKey("PortfolioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Popo.Storage.Entities.PortfolioTradeEntity", b =>
+                {
+                    b.HasOne("Popo.Storage.Entities.PortfolioEntity", null)
+                        .WithMany()
+                        .HasForeignKey("PortfolioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Popo.Storage.Entities.PortfolioValuationEntity", b =>
+                {
+                    b.HasOne("Popo.Storage.Entities.PortfolioEntity", null)
+                        .WithMany()
+                        .HasForeignKey("PortfolioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }

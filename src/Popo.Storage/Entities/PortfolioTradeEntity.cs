@@ -2,8 +2,9 @@ using Popo.Core.Portfolio;
 
 namespace Popo.Storage.Entities;
 
-public sealed class PortfolioTradeEntity
+public sealed class PortfolioTradeEntity : IPortfolioOwned
 {
+    public int PortfolioId { get; set; } = 1;
     public Guid Id { get; set; }
     public string SecId { get; set; } = string.Empty;
     public string BoardId { get; set; } = string.Empty;

@@ -2,6 +2,57 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { portfolioLedgerApi } from "./portfolio-ledger-api.ts";
 
+test("lists and creates portfolios", async () => {
+  const api = portfolioLedgerApi as unknown as {
+    getPortfolios?: () => Promise<unknown>;
+    createPortfolio?: (name: string) => Promise<unknown>;
+  };
+  assert.equal(typeof api.getPortfolios, "function");
+  assert.equal(typeof api.createPortfolio, "function");
+  const originalFetch = globalThis.fetch;
+  const requests: Array<{ url: string; method: string; body: unknown }> = [];
+  globalThis.fetch = async (input, init) => {
+    requests.push({ url: String(input), method: init?.method ?? "GET", body: init?.body });
+    return new Response("{}", { status: 200 });
+  };
+  try {
+    await api.getPortfolios!();
+    await api.createPortfolio!("ИИС");
+    assert.deepEqual(requests, [
+      { url: "http://localhost:5109/api/portfolios", method: "GET", body: undefined },
+      { url: "http://localhost:5109/api/portfolios", method: "POST", body: JSON.stringify({ name: "ИИС" }) }
+    ]);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("sends the selected portfolio with trade requests", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
+  let selectedPortfolio = "2";
+  const portfolioHeaders: Array<string | null> = [];
+  Object.defineProperty(globalThis, "window", {
+    configurable: true,
+    value: { sessionStorage: { getItem: () => selectedPortfolio } }
+  });
+  globalThis.fetch = async (_input, init) => {
+    portfolioHeaders.push(new Headers(init?.headers).get("X-Portfolio-Id"));
+    return new Response("[]", { status: 200 });
+  };
+
+  try {
+    await portfolioLedgerApi.getTrades();
+    selectedPortfolio = "3";
+    await portfolioLedgerApi.getTrades();
+    assert.deepEqual(portfolioHeaders, ["2", "3"]);
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (originalWindow) Object.defineProperty(globalThis, "window", originalWindow);
+    else Reflect.deleteProperty(globalThis, "window");
+  }
+});
+
 test("does not request bond search until the trimmed query has three characters", async () => {
   const originalFetch = globalThis.fetch;
   let requestCount = 0;

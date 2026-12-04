@@ -19,10 +19,10 @@ public sealed record PortfolioBenchmarkResult(
     DateOnly From,
     DateOnly To,
     double? PortfolioReturn,
-    double LqdtReturn,
+    double? LqdtReturn,
     double? ExcessReturn,
-    DateOnly LqdtStartObservationDate,
-    DateOnly LqdtEndObservationDate,
+    DateOnly? LqdtStartObservationDate,
+    DateOnly? LqdtEndObservationDate,
     IReadOnlyList<PortfolioBenchmarkPoint> PortfolioPoints,
     IReadOnlyList<PortfolioBenchmarkPoint> LqdtPoints,
     double? IndexedBondReturn = null,
@@ -41,4 +41,5 @@ public sealed record PortfolioBenchmarkResult(
     DateOnly? TmonEndObservationDate = null,
     IReadOnlyList<PortfolioBenchmarkPoint>? TmonPoints = null,
     string? TmonUnavailableReason = null,
-    double? TmonProfitPercent = null);
+    double? TmonProfitPercent = null,
+    string? LqdtUnavailableReason = null);

@@ -155,6 +155,7 @@ function ValuationChart({
   return (
     <div className="portfolio-chart-wrap" role="img" aria-label="Стоимость портфеля без учета пополнений и выводов">
       <div className="portfolio-chart-recharts">
+
         <ResponsiveContainer
           width="100%"
           height="100%"
@@ -283,10 +284,14 @@ function BenchmarkEndLabels({ entries, from, to }: { entries: BenchmarkEndLabel[
 
 function BenchmarkChart({
   result,
+  periodFrom,
+  periodTo,
   visibleIndexes,
   onVisibleIndexesChange
 }: {
   result: PortfolioBenchmarkResult;
+  periodFrom: string;
+  periodTo: string;
   visibleIndexes: string[];
   onVisibleIndexesChange: (indexes: string[]) => void;
 }) {
@@ -305,6 +310,10 @@ function BenchmarkChart({
   }).sort((left, right) => right.value - left.value);
   const chartData = useMemo(() => {
     const rowsByDate = new Map<string, BenchmarkChartRow>();
+    const addBoundary = (date: string) => rowsByDate.set(date, { date, timestamp: dayjs(date).valueOf() });
+    const isInSelectedPeriod = (date: string) => date >= periodFrom && date <= periodTo;
+    addBoundary(periodFrom);
+    addBoundary(periodTo);
     const addPoint = (date: string) => {
       let row = rowsByDate.get(date);
       if (!row) {
@@ -314,25 +323,25 @@ function BenchmarkChart({
       return row;
     };
 
-    result.portfolioPoints.forEach((point) => {
+    result.portfolioPoints.filter((point) => isInSelectedPeriod(point.date)).forEach((point) => {
       const row = addPoint(point.date);
       row.portfolioProfitPercent = point.profitPercent;
     });
-    result.lqdtPoints.forEach((point) => {
+    result.lqdtPoints.filter((point) => isInSelectedPeriod(point.date)).forEach((point) => {
       const row = addPoint(point.date);
       row.lqdtProfitPercent = point.profitPercent;
     });
-    result.tmonPoints.forEach((point) => {
+    result.tmonPoints.filter((point) => isInSelectedPeriod(point.date)).forEach((point) => {
       const row = addPoint(point.date);
       row.tmonProfitPercent = point.profitPercent;
     });
-    result.indexedBondPoints?.forEach((point) => {
+    result.indexedBondPoints?.filter((point) => isInSelectedPeriod(point.date)).forEach((point) => {
       const row = addPoint(point.date);
       row.indexedBondProfitPercent = point.profitPercent;
     });
 
     return [...rowsByDate.values()].sort((left, right) => left.timestamp - right.timestamp);
-  }, [result]);
+  }, [result, periodFrom, periodTo]);
   const chartTimelineKey = useMemo(() => chartData.map((point) => point.date).join("|"), [chartData]);
   useEffect(() => setBrushRange(undefined), [chartTimelineKey]);
   const portfolioSeriesData = useMemo(() => chartData
@@ -424,9 +433,10 @@ function BenchmarkChart({
     );
   };
 
-  if (chartData.length < 2) {
-    return <div className="portfolio-chart-empty">Для сравнения недостаточно точек истории.</div>;
-  }
+  const hasAnySeries = portfolioSeriesData.length > 0 ||
+    (visibleIndexes.includes("lqdt") && lqdtSeriesData.length > 0) ||
+    (visibleIndexes.includes("tmon") && tmonSeriesData.length > 0) ||
+    (visibleIndexes.includes("indexedBond") && indexedBondSeriesData.length > 0);
 
   return (
     <div className="portfolio-chart-wrap" role="region" aria-label="Сравнение доходности портфеля и индексов">
@@ -439,13 +449,14 @@ function BenchmarkChart({
           options={[
             { label: "LQDT", value: "lqdt" },
             { label: "TMON", value: "tmon" },
-            { label: "RU000A10F504", value: "indexedBond", disabled: (result.indexedBondPoints?.length ?? 0) === 0 }
+            { label: "RU000A10F504", value: "indexedBond" }
           ]}
           onChange={onVisibleIndexesChange}
           maxTagCount={2}
         />
       </div>
       <div className="portfolio-chart-recharts">
+        {!hasAnySeries && <div className="portfolio-chart-empty">Для сравнения нет доступных точек истории.</div>}
         <ResponsiveContainer
           width="100%"
           height="100%"
@@ -460,7 +471,7 @@ function BenchmarkChart({
             <XAxis
               dataKey="timestamp"
               type="number"
-              domain={isZoomed ? [selectedStartTimestamp, selectedEndTimestamp] : ["dataMin", "dataMax"]}
+              domain={isZoomed ? [selectedStartTimestamp, selectedEndTimestamp] : [dayjs(periodFrom).valueOf(), dayjs(periodTo).valueOf()]}
               allowDataOverflow
               tickFormatter={(value: number) => dayjs(value).format("MM.YYYY")}
               tick={{ fill: "rgba(255, 255, 255, 0.55)", fontSize: 11 }}
@@ -937,7 +948,6 @@ export default function PortfolioPage() {
                       <Space wrap className="portfolio-benchmark-controls">
                         {benchmarkPeriod && <>
                           <div className="portfolio-benchmark-date">
-                            <Typography.Text type="secondary">С</Typography.Text>
                             <DatePicker
                               aria-label="Начало периода сравнения"
                               value={benchmarkPeriod[0]}
@@ -946,7 +956,6 @@ export default function PortfolioPage() {
                             />
                           </div>
                           <div className="portfolio-benchmark-date">
-                            <Typography.Text type="secondary">По</Typography.Text>
                             <DatePicker
                               aria-label="Конец периода сравнения"
                               value={benchmarkPeriod[1]}
@@ -976,6 +985,12 @@ export default function PortfolioPage() {
                         title="Сервер вернул несовместимый формат сравнения. Обновите backend."
                         style={{ marginTop: 16 }}
                       /> : benchmarkResult ? <>
+                        {visibleBenchmarkIndexes.includes("lqdt") && benchmarkResult.lqdtUnavailableReason && <Alert
+                          type="warning"
+                          showIcon
+                          title={benchmarkResult.lqdtUnavailableReason}
+                          style={{ marginTop: 12 }}
+                        />}
                         {benchmarkResult.portfolioUnavailableReason && <Alert
                           type="warning"
                           showIcon
@@ -995,14 +1010,10 @@ export default function PortfolioPage() {
                           style={{ marginTop: 12 }}
                         />}
                         <div className="portfolio-chart-section">
-                          {!benchmarkResult.comparisonStartDate && <Alert
-                            type="warning"
-                            showIcon
-                            title="Общую дату для сравнения выбранных инструментов определить нельзя. Снимите недоступные индексы с графика."
-                            style={{ marginBottom: 12 }}
-                          />}
                           <BenchmarkChart
                             result={benchmarkResult}
+                            periodFrom={benchmarkPeriod![0].format("YYYY-MM-DD")}
+                            periodTo={benchmarkPeriod![1].format("YYYY-MM-DD")}
                             visibleIndexes={visibleBenchmarkIndexes}
                             onVisibleIndexesChange={changeVisibleBenchmarkIndexes}
                           />

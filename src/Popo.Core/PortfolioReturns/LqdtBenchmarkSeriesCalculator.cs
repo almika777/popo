@@ -37,10 +37,12 @@ internal sealed class MoneyMarketFundBenchmarkSeriesCalculator(string secId)
         var periodRows = rows
             .Where(value => value.TradeDate!.Value >= from && value.TradeDate.Value <= to)
             .ToArray();
-        if (periodRows.Length == 0)
+        var hasQuoteOnStartDate = periodRows.FirstOrDefault()?.TradeDate == from;
+        var startAnchorRows = hasQuoteOnStartDate ? [] : GetPreviousQuoteRows(rows, from);
+        if (!hasQuoteOnStartDate && startAnchorRows.Count == 0)
         {
             throw new PortfolioBenchmarkHistoryUnavailableException(
-                $"Нет торговых цен {secId} в периоде с {from:yyyy-MM-dd} по {to:yyyy-MM-dd}.");
+                $"Нет торговой цены {secId} на {from:dd.MM.yyyy} или раньше.");
         }
 
         var hasQuoteOnEndDate = periodRows.Any(value => value.TradeDate!.Value == to);
@@ -50,10 +52,18 @@ internal sealed class MoneyMarketFundBenchmarkSeriesCalculator(string secId)
         var nextQuoteRows = nextQuoteDate.HasValue
             ? rows.Where(value => value.TradeDate == nextQuoteDate).ToArray()
             : [];
-        var previousQuoteRows = periodRows.Length == 1 && periodRows[0].TradeDate!.Value < to && nextQuoteRows.Length == 0
+        if (periodRows.Length == 0 && nextQuoteRows.Length == 0)
+        {
+            throw new PortfolioBenchmarkHistoryUnavailableException(
+                $"Нет торговых цен {secId} в периоде с {from:yyyy-MM-dd} по {to:yyyy-MM-dd}.");
+        }
+
+        var previousQuoteRows = startAnchorRows.Count == 0 && periodRows.Length == 1 &&
+                                periodRows[0].TradeDate!.Value < to && nextQuoteRows.Length == 0
             ? GetPreviousQuoteRows(rows, periodRows[0].TradeDate!.Value)
             : [];
-        var relevantRows = periodRows.Concat(nextQuoteRows).Concat(previousQuoteRows).ToArray();
+        var actualRows = startAnchorRows.Concat(periodRows).Concat(nextQuoteRows).ToArray();
+        var relevantRows = actualRows.Concat(previousQuoteRows);
 
         var duplicate = relevantRows
             .GroupBy(value => value.TradeDate)
@@ -64,24 +74,21 @@ internal sealed class MoneyMarketFundBenchmarkSeriesCalculator(string secId)
                 $"В истории {secId} несколько цен за {duplicate.Key:yyyy-MM-dd}.");
         }
 
-        var periodPrices = periodRows.Select(value => ToPrice(value, secId)).ToArray();
-        var startPrice = periodPrices[0];
-        var endPrice = periodPrices[^1];
-        var actualPrices = periodPrices
-            .Concat(nextQuoteRows.Select(value => ToPrice(value, secId)))
-            .OrderBy(value => value.Date)
-            .ToArray();
+        var actualPrices = actualRows.Select(value => ToPrice(value, secId)).ToArray();
+        var startObservationDate = actualPrices[0].Date;
+        var endObservationDate = actualPrices.Last(price => price.Date <= to).Date;
         var priorPrice = previousQuoteRows.Select(value => ToPrice(value, secId)).SingleOrDefault();
         PriceValue[] extrapolationPrices = priorPrice is null
             ? actualPrices
             : [priorPrice, .. actualPrices];
+        var startPrice = GetPriceAtDate(from, actualPrices, extrapolationPrices);
 
         var points = new List<PortfolioBenchmarkPoint>();
-        var date = startPrice.Date;
+        var date = from;
         while (true)
         {
             var price = GetPriceAtDate(date, actualPrices, extrapolationPrices);
-            points.Add(CreatePoint(date, price / startPrice.Value - 1d));
+            points.Add(CreatePoint(date, price / startPrice - 1d));
             if (date == to)
             {
                 break;
@@ -98,8 +105,8 @@ internal sealed class MoneyMarketFundBenchmarkSeriesCalculator(string secId)
         }
 
         return new MoneyMarketFundBenchmarkSeriesCalculation(
-            startPrice.Date,
-            endPrice.Date,
+            startObservationDate,
+            endObservationDate,
             new BenchmarkSeriesCalculation(returnPercent, points));
     }
 

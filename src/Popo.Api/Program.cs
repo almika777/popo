@@ -35,6 +35,7 @@ PopoDatabaseInitializer.Initialize(app);
 app.UseExceptionHandler();
 
 app.UseCors("LocalFrontend");
+app.UseMiddleware<PortfolioSelectionMiddleware>();
 app.MapControllers();
 app.MapOpenApi();
 app.MapScalarApiReference();

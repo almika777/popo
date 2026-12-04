@@ -16,7 +16,7 @@ public sealed class PopoSchemaTests
         {
             "ActiveSecEntities", "MoexBonds", "MoexBondSecurities", "MoexHistoryYieldsEntities",
             "MoexCouponsEntities", "MoexAmortsEntities", "MoexEmitents", "BondRatings",
-            "CurrencyRates", "PortfolioValuations", "PortfolioCashFlows", "PortfolioTrades",
+            "CurrencyRates", "Portfolios", "PortfolioValuations", "PortfolioCashFlows", "PortfolioTrades",
             "MoneyMarketFunds", "InvestmentStrategySettings",
             "DailyVolumeStatistics", "InitializationJobStates",
             "ClosedPositionSessions",

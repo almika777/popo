@@ -6,9 +6,30 @@ using Popo.Storage.Entities.Moex;
 
 namespace Popo.Storage;
 
-public sealed class PopoDbContext(DbContextOptions<PopoDbContext> options) : DbContext(options)
+public sealed class PopoDbContext(DbContextOptions<PopoDbContext> options, PortfolioSelection? selection = null) : DbContext(options)
 {
+    private readonly PortfolioSelection _selection = selection ?? new PortfolioSelection();
+    public int CurrentPortfolioId { get => _selection.Id; set => _selection.Id = value; }
+
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        AssignPortfolioToNewRecords();
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
+
+    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        AssignPortfolioToNewRecords();
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
+    private void AssignPortfolioToNewRecords()
+    {
+        foreach (var entry in ChangeTracker.Entries<IPortfolioOwned>().Where(entry => entry.State == EntityState.Added))
+            entry.Entity.PortfolioId = CurrentPortfolioId;
+    }
     public DbSet<ClosedPositionSessionEntity> ClosedPositionSessions => Set<ClosedPositionSessionEntity>();
+    public DbSet<PortfolioEntity> Portfolios => Set<PortfolioEntity>();
     public DbSet<DailyVolumeStatisticsEntity> DailyVolumeStatistics => Set<DailyVolumeStatisticsEntity>();
     public DbSet<SecInfoEntity> ActiveSecEntities => Set<SecInfoEntity>();
     public DbSet<MoexBondEntity> MoexBonds => Set<MoexBondEntity>();
@@ -30,6 +51,22 @@ public sealed class PopoDbContext(DbContextOptions<PopoDbContext> options) : DbC
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfiguration(new Configuration.ClosedPositionSessionConfiguration());
+        modelBuilder.Entity<PortfolioTradeEntity>().HasQueryFilter(x => x.PortfolioId == CurrentPortfolioId);
+        modelBuilder.Entity<PortfolioCashFlowEntity>().HasQueryFilter(x => x.PortfolioId == CurrentPortfolioId);
+        modelBuilder.Entity<PortfolioValuationEntity>().HasQueryFilter(x => x.PortfolioId == CurrentPortfolioId);
+        modelBuilder.Entity<MoneyMarketFundEntity>().HasQueryFilter(x => x.PortfolioId == CurrentPortfolioId);
+        modelBuilder.Entity<ClosedPositionSessionEntity>().HasQueryFilter(x => x.PortfolioId == CurrentPortfolioId);
+        modelBuilder.Entity<PortfolioEntity>(entity =>
+        {
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Name).HasMaxLength(200).IsRequired();
+            entity.HasData(new PortfolioEntity { Id = 1, Name = "Основной" });
+        });
+        ConfigurePortfolioOwnership<PortfolioTradeEntity>(modelBuilder);
+        ConfigurePortfolioOwnership<PortfolioCashFlowEntity>(modelBuilder);
+        ConfigurePortfolioOwnership<PortfolioValuationEntity>(modelBuilder);
+        ConfigurePortfolioOwnership<MoneyMarketFundEntity>(modelBuilder);
+        ConfigurePortfolioOwnership<ClosedPositionSessionEntity>(modelBuilder);
         modelBuilder.Entity<DailyVolumeStatisticsEntity>().HasKey(x => x.SecId);
         modelBuilder.Entity<SecInfoEntity>().HasKey(x => x.SecId);
         modelBuilder.Entity<MoexBondEntity>(entity =>
@@ -69,7 +106,7 @@ public sealed class PopoDbContext(DbContextOptions<PopoDbContext> options) : DbC
         modelBuilder.Entity<PortfolioValuationEntity>(entity =>
         {
             entity.HasKey(x => x.Id);
-            entity.HasIndex(x => x.Date).IsUnique();
+            entity.HasIndex(x => new { x.PortfolioId, x.Date }).IsUnique();
             entity.Property(x => x.TotalValue).HasPrecision(20, 6);
         });
         modelBuilder.Entity<PortfolioCashFlowEntity>(entity =>
@@ -91,7 +128,7 @@ public sealed class PopoDbContext(DbContextOptions<PopoDbContext> options) : DbC
         modelBuilder.Entity<MoneyMarketFundEntity>(entity =>
         {
             entity.HasKey(x => x.Id);
-            entity.HasIndex(x => new { x.SecId, x.BoardId }).IsUnique();
+            entity.HasIndex(x => new { x.PortfolioId, x.SecId, x.BoardId }).IsUnique();
         });
         modelBuilder.Entity<InvestmentStrategySettingsEntity>(entity =>
         {
@@ -124,5 +161,12 @@ public sealed class PopoDbContext(DbContextOptions<PopoDbContext> options) : DbC
             entity.Property(x => x.LastError).HasMaxLength(4000);
         });
         base.OnModelCreating(modelBuilder);
+    }
+
+    private static void ConfigurePortfolioOwnership<TEntity>(ModelBuilder modelBuilder) where TEntity : class, IPortfolioOwned
+    {
+        var entity = modelBuilder.Entity<TEntity>();
+        entity.Property(x => x.PortfolioId).HasDefaultValue(1);
+        entity.HasOne<PortfolioEntity>().WithMany().HasForeignKey(x => x.PortfolioId).OnDelete(DeleteBehavior.Restrict);
     }
 }
