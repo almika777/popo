@@ -10,8 +10,15 @@ namespace Popo.Api.Controllers;
 public sealed class CashRecommendationsController(
     ICashRecommendationService cashRecommendationService,
     CashRecommendationsPageService pageService,
-    CashRecommendationSettingsService settingsService) : ControllerBase
+    CashRecommendationSettingsService settingsService,
+    IExcludedIssuersStore excludedIssuersStore) : ControllerBase
 {
+    [HttpPut("cash/excluded-issuers")]
+    public async Task<IActionResult> UpdateExcludedIssuers([FromBody] UpdateExcludedIssuersRequest request, CancellationToken cancellationToken)
+    {
+        await excludedIssuersStore.SaveAsync(request.IssuerIds, cancellationToken);
+        return NoContent();
+    }
     [HttpGet("cash/page")]
     public async Task<ActionResult<CashRecommendationsPageResponse>> GetPage(
         CancellationToken cancellationToken) =>

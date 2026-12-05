@@ -122,6 +122,11 @@ export default function RecommendationsPage() {
   const [presets, setPresets] = useState<Awaited<ReturnType<typeof cashInvestmentRecommendationsApi.getPresets>>>([]);
   const [tradingCurrencies, setTradingCurrencies] = useState<string[]>([]);
   const [faceUnits, setFaceUnits] = useState<string[]>([]);
+  const [issuers, setIssuers] = useState<Array<{ id: number; name: string }>>([]);
+  const [excludedIssuerIds, setExcludedIssuerIds] = useState<number[]>([]);
+  const [draftExcludedIssuerIds, setDraftExcludedIssuerIds] = useState<number[]>([]);
+  const [exclusionsOpen, setExclusionsOpen] = useState(false);
+  const [savingExclusions, setSavingExclusions] = useState(false);
   const [selectedPresetId, setSelectedPresetId] = useState<number | null>(null);
   const [creatingPreset, setCreatingPreset] = useState(false);
   const [loadingSettings, setLoadingSettings] = useState(true);
@@ -192,6 +197,8 @@ export default function RecommendationsPage() {
         setPresets(page.presets);
         setTradingCurrencies(page.tradingCurrencies);
         setFaceUnits(page.faceUnits);
+        setIssuers(page.issuers ?? []);
+        setExcludedIssuerIds(page.excludedIssuerIds ?? []);
         const active = page.presets.find(x => x.isActive) ?? page.presets[0];
         if (active) { setSelectedPresetId(active.id); setCreatingPreset(false); applyStrategyFormValues({ ...toStrategyFormValues(active.settings), presetName: active.name }); }
       } catch (error) {
@@ -203,6 +210,21 @@ export default function RecommendationsPage() {
 
     void loadSettings();
   }, [form, message]);
+
+  const saveExcludedIssuers = async () => {
+    setSavingExclusions(true);
+    try {
+      await cashInvestmentRecommendationsApi.updateExcludedIssuers(draftExcludedIssuerIds);
+      setExcludedIssuerIds(draftExcludedIssuerIds);
+      setResult(null);
+      setExclusionsOpen(false);
+      message.success("Исключения сохранены для всех пресетов");
+    } catch (error) {
+      message.error(error instanceof Error ? error.message : "Не удалось сохранить исключения");
+    } finally {
+      setSavingExclusions(false);
+    }
+  };
 
   const savePreset = async (values: StrategyFormValues) => {
     if (loadingSettings || recalculating || activatingPreset || savingSettings) {
@@ -344,6 +366,7 @@ export default function RecommendationsPage() {
           />
           <Button disabled={loadingSettings || recalculating || savingSettings || activatingPreset} onClick={startNewPreset}>Новый пресет</Button>
           <Button danger disabled={loadingSettings || recalculating || savingSettings || activatingPreset || creatingPreset || selectedPresetId === null || presets.length <= 1} onClick={() => void deleteSelectedPreset()}>Удалить</Button>
+          <Button disabled={loadingSettings || recalculating || savingExclusions} onClick={() => { setDraftExcludedIssuerIds(excludedIssuerIds); setExclusionsOpen(true); }}>Исключения эмитентов{excludedIssuerIds.length > 0 ? ` (${excludedIssuerIds.length})` : ""}</Button>
           <Button type="text" className="recommendations-settings-open" disabled={loadingSettings || recalculating || activatingPreset || savingSettings} onClick={() => setSettingsOpen(true)}>
             <SettingOutlined />
             <Typography.Text strong>Параметры стратегии</Typography.Text>
@@ -398,6 +421,10 @@ export default function RecommendationsPage() {
           </Row>
         </Form>
       </Drawer>}
+      <Modal title="Исключения эмитентов" open={exclusionsOpen} onCancel={() => setExclusionsOpen(false)} onOk={() => void saveExcludedIssuers()} confirmLoading={savingExclusions} okText="Сохранить" cancelText="Отмена">
+        <Typography.Paragraph type="secondary">Исключения применяются ко всем пресетам.</Typography.Paragraph>
+        <Select aria-label="Исключить эмитентов" mode="multiple" allowClear showSearch placeholder="Выберите эмитентов" optionFilterProp="label" style={fullWidth} value={draftExcludedIssuerIds} onChange={setDraftExcludedIssuerIds} options={issuers.map(issuer => ({ value: issuer.id, label: issuer.name }))} />
+      </Modal>
       <Card
         className="recommendations-result-card"
         title="Результат расчёта"

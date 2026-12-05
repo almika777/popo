@@ -61,6 +61,7 @@ public static class ApiServiceCollectionExtensions
         services.AddScoped<InvestmentStrategySettingsRequestValidator>();
         services.AddScoped<IValidator<InvestmentStrategySettingsRequest>>(provider =>
             provider.GetRequiredService<InvestmentStrategySettingsRequestValidator>());
+        services.AddScoped<IValidator<UpdateExcludedIssuersRequest>, UpdateExcludedIssuersRequestValidator>();
         services.AddScoped<IValidator<InvestmentStrategyPresetRequest>, InvestmentStrategyPresetRequestValidator>();
         services.AddScoped<IValidator<UpsertMoneyMarketFundRequest>, UpsertMoneyMarketFundRequestValidator>();
         services.AddScoped<IValidator<UpsertPortfolioValuationRequest>, UpsertPortfolioValuationRequestValidator>();

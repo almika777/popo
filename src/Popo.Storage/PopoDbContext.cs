@@ -46,10 +46,12 @@ public sealed class PopoDbContext(DbContextOptions<PopoDbContext> options, Portf
     public DbSet<PortfolioTradeEntity> PortfolioTrades => Set<PortfolioTradeEntity>();
     public DbSet<MoneyMarketFundEntity> MoneyMarketFunds => Set<MoneyMarketFundEntity>();
     public DbSet<InvestmentStrategySettingsEntity> InvestmentStrategySettings => Set<InvestmentStrategySettingsEntity>();
+    public DbSet<ExcludedIssuersEntity> ExcludedIssuers => Set<ExcludedIssuersEntity>();
     public DbSet<InitializationJobStateEntity> InitializationJobStates => Set<InitializationJobStateEntity>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<ExcludedIssuersEntity>().Property(x => x.Id).ValueGeneratedNever();
         modelBuilder.ApplyConfiguration(new Configuration.ClosedPositionSessionConfiguration());
         modelBuilder.Entity<PortfolioTradeEntity>().HasQueryFilter(x => x.PortfolioId == CurrentPortfolioId);
         modelBuilder.Entity<PortfolioCashFlowEntity>().HasQueryFilter(x => x.PortfolioId == CurrentPortfolioId);

@@ -46,6 +46,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IClosedPositionSessionSourceProvider, ClosedPositionSessionSourceProvider>();
         services.AddScoped<IClosedPositionSessionsProvider, ClosedPositionSessionsProvider>();
         services.AddScoped<ICashInvestmentRecommendationStore, InvestmentStrategySettingsStore>();
+        services.AddScoped<IExcludedIssuersStore, ExcludedIssuersStore>();
         services.AddScoped<IInitializationStateStore, InitializationStateStore>();
         return services;
     }

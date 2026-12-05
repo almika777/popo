@@ -203,6 +203,20 @@ namespace Popo.Storage.Migrations
                     b.ToTable("DailyVolumeStatistics");
                 });
 
+            modelBuilder.Entity("Popo.Storage.Entities.ExcludedIssuersEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer");
+
+                    b.PrimitiveCollection<int[]>("IssuerIds")
+                        .IsRequired()
+                        .HasColumnType("integer[]");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ExcludedIssuers");
+                });
+
             modelBuilder.Entity("Popo.Storage.Entities.InitializationJobStateEntity", b =>
                 {
                     b.Property<string>("BootstrapVersion")
@@ -258,6 +272,10 @@ namespace Popo.Storage.Migrations
                     b.Property<string>("CurrencyId")
                         .HasColumnType("text");
 
+                    b.PrimitiveCollection<int[]>("ExcludedIssuerIds")
+                        .IsRequired()
+                        .HasColumnType("integer[]");
+
                     b.Property<string>("FaceUnit")
                         .HasColumnType("text");
 
@@ -303,6 +321,7 @@ namespace Popo.Storage.Migrations
                         new
                         {
                             Id = 1,
+                            ExcludedIssuerIds = new int[0],
                             InstrumentType = 0,
                             IsActive = true,
                             MaximumMaturityDays = 730,
