@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Popo.Api.Filters;
+using Popo.Api.Controllers;
 using Popo.Api.Models;
 using Popo.Api.Services;
 using Popo.Api.Services.Position;
@@ -60,6 +61,7 @@ public static class ApiServiceCollectionExtensions
         services.AddScoped<InvestmentStrategySettingsRequestValidator>();
         services.AddScoped<IValidator<InvestmentStrategySettingsRequest>>(provider =>
             provider.GetRequiredService<InvestmentStrategySettingsRequestValidator>());
+        services.AddScoped<IValidator<UpdateExcludedIssuersRequest>, UpdateExcludedIssuersRequestValidator>();
         services.AddScoped<IValidator<InvestmentStrategyPresetRequest>, InvestmentStrategyPresetRequestValidator>();
         services.AddScoped<IValidator<UpsertMoneyMarketFundRequest>, UpsertMoneyMarketFundRequestValidator>();
         services.AddScoped<IValidator<UpsertPortfolioValuationRequest>, UpsertPortfolioValuationRequestValidator>();
@@ -67,7 +69,8 @@ public static class ApiServiceCollectionExtensions
         services.AddScoped<IValidator<PortfolioReturnQuery>, PortfolioReturnQueryValidator>();
         services.AddScoped<IValidator<PortfolioCurrencyAnalyticsRequest>, PortfolioCurrencyAnalyticsRequestValidator>();
         services.AddScoped<IValidator<UpsertPortfolioTradeRequest>, UpsertPortfolioTradeRequestValidator>();
-        services.AddScoped<IValidator<DefaultOpenPositionInput>, DefaultOpenPositionInputValidator>();
+        services.AddScoped<IValidator<CreatePortfolioRequest>, CreatePortfolioRequestValidator>();
+        services.AddScoped<PortfoliosService>();
         services.AddScoped<IOpenPositionsService, OpenPositionService>();
         services.AddScoped<IPositionBuilderFactory, PositionBuilderFactory>();
         services.AddScoped<OpenPositionReferenceDataLoader>();

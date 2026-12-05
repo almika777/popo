@@ -31,5 +31,7 @@ public sealed class InvestmentStrategySettingsEntity
 
     public string? CurrencyId { get; set; }
 
+    public int[] ExcludedIssuerIds { get; set; } = [];
+
     public DateTimeOffset UpdatedAt { get; set; }
 }

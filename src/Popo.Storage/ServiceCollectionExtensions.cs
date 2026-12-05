@@ -22,8 +22,10 @@ public static class ServiceCollectionExtensions
 {
     public static IServiceCollection AddPopoStorage(this IServiceCollection services, string connectionString)
     {
-        services.AddDbContextFactory<PopoDbContext>(options => 
-            options.UseNpgsql(connectionString).UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking));
+        services.AddScoped<PortfolioSelection>();
+        services.AddScoped<IPortfolioSelection>(provider => provider.GetRequiredService<PortfolioSelection>());
+        services.AddDbContextFactory<PopoDbContext>(options =>
+            options.UseNpgsql(connectionString).UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking), ServiceLifetime.Scoped);
         services.AddScoped<IBondsProvider, BondsProvider>();
         services.AddScoped<IBondDailyPriceHistoryProvider, BondDailyPriceHistoryProvider>();
         services.AddScoped<Popo.Core.Issuers.IIssuerLogoIssuerProvider, Providers.IssuerLogoIssuerProvider>();
@@ -37,12 +39,14 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IPortfolioCashFlowsProvider, PortfolioCashFlowsProvider>();
         services.AddScoped<IPortfolioMoneyMarketFundsProvider, PortfolioMoneyMarketFundsProvider>();
         services.AddScoped<IPortfolioTradesProvider, PortfolioTradesProvider>();
+        services.AddScoped<IPortfoliosProvider, PortfoliosProvider>();
         services.AddScoped<IPortfolioHoldingsProvider, PortfolioHoldingsProvider>();
         services.AddScoped<IPortfolioCurrencyRatesProvider, PortfolioCurrencyRatesProvider>();
         services.AddScoped<IPortfolioCouponProvider, PortfolioCouponProvider>();
         services.AddScoped<IClosedPositionSessionSourceProvider, ClosedPositionSessionSourceProvider>();
         services.AddScoped<IClosedPositionSessionsProvider, ClosedPositionSessionsProvider>();
         services.AddScoped<ICashInvestmentRecommendationStore, InvestmentStrategySettingsStore>();
+        services.AddScoped<IExcludedIssuersStore, ExcludedIssuersStore>();
         services.AddScoped<IInitializationStateStore, InitializationStateStore>();
         return services;
     }

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Menu } from "antd";
 import { usePathname } from "next/navigation";
+import { PortfolioSelector } from "./portfolio-selector";
 
 const items = [
   { key: "/portfolio", label: <Link href="/portfolio">Портфель</Link> },
@@ -26,6 +27,7 @@ export function AppNavigation({ lanUrl }: AppNavigationProps) {
   return (
     <>
       <Menu mode="horizontal" theme="dark" selectedKeys={[selectedKey]} items={items} />
+      <PortfolioSelector />
       {lanUrl ? (
         <a
           className="app-network-link"

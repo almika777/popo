@@ -1,3 +1,5 @@
+import { selectedPortfolioId } from "./portfolio-selection.ts";
+
 const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5109/api";
 
 export type PortfolioCurrencyAnalyticsCashBalance = {
@@ -64,7 +66,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   try {
     response = await fetch(`${apiBaseUrl}${path}`, {
       ...init,
-      headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) }
+      headers: { "Content-Type": "application/json", "X-Portfolio-Id": selectedPortfolioId(), ...(init?.headers ?? {}) }
     });
   } catch {
     throw new Error("Не удалось подключиться к серверу.");

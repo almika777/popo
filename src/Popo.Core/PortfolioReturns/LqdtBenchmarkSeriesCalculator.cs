@@ -43,17 +43,20 @@ internal sealed class MoneyMarketFundBenchmarkSeriesCalculator(string secId)
                 $"Нет торговых цен {secId} в периоде с {from:yyyy-MM-dd} по {to:yyyy-MM-dd}.");
         }
 
-        var hasQuoteOnEndDate = periodRows.Any(value => value.TradeDate!.Value == to);
-        var nextQuoteDate = hasQuoteOnEndDate
-            ? null
-            : rows.FirstOrDefault(value => value.TradeDate!.Value > to)?.TradeDate;
+        var nextQuoteDate = rows
+            .Where(value => value.TradeDate!.Value > to && value.Close is > 0)
+            .Select(value => value.TradeDate)
+            .FirstOrDefault();
         var nextQuoteRows = nextQuoteDate.HasValue
-            ? rows.Where(value => value.TradeDate == nextQuoteDate).ToArray()
+            ? rows.Where(value => value.TradeDate == nextQuoteDate && value.Close is > 0).ToArray()
             : [];
-        var previousQuoteRows = periodRows.Length == 1 && periodRows[0].TradeDate!.Value < to && nextQuoteRows.Length == 0
-            ? GetPreviousQuoteRows(rows, periodRows[0].TradeDate!.Value)
+        var previousQuoteDate = rows
+            .LastOrDefault(value => value.TradeDate!.Value < periodRows[0].TradeDate!.Value && value.Close is > 0)
+            ?.TradeDate;
+        var previousQuoteRows = previousQuoteDate.HasValue
+            ? rows.Where(value => value.TradeDate == previousQuoteDate && value.Close is > 0).ToArray()
             : [];
-        var relevantRows = periodRows.Concat(nextQuoteRows).Concat(previousQuoteRows).ToArray();
+        var relevantRows = previousQuoteRows.Concat(periodRows).Concat(nextQuoteRows);
 
         var duplicate = relevantRows
             .GroupBy(value => value.TradeDate)
@@ -65,23 +68,17 @@ internal sealed class MoneyMarketFundBenchmarkSeriesCalculator(string secId)
         }
 
         var periodPrices = periodRows.Select(value => ToPrice(value, secId)).ToArray();
-        var startPrice = periodPrices[0];
-        var endPrice = periodPrices[^1];
-        var actualPrices = periodPrices
-            .Concat(nextQuoteRows.Select(value => ToPrice(value, secId)))
-            .OrderBy(value => value.Date)
-            .ToArray();
-        var priorPrice = previousQuoteRows.Select(value => ToPrice(value, secId)).SingleOrDefault();
-        PriceValue[] extrapolationPrices = priorPrice is null
-            ? actualPrices
-            : [priorPrice, .. actualPrices];
+        var prices = relevantRows.Select(value => ToPrice(value, secId)).ToArray();
+        var startObservationDate = periodPrices[0].Date;
+        var endObservationDate = periodPrices[^1].Date;
+        var startPrice = periodPrices[0].Value;
 
         var points = new List<PortfolioBenchmarkPoint>();
-        var date = startPrice.Date;
+        var date = startObservationDate;
         while (true)
         {
-            var price = GetPriceAtDate(date, actualPrices, extrapolationPrices);
-            points.Add(CreatePoint(date, price / startPrice.Value - 1d));
+            var price = GetPriceAtDate(date, prices);
+            points.Add(CreatePoint(date, price / startPrice - 1d));
             if (date == to)
             {
                 break;
@@ -98,30 +95,19 @@ internal sealed class MoneyMarketFundBenchmarkSeriesCalculator(string secId)
         }
 
         return new MoneyMarketFundBenchmarkSeriesCalculation(
-            startPrice.Date,
-            endPrice.Date,
+            startObservationDate,
+            endObservationDate,
             new BenchmarkSeriesCalculation(returnPercent, points));
-    }
-
-    private static IReadOnlyCollection<MoexIndexHistory> GetPreviousQuoteRows(
-        IReadOnlyCollection<MoexIndexHistory> rows,
-        DateOnly date)
-    {
-        var previousRow = rows.LastOrDefault(value => value.TradeDate!.Value < date);
-        return previousRow is null
-            ? []
-            : rows.Where(value => value.TradeDate == previousRow.TradeDate).ToArray();
     }
 
     private static double GetPriceAtDate(
         DateOnly date,
-        IReadOnlyList<PriceValue> actualPrices,
-        IReadOnlyList<PriceValue> extrapolationPrices)
+        IReadOnlyList<PriceValue> prices)
     {
         var nextIndex = -1;
-        for (var index = 0; index < actualPrices.Count; index++)
+        for (var index = 0; index < prices.Count; index++)
         {
-            if (actualPrices[index].Date >= date)
+            if (prices[index].Date >= date)
             {
                 nextIndex = index;
                 break;
@@ -130,22 +116,22 @@ internal sealed class MoneyMarketFundBenchmarkSeriesCalculator(string secId)
 
         if (nextIndex >= 0)
         {
-            var next = actualPrices[nextIndex];
+            var next = prices[nextIndex];
             if (next.Date == date || nextIndex == 0)
             {
                 return next.Value;
             }
 
-            return InterpolatePrice(actualPrices[nextIndex - 1], next, date);
+            return InterpolatePrice(prices[nextIndex - 1], next, date);
         }
 
-        var last = actualPrices[^1];
-        var previous = extrapolationPrices.Count > 1 ? extrapolationPrices[^2] : null;
-        if (previous is null || last.Date == previous.Date)
+        var last = prices[^1];
+        if (prices.Count < 2)
         {
             return last.Value;
         }
 
+        var previous = prices[^2];
         var elapsedDays = date.DayNumber - last.Date.DayNumber;
         var observedDays = last.Date.DayNumber - previous.Date.DayNumber;
         var dailyFactor = Math.Pow(last.Value / previous.Value, 1d / observedDays);

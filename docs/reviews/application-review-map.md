@@ -7,13 +7,13 @@ SVG/PNG — направленный граф исторического сре�
 
 ## Этапы и состояние
 
-- [x] **Этап 1. Инвентаризация и карта зависимостей** — инвентаризация 20.10.2026 выявила 34 маршрута; в текущем коде осталось 33 после удаления неиспользуемого `GET /api/recommendations/cash`.
+- [x] **Этап 1. Инвентаризация и карта зависимостей** — инвентаризация 20.10.2026 выявила 34 маршрута; в текущем коде осталось 31 после удаления `GET /api/recommendations/cash` и неиспользуемых GET/PUT `/api/recommendations/cash/settings`.
 - [ ] **Этап 2. Ревью HTTP-методов контроллеров** — начат 17.10.2026; C01 и все четыре маршрута C02 проверены; все четыре метода S01 и все пять публичных методов D01 проверены; R01–R03 исправлены, R04 и R05 открыты.
 - [ ] **Этап 3. Ревью уникальных application- и Core-методов** — после этапа 2.
 - [ ] **Этап 4. Ревью providers, HTTP-клиентов и фоновых производителей данных** — все 56 оставшихся публичных методов providers/storage и 15 методов clients H01/H02 проверены 22.10.2026; остаются jobs и mapper/serialization-узлы.
 - [ ] **Этап 5. Сводка замечаний и решение по исправлениям**.
 
-**Текущий статус:** этап 2. Остальные маршруты контроллеров и их собственные application/Core-алгоритмы открыты. 22.10.2026 проверены все 56 оставшихся публичных методов providers/storage и 15 методов clients; вверх по стеку дополнительно проверены прямые делегаты S06.GetSettingsAsync и S06.GetPresetsAsync. Остальные callers не отмечены автоматически: у них есть собственная логика или другие незакрытые зависимости. Замечания R13–R17 зафиксированы отдельно; отметка «проверено» означает завершённое ревью, а не отсутствие замечаний.
+**Текущий статус:** этап 2. Остальные маршруты контроллеров и их собственные application/Core-алгоритмы открыты. 22.10.2026 проверены все 56 оставшихся публичных методов providers/storage и 15 методов clients; вверх по стеку дополнительно проверены прямые делегаты S06.GetSettingsAsync и S06.GetPresetsAsync. Позже GET/PUT `/cash/settings` и соответствующие методы S06 были удалены: интерфейс перешёл на пресеты. D11.GetSettingsAsync остаётся зависимостью расчёта рекомендаций S07. Остальные callers не отмечены автоматически: у них есть собственная логика или другие незакрытые зависимости. Замечания R13–R17 зафиксированы отдельно; отметка «проверено» означает завершённое ревью, а не отсутствие замечаний.
 
 21.10.2026 проверены все 11 публичных методов `D16 InitializationStateStore`, его приватные помощники, EF-модель `InitializationJobStateEntity` и контракт `InitializationJobState.ProgressPercent`. Как прямые делегаты вслед за D16 проверены `S14 InitializationService.GetStatusAsync` и `C05 InitializationController.GetStatus`; также полностью проверен класс `J01 InitializationProgressReporter` (`Begin`, `End`, `ReportAsync`). `S14.RetryJobAsync`/HTTP retry остаются открытыми из-за собственной логики и непроверенного `InitializationBootstrap.TryGetJob`; `InitializationBootstrapService.ExecuteAsync`, `S13.RecalculateAsync`, `S13.GetStatus` и остальные маршруты C04 остаются открытыми из-за собственной логики и/или других непроверенных зависимостей. `J04.UpdateAsync` проверен 21.10.2026. `InitializationService` и `InitializationController` в целом остаются частично проверенными.
 
@@ -42,14 +42,11 @@ Popo.Api
 │   └── DELETE /money-market-funds/{id}       → S03
 ├── C03 CashRecommendationsController (/api/recommendations)
 │   ├── GET    /cash/page                     → S05
-│   ├── GET    /cash                          → S07
-│   ├── GET    /cash/settings                 → S06
 │   ├── GET    /cash/presets                  → S06
 │   ├── POST   /cash/presets                  → S06
 │   ├── PUT    /cash/presets/{id}             → S06
 │   ├── DELETE /cash/presets/{id}             → S06
 │   ├── POST   /cash/presets/{id}/activate    → S06
-│   ├── PUT    /cash/settings                 → S06
 │   └── POST   /cash/recalculate              → S07
 ├── C04 ClosedPositionSessionsController (/api/closed-position-sessions)
 │   ├── GET    /                              → S13
@@ -139,9 +136,6 @@ POST /cash/recalculate ─ Recalculate → S07 CashRecommendationService.GetReco
          ├─ [x] BondPriceCalculator.CalculateDirtyPrice
          └─ [x] YieldCalculator.TryCalculate
 
-GET /cash/settings ── GetSettings → S06 CashRecommendationSettingsService.GetSettingsAsync
-   └─ D11 InvestmentStrategySettingsStore.GetSettingsAsync [общий с S07]
-
 GET /cash/presets ── GetPresets → S06 CashRecommendationSettingsService.GetPresetsAsync
    └─ D11 InvestmentStrategySettingsStore.GetPresetsAsync [общий с S05]
 
@@ -151,7 +145,6 @@ PUT /cash/presets/{id} ── UpdatePreset → S06.UpdatePresetAsync
    └─ D11.SavePresetAsync
 DELETE /cash/presets/{id} ── DeletePreset → S06.DeletePresetAsync → D11.DeletePresetAsync
 POST /cash/presets/{id}/activate ── ActivatePreset → S06.ActivatePresetAsync → D11.ActivatePresetAsync
-PUT /cash/settings ── UpdateSettings → S06.UpdateSettingsAsync → D11.SaveSettingsAsync
 ```
 
 ### C04 — ClosedPositionSessionsController
@@ -309,13 +302,11 @@ J01 InitializationBootstrapService/RecurringJobsScheduler запускают и�
 Файл: [`CashRecommendationsController.cs`](../../src/Popo.Api/Controllers/CashRecommendationsController.cs)
 
 - [ ] `GET /api/recommendations/cash/page` — `GetPage` → `S05.CashRecommendationsPageService.GetAsync`.
-- [ ] `GET /api/recommendations/cash/settings` — `GetSettings` → `S06.GetSettingsAsync`.
 - [ ] `GET /api/recommendations/cash/presets` — `GetPresets` → `S06.GetPresetsAsync`.
 - [ ] `POST /api/recommendations/cash/presets` — `CreatePreset` → `S06.CreatePresetAsync`.
 - [ ] `PUT /api/recommendations/cash/presets/{id}` — `UpdatePreset` → `S06.UpdatePresetAsync`.
 - [ ] `DELETE /api/recommendations/cash/presets/{id}` — `DeletePreset` → `S06.DeletePresetAsync`.
 - [ ] `POST /api/recommendations/cash/presets/{id}/activate` — `ActivatePreset` → `S06.ActivatePresetAsync`.
-- [ ] `PUT /api/recommendations/cash/settings` — `UpdateSettings` → `S06.UpdateSettingsAsync`.
 - [ ] `POST /api/recommendations/cash/recalculate` — `Recalculate` → `S07.CashRecommendationService.GetRecommendations`.
 
 ### C04 — `ClosedPositionSessionsController`
@@ -413,17 +404,15 @@ J01 InitializationBootstrapService/RecurringJobsScheduler запускают и�
 
 - [ ] `GetAsync`.
 
-### S06 — настройки и пресеты, `CashRecommendationSettingsService`
+### S06 — пресеты, `CashRecommendationSettingsService`
 
 Файл: [`CashRecommendationSettingsService.cs`](../../src/Popo.Api/Services/CashRecommendationSettingsService.cs). Хранилище D11.
 
-- [x] GetSettingsAsync — прямой делегат D11.GetSettingsAsync, проверен вместе с ним 22.10.2026.
 - [x] GetPresetsAsync — прямой делегат D11.GetPresetsAsync, проверен вместе с ним 22.10.2026.
 - [ ] `CreatePresetAsync`.
 - [ ] `UpdatePresetAsync`.
 - [ ] `DeletePresetAsync`.
 - [ ] `ActivatePresetAsync`.
-- [ ] `UpdateSettingsAsync`.
 
 ### S07 — расчёт кандидатов cash, Core recommendation services
 
@@ -537,7 +526,6 @@ J01 InitializationBootstrapService/RecurringJobsScheduler запускают и�
   - [x] SavePresetAsync — создание/обновление preset просмотрено; MAX(Id)+1 создаёт гонку при параллельном создании, см. R13.
   - [x] DeletePresetAsync — удаление и выбор replacement просмотрены; удаление последнего активного и два сохранения см. R14.
   - [x] ActivatePresetAsync — переключение состояния просмотрено; конкурентная активация см. R15.
-  - [x] SaveSettingsAsync — сохранение вместе с активным preset просмотрено; конкурентное изменение состояния см. R15.
 - **D12 `RatingsProvider`** (`IRatingsProvider`) — S07 `BondAssessmentService`.
   - [x] `GetBondRatingsAsync` — читает рейтинги и формирует словарь по ISIN, переводя оценки четырёх агентств в nullable `CreditRating`; уникальность ISIN обеспечена первичным ключом. Проверено 21.10.2026; прямого Storage-теста provider-а нет.
 - **D13 `CashFlowProvider`** (`ICashFlowProvider`) — S07; расписание для YTM.
@@ -722,7 +710,7 @@ J01 InitializationBootstrapService/RecurringJobsScheduler запускают и�
 | D07.GetPositionsAsync | S11.GetPageAsync/GetOverviewAsync | Сам provider проверен 21.10.2026; вызывающие сервисы остаются открытыми из-за собственной логики и других источников. |
 | D09 HistoryProvider | S07, S11 | GetDailyVolumeStatistics общий для S07/S11. |
 | D10 DailyVolumeStatisticsStore | D09, J02 | RefreshAsync и readers D09 проверены 22.10.2026; J02 остаётся открытым из-за синхронизации. |
-| D11 InvestmentStrategySettingsStore | S05–S07 | Все семь методов проверены 22.10.2026; открытые риски R13–R16 сохранены, callers остаются открытыми из-за собственной логики. |
+| D11 InvestmentStrategySettingsStore | S05–S07 | Шесть оставшихся методов используются страницей/пресетами и расчётом; историческое ревью семи методов было 22.10.2026. Открытые риски R13–R16 сохранены. |
 | H02 ICbondClient / ICbrHttpClient | J02 | Все три метода проверены 22.10.2026; job mapping/persistence остаются отдельной веткой. |
 | D15 `ClosedPositionSessionsProvider` | S13, J04 | S13.GetAsync читает опубликованный снимок и проверен; K08 service вызывает проверенный ReplaceAsync. `J04.UpdateAsync` проверен 21.10.2026. |
 | D16 `InitializationStateStore` | S13, S14, J01, J04 | Store и все методы проверены 21.10; прямые делегаты S14.GetStatusAsync и C05.GetStatus отмечены. Recalculate/status, bootstrap и остальные jobs остаются открытыми по своим зависимостям; J04 проверен отдельно. |
@@ -756,7 +744,7 @@ J01 InitializationBootstrapService/RecurringJobsScheduler запускают и�
 | R12 | **Тесты вызывают статический метод через экземпляр.** `PositionOpenLotCalculator.Calculate` объявлен `static`, но `PositionOpenLotCalculatorTests` вызывает его как `new PositionOpenLotCalculator().Calculate(...)`. | **Открыто, P1:** привести вызовы тестов в соответствие с `static`-контрактом. Сборка тестового проекта завершилась до C#-компиляции на `NETStandardCompatError_Mono_TextTemplating_net6_0`; тесты не запускались. |
 | R13 | **Коллизия ID при создании preset.** SavePresetAsync рассчитывает новый ID через MAX(Id)+1, хотя колонка генерируется БД; параллельные создания могут получить одинаковый ID. | **Открыто:** использовать ID базы данных и добавить конкурентный Storage-тест. |
 | R14 | **Удаление активного preset может оставить систему без активного.** DeletePresetAsync сохраняет удаление и замену активного preset отдельно; удаление последнего preset или сбой между сохранениями нарушает инвариант. | **Открыто:** обеспечить инвариант одной транзакцией и покрыть удаление последнего preset/ошибку. |
-| R15 | **Конкурентное переключение preset может оставить несколько активных строк.** SaveSettingsAsync читает активный preset отдельным контекстом; уникального ограничения в БД нет. | **Открыто:** сериализовать переключение, закрепить инвариант транзакцией/ограничением и добавить конкурентный тест. |
+| R15 | **Конкурентное удаление и переключение preset могут оставить несколько активных строк.** `DeletePresetAsync` выбирает replacement и отмечает его активным отдельным сохранением; конкурентный `ActivatePresetAsync` может изменить активную строку между этими операциями. Уникального ограничения в БД нет. | **Открыто:** сериализовать изменение активного preset, закрепить инвариант транзакцией/ограничением и добавить конкурентный тест. |
 | R16 | **Покрытие provider/client тестами неравномерно.** Для D04 не покрыты некоторые сценарии сортировки, round-trip комиссии, невалидных данных и Update при production NoTracking; у D11 нет прямых DB-переходов; у D10 — конкурентной публикации; HTTP-покрытие H01/H02 выборочное, у Cbond нет прямых тестов, CBR покрыт только happy path. | **Открыто:** добавить точечные тесты на перечисленные контракты и края. Тесты в этом проходе не запускались. |
 | R17 | **Некорректный XML ЦБ может выглядеть как успешная пустая синхронизация или дать нечисловой курс.** Неожиданный корневой элемент преобразуется в пустой список; без VunitRate и при Nominal=0 выражение Value/Nominal даёт Infinity. | **Открыто:** валидировать XML-схему и конечность/положительность курса; добавить malformed/zero-nominal тесты. |
 
@@ -791,5 +779,5 @@ J01 InitializationBootstrapService/RecurringJobsScheduler запускают и�
 - [x] **K06 `PortfolioBenchmarkCalculator.Calculate` и приватные помощники.** Проверены 21.10.2026: `LaterOf`, `RebaseSeries`, `GetPeriodValuations`, `ValidateCashFlows`; тесты `PortfolioBenchmarkCalculatorTests` покрывают общую дату сравнения, денежные потоки, доступность портфельной оценки и выбранные линии.
 - [x] **Проверка предков D17, H01, D18 и K06:** новых верхних методов автоматически не отмечено. S10 `PortfolioBenchmarkService.CalculateAsync` содержит orchestration и вызывает другие открытые расчёты K06; J02 `MoexIndexHistoryUpdateJob.UpdateAsync` проверяет полноту данных и управляет прогрессом/логированием. Поэтому S10, J02, S09 `CalculateBenchmarkAsync` и C06 `/benchmark` остаются открытыми. Остальные consumers H01 (S07, S11, S12 и J02) также содержат собственную логику и другие непроверенные зависимости.
 
-- [x] **Providers/storage и clients — все public methods:** 60 методов D01–D18/D21 и 15 методов H01/H02 проверены 22.10.2026. Общие узлы и пересечения учтены один раз. Открытые замечания R13–R17 сохранены. Автоматически выше по стеку проверены только прямые делегаты S06.GetSettingsAsync и S06.GetPresetsAsync; вызовы D20 не закрывают S13 или jobs.
+- [x] **Providers/storage и clients — историческое ревью:** 60 методов D01–D18/D21 и 15 методов H01/H02 проверены 22.10.2026. Общие узлы и пересечения учтены один раз. Позднее `SaveSettingsAsync` и S06.GetSettingsAsync/UpdateSettingsAsync удалены вместе с GET/PUT `/cash/settings`; открытые замечания R13–R17 сохранены. В текущем коде S06.GetPresetsAsync остаётся прямым делегатом; вызовы D20 не закрывают S13 или jobs.
 `CashRecommendationsController.GetPage` и его стек теперь явно показаны в C03, но эта ветка остаётся непроверенной: ранее по ней запрашивалось документирование методов, а не отметка ревью.

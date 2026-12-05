@@ -48,7 +48,12 @@ public sealed record InvestmentStrategyPresetResponse(int Id, string Name, Inves
 public sealed record CashRecommendationsPageResponse(
     IReadOnlyList<InvestmentStrategyPresetResponse> Presets,
     IReadOnlyList<string> TradingCurrencies,
-    IReadOnlyList<string> FaceUnits);
+    IReadOnlyList<string> FaceUnits,
+    IReadOnlyList<RecommendationIssuer>? Issuers = null,
+    IReadOnlyList<int>? ExcludedIssuerIds = null);
+
+public sealed record RecommendationIssuer(int Id, string Name);
+public sealed record UpdateExcludedIssuersRequest(int[] IssuerIds);
 
 public sealed record CashRecommendationBondResponse(
     string SecId,

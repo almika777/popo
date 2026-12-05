@@ -6,9 +6,6 @@ namespace Popo.Api.Services;
 
 public sealed class CashRecommendationSettingsService(ICashInvestmentRecommendationStore store)
 {
-    public Task<InvestmentStrategySettings> GetSettingsAsync(CancellationToken cancellationToken) =>
-        store.GetSettingsAsync(cancellationToken);
-
     public Task<IReadOnlyList<InvestmentStrategyPreset>> GetPresetsAsync(CancellationToken cancellationToken) =>
         store.GetPresetsAsync(cancellationToken);
 
@@ -39,14 +36,5 @@ public sealed class CashRecommendationSettingsService(ICashInvestmentRecommendat
     {
         if (!await store.ActivatePresetAsync(id, cancellationToken))
             throw new ApplicationResourceNotFoundException("Пресет не найден.");
-    }
-
-    public async Task<InvestmentStrategySettings> UpdateSettingsAsync(
-        InvestmentStrategySettings settings,
-        CancellationToken cancellationToken)
-    {
-        if (!await store.SaveSettingsAsync(settings, cancellationToken))
-            throw new ApplicationConflictException("Не удалось сохранить настройки стратегии.");
-        return settings;
     }
 }
