@@ -477,8 +477,6 @@ public sealed class CashRecommendationServiceTests
             throw new NotImplementedException();
         public Task<bool> ActivatePresetAsync(int id, CancellationToken cancellationToken) =>
             throw new NotImplementedException();
-        public Task<bool> SaveSettingsAsync(InvestmentStrategySettings value, CancellationToken cancellationToken) =>
-            throw new NotImplementedException();
     }
 
     private sealed class AssessmentService(BondAssessment assessment) : IBondAssessmentService

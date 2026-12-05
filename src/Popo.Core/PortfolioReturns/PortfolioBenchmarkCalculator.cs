@@ -76,7 +76,7 @@ public sealed class PortfolioBenchmarkCalculator
         catch (InvalidOperationException exception) { portfolioUnavailableReason = exception.Message; }
 
         var lqdtSeries = lqdt?.Series;
-        double? excessReturn = lqdtSeries is not null && portfolio is not null
+        double? excessReturn = lqdtSeries is not null && lqdt?.StartPriceDate == from && portfolio is not null
             ? portfolio.ProfitPercent - lqdtSeries.ProfitPercent : null;
         return new PortfolioBenchmarkResult(
             from, to, portfolio?.ProfitPercent, lqdtSeries?.ProfitPercent, excessReturn,

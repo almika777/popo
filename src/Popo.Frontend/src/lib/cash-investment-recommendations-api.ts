@@ -98,12 +98,6 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export const cashInvestmentRecommendationsApi = {
   updateExcludedIssuers: (issuerIds: number[]) => request<void>("/recommendations/cash/excluded-issuers", { method: "PUT", body: JSON.stringify({ issuerIds }) }),
   getPage: () => request<CashRecommendationsPage>("/recommendations/cash/page"),
-  getSettings: () => request<InvestmentStrategySettings>("/recommendations/cash/settings"),
-  updateSettings: (settings: InvestmentStrategySettings) =>
-    request<InvestmentStrategySettings>("/recommendations/cash/settings", {
-      method: "PUT",
-      body: JSON.stringify(settings)
-    }),
   getPresets: () => request<InvestmentStrategyPreset[]>("/recommendations/cash/presets"),
   createPreset: (name: string, settings: InvestmentStrategySettings) => request<InvestmentStrategyPreset>("/recommendations/cash/presets", { method: "POST", body: JSON.stringify({ name, settings }) }),
   updatePreset: (id: number, name: string, settings: InvestmentStrategySettings) => request<InvestmentStrategyPreset>(`/recommendations/cash/presets/${id}`, { method: "PUT", body: JSON.stringify({ name, settings }) }),

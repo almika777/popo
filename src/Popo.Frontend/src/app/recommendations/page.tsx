@@ -327,24 +327,6 @@ export default function RecommendationsPage() {
     }
   };
 
-  const saveSettings = async (values: StrategyFormValues) => {
-    if (loadingSettings || recalculating || activatingPreset || savingSettings) {
-      return;
-    }
-
-    setSavingSettings(true);
-    try {
-      const settings = await cashInvestmentRecommendationsApi.updateSettings(fromStrategyFormValues(values));
-      applyStrategyFormValues(toStrategyFormValues(settings));
-      setResult(null);
-      message.success("Настройки сохранены");
-    } catch (error) {
-      message.error(error instanceof Error ? error.message : "Не удалось сохранить настройки");
-    } finally {
-      setSavingSettings(false);
-    }
-  };
-
   return <main className="app-content recommendations-page">
     <Typography.Title level={1}>Рекомендации по кешу</Typography.Title>
     <Typography.Paragraph type="secondary">

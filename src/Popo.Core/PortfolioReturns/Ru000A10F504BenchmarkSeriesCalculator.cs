@@ -24,21 +24,27 @@ internal sealed class Ru000A10F504BenchmarkSeriesCalculator
                 throw new PortfolioBenchmarkHistoryUnavailableException($"В хранилище нет истории {BenchmarkName}.");
             }
 
-            comparisonStartDate = requestedComparisonStartDate ?? from;
-            var comparisonStart = comparisonStartDate.Value;
-            if (comparisonStart < from || comparisonStart > to)
+            var requestedStart = requestedComparisonStartDate ?? from;
+            if (requestedStart < from || requestedStart > to)
             {
                 throw new InvalidPortfolioBenchmarkHistoryException(
-                    $"Общая дата сравнения {comparisonStart:yyyy-MM-dd} не входит в доступную историю {BenchmarkName}.");
+                    $"Общая дата сравнения {requestedStart:yyyy-MM-dd} не входит в доступную историю {BenchmarkName}.");
             }
 
-            var anchor = history.Points.Where(point => point.Date <= from).MaxBy(point => point.Date);
-            if (anchor is null)
-            {
-                throw new PortfolioBenchmarkHistoryUnavailableException($"Нет цены {BenchmarkName} на {from:yyyy-MM-dd} или раньше.");
-            }
+            var anchor = GetOrderedHistoryPoints(history).FirstOrDefault(point => point.Date >= requestedStart && point.Date <= to)
+                ?? throw new PortfolioBenchmarkHistoryUnavailableException($"В периоде с {requestedStart:yyyy-MM-dd} по {to:yyyy-MM-dd} нет торговых цен {BenchmarkName}.");
+            var comparisonStart = anchor.Date;
+            comparisonStartDate = comparisonStart;
             startObservationDate = anchor.Date;
-            var prices = BuildDailyPrices(from, to, comparisonStart, history);
+            var prices = BuildDailyPrices(comparisonStart, to, comparisonStart, history);
+            endObservationDate = history.Points.Where(point => point.Date <= to)
+                .MaxBy(point => point.Date)?.Date;
+            if (comparisonStart == to)
+            {
+                return new IndexedBondBenchmarkSeriesCalculation(
+                    comparisonStartDate, startObservationDate, endObservationDate,
+                    new BenchmarkSeriesCalculation(0, [new PortfolioBenchmarkPoint(to, 0, 0)]), null);
+            }
             var simulation = PortfolioBenchmarkMath.SimulatePriceSeries(
                 BenchmarkName, comparisonStart, to, InitialCapital, prices, [],
                 couponPeriods: history.CouponPeriods);
@@ -46,8 +52,6 @@ internal sealed class Ru000A10F504BenchmarkSeriesCalculator
             var endValue = PortfolioBenchmarkMath.FindValuation(to, simulation.Valuations).TotalValue;
             var profit = PortfolioBenchmarkMath.CalculateProfitPercent(
                 comparisonStart, to, InitialCapital, endValue, []);
-            endObservationDate = history.Points.Where(point => point.Date <= to)
-                .MaxBy(point => point.Date)?.Date;
             var points = PortfolioBenchmarkMath.BuildAssetPoints(
                 comparisonStart, to, simulation, [], [], InitialCapital, comparisonStart);
 
@@ -85,7 +89,7 @@ internal sealed class Ru000A10F504BenchmarkSeriesCalculator
         var startPoint = FindLatestAnchorObservation(points, from);
         ValidateCouponScheduleCoverage(calculationStartDate, to, points, history.CouponPeriods);
 
-        return CreateDailyPriceSeries(from, to, startPoint, points, history.CouponPeriods);
+        return CreateDailyPriceSeries(to, startPoint, points, history.CouponPeriods);
     }
 
     private static void ValidateBenchmarkInstrument(PortfolioBondBenchmarkHistory history)
@@ -130,7 +134,7 @@ internal sealed class Ru000A10F504BenchmarkSeriesCalculator
                 point.Date >= calculationStartDate && point.Date <= to && point.CouponPercent > 0))
         {
             throw new PortfolioBenchmarkHistoryUnavailableException(
-                $"Нет расписания купонов {BenchmarkName}; невозможно подтвердить отсутствие выплат в выбранном периоде.");
+                $"Расписание купонов {BenchmarkName} отсутствует; невозможно подтвердить отсутствие выплат в выбранном периоде.");
         }
 
         foreach (var coupon in couponPeriods.Where(coupon =>
@@ -188,7 +192,6 @@ internal sealed class Ru000A10F504BenchmarkSeriesCalculator
     }
 
     private static IReadOnlyList<PriceValue> CreateDailyPriceSeries(
-        DateOnly from,
         DateOnly to,
         PortfolioBondBenchmarkPricePoint startPoint,
         IReadOnlyList<PortfolioBondBenchmarkPricePoint> points,
@@ -227,11 +230,6 @@ internal sealed class Ru000A10F504BenchmarkSeriesCalculator
             }
 
             prices.Add(new PriceValue(date, dirtyValue, observationByDate.ContainsKey(date)));
-        }
-
-        if (!observations.Any(point => point.Date > from && point.Date <= to))
-        {
-            throw new PortfolioBenchmarkHistoryUnavailableException($"В периоде с {from:yyyy-MM-dd} по {to:yyyy-MM-dd} нет торговых цен {BenchmarkName}.");
         }
 
         return prices;

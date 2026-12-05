@@ -83,14 +83,6 @@ public sealed class InvestmentStrategySettingsStore(IDbContextFactory<PopoDbCont
         return true;
     }
 
-    public async Task<bool> SaveSettingsAsync(InvestmentStrategySettings settings, CancellationToken cancellationToken)
-    {
-        var active = (await GetPresetsAsync(cancellationToken)).SingleOrDefault(x => x.IsActive);
-        if (active is null) return false;
-        await SavePresetAsync(active with { Settings = settings }, cancellationToken);
-        return true;
-    }
-
     internal static void Apply(InvestmentStrategySettingsEntity entity, InvestmentStrategySettings settings)
     {
         entity.MinimumRating = (Rating)settings.MinimumRating;

@@ -13,5 +13,4 @@ public interface ICashInvestmentRecommendationStore
     Task<InvestmentStrategyPreset> SavePresetAsync(InvestmentStrategyPreset preset, CancellationToken cancellationToken);
     Task<bool> DeletePresetAsync(int id, CancellationToken cancellationToken);
     Task<bool> ActivatePresetAsync(int id, CancellationToken cancellationToken);
-    Task<bool> SaveSettingsAsync(InvestmentStrategySettings settings, CancellationToken cancellationToken);
 }

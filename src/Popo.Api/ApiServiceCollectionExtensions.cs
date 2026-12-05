@@ -71,7 +71,6 @@ public static class ApiServiceCollectionExtensions
         services.AddScoped<IValidator<UpsertPortfolioTradeRequest>, UpsertPortfolioTradeRequestValidator>();
         services.AddScoped<IValidator<CreatePortfolioRequest>, CreatePortfolioRequestValidator>();
         services.AddScoped<PortfoliosService>();
-        services.AddScoped<IValidator<DefaultOpenPositionInput>, DefaultOpenPositionInputValidator>();
         services.AddScoped<IOpenPositionsService, OpenPositionService>();
         services.AddScoped<IPositionBuilderFactory, PositionBuilderFactory>();
         services.AddScoped<OpenPositionReferenceDataLoader>();
