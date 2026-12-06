@@ -1,3 +1,5 @@
+import { selectedPortfolioId } from "./portfolio-selection.ts";
+
 const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5109/api";
 
 export type ClosedPositionSession = {
@@ -34,6 +36,7 @@ async function request<T>(path: string, signal: AbortSignal, method = "GET"): Pr
     response = await fetch(`${apiBaseUrl}/closed-position-sessions${path}`, {
       method,
       signal,
+      headers: { "X-Portfolio-Id": selectedPortfolioId() },
       cache: "no-store"
     });
   } catch (error) {

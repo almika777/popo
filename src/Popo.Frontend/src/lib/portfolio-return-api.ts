@@ -1,4 +1,5 @@
 import type { PortfolioSummary } from "./portfolio-ledger-api";
+import { selectedPortfolioId } from "./portfolio-selection.ts";
 
 const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5109/api";
 
@@ -43,12 +44,13 @@ export type PortfolioBenchmarkResult = {
   from: string;
   to: string;
   portfolioReturn: number | null;
-  lqdtReturn: number;
+  lqdtReturn: number | null;
   excessReturn: number | null;
-  lqdtStartObservationDate: string;
-  lqdtEndObservationDate: string;
+  lqdtStartObservationDate: string | null;
+  lqdtEndObservationDate: string | null;
   portfolioPoints: PortfolioBenchmarkPoint[];
   lqdtPoints: PortfolioBenchmarkPoint[];
+  lqdtUnavailableReason: string | null;
   indexedBondReturn?: number | null;
   indexedBondStartObservationDate?: string | null;
   indexedBondEndObservationDate?: string | null;
@@ -82,6 +84,10 @@ export function hasCurrentBenchmarkContract(result: PortfolioBenchmarkResult): b
   if (!hasTmonContract) {
     return false;
   }
+  if (!hasOwn(result, "lqdtUnavailableReason") ||
+    (result.lqdtUnavailableReason !== null && typeof result.lqdtUnavailableReason !== "string")) {
+    return false;
+  }
 
   const hasPointMetrics = (points: PortfolioBenchmarkResult["portfolioPoints"]) =>
     points.every((point) => hasOwn(point, "profitPercent") && isFiniteBenchmarkPercent(point.profitPercent));
@@ -90,6 +96,13 @@ export function hasCurrentBenchmarkContract(result: PortfolioBenchmarkResult): b
   const bondSeriesIsConsistent = hasBondSeries
     ? hasBondTotals && hasPointMetrics(result.indexedBondPoints ?? [])
     : result.indexedBondProfitPercent == null;
+  const hasLqdtSeries = result.lqdtPoints.length > 0;
+  const lqdtSeriesIsConsistent = hasLqdtSeries
+    ? isFiniteBenchmarkPercent(result.lqdtReturn) && isFiniteBenchmarkPercent(result.lqdtProfitPercent) &&
+      result.lqdtStartObservationDate != null && result.lqdtEndObservationDate != null &&
+      Math.abs(result.lqdtReturn - result.lqdtProfitPercent) < 0.000001 && hasPointMetrics(result.lqdtPoints)
+    : result.lqdtReturn == null && result.lqdtProfitPercent == null && result.lqdtPoints.length === 0 &&
+      (result.lqdtUnavailableReason == null || typeof result.lqdtUnavailableReason === "string");
   const hasTmonSeries = result.tmonPoints.length > 0;
   const tmonSeriesIsConsistent = hasTmonSeries
     ? isFiniteBenchmarkPercent(result.tmonReturn) &&
@@ -109,6 +122,7 @@ export function hasCurrentBenchmarkContract(result: PortfolioBenchmarkResult): b
   return hasOwn(result, "portfolioUnavailableReason") &&
     hasOwn(result, "portfolioReturn") &&
     hasOwn(result, "comparisonStartDate") &&
+    (result.comparisonStartDate === null || result.comparisonStartDate === result.from) &&
     (result.comparisonStartDate === null || typeof result.comparisonStartDate === "string") &&
     hasOwn(result, "portfolioProfitPercent") && hasOwn(result, "lqdtProfitPercent") &&
     hasOwn(result, "indexedBondProfitPercent") && hasOwn(result, "tmonReturn") &&
@@ -119,8 +133,7 @@ export function hasCurrentBenchmarkContract(result: PortfolioBenchmarkResult): b
     (result.tmonStartObservationDate === null || typeof result.tmonStartObservationDate === "string") &&
     (result.tmonEndObservationDate === null || typeof result.tmonEndObservationDate === "string") &&
     (portfolioAvailable || portfolioUnavailable) &&
-    isFiniteBenchmarkPercent(result.lqdtProfitPercent) &&
-    hasPointMetrics(result.lqdtPoints) &&
+    lqdtSeriesIsConsistent &&
     bondSeriesIsConsistent && tmonSeriesIsConsistent;
 }
 
@@ -148,7 +161,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   try {
     response = await fetch(`${apiBaseUrl}${path}`, {
       ...init,
-      headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) }
+      headers: { "Content-Type": "application/json", "X-Portfolio-Id": selectedPortfolioId(), ...(init?.headers ?? {}) }
     });
   } catch {
     throw new Error("Не удалось подключиться к серверу.");

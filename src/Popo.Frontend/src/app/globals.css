@@ -77,6 +77,46 @@ body {
   padding: 16px 24px 0;
 }
 
+.portfolio-selector {
+  flex: 0 1 200px;
+  min-width: 0;
+}
+
+.portfolio-selector-trigger.ant-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  border-color: #1677ff;
+  background: transparent;
+}
+
+.portfolio-selector-trigger.ant-btn:hover,
+.portfolio-selector-trigger.ant-btn.ant-dropdown-open {
+  color: #fff !important;
+}
+
+.portfolio-selector-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.portfolio-menu-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.ant-dropdown-menu-item-selected .portfolio-menu-label {
+  color: #fff;
+}
+
+.portfolio-menu-create {
+  color: #1677ff !important;
+}
+
 .initialization-status-details {
   background: #141414;
 }
@@ -950,10 +990,6 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 
 @media (max-width: 767px) {
-  body:has(.positions-page-heading) .app-header {
-    display: none;
-  }
-
   .app-header {
     min-height: 52px;
     gap: 12px;
@@ -962,6 +998,11 @@ input[type="number"]::-webkit-outer-spin-button {
 
   .app-title {
     font-size: 20px;
+  }
+
+  .portfolio-selector {
+    flex-basis: 160px;
+    margin-right: auto;
   }
 
   .app-header > .ant-menu,

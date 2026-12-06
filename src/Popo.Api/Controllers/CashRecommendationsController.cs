@@ -10,20 +10,19 @@ namespace Popo.Api.Controllers;
 public sealed class CashRecommendationsController(
     ICashRecommendationService cashRecommendationService,
     CashRecommendationsPageService pageService,
-    CashRecommendationSettingsService settingsService) : ControllerBase
+    CashRecommendationSettingsService settingsService,
+    IExcludedIssuersStore excludedIssuersStore) : ControllerBase
 {
+    [HttpPut("cash/excluded-issuers")]
+    public async Task<IActionResult> UpdateExcludedIssuers([FromBody] UpdateExcludedIssuersRequest request, CancellationToken cancellationToken)
+    {
+        await excludedIssuersStore.SaveAsync(request.IssuerIds, cancellationToken);
+        return NoContent();
+    }
     [HttpGet("cash/page")]
     public async Task<ActionResult<CashRecommendationsPageResponse>> GetPage(
         CancellationToken cancellationToken) =>
         Ok(await pageService.GetAsync(cancellationToken));
-
-    [HttpGet("cash/settings")]
-    public async Task<ActionResult<InvestmentStrategySettingsResponse>> GetSettings(
-        CancellationToken cancellationToken)
-    {
-        var settings = await settingsService.GetSettingsAsync(cancellationToken);
-        return Ok(CashInvestmentRecommendationApiMapper.ToResponse(settings));
-    }
 
     [HttpGet("cash/presets")]
     public async Task<ActionResult<IReadOnlyList<InvestmentStrategyPresetResponse>>> GetPresets(
@@ -61,15 +60,6 @@ public sealed class CashRecommendationsController(
     {
         await settingsService.ActivatePresetAsync(id, cancellationToken);
         return NoContent();
-    }
-
-    [HttpPut("cash/settings")]
-    public async Task<ActionResult<InvestmentStrategySettingsResponse>> UpdateSettings(
-        [FromBody] InvestmentStrategySettingsRequest request,
-        CancellationToken cancellationToken)
-    {
-        var settings = await settingsService.UpdateSettingsAsync(request.ToDomain(), cancellationToken);
-        return Ok(CashInvestmentRecommendationApiMapper.ToResponse(settings));
     }
 
     [HttpPost("cash/recalculate")]

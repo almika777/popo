@@ -322,6 +322,19 @@ public sealed class CashRecommendationServiceTests
         Assert.That(recommendations, Is.Empty);
     }
 
+    [TestCase(1, false)]
+    [TestCase(2, true)]
+    public async Task GetRecommendations_ExcludesOnlySelectedIssuer(int excludedIssuerId, bool expected)
+    {
+        foreach (var rating in new[] { CreditRating.D, CreditRating.AA })
+        {
+            var service = new CashRecommendationService(new SettingsStore(Settings() with { MinimumRating = rating }),
+                new AssessmentService(Assessment()), new ExcludedStore([excludedIssuerId]));
+            var recommendations = await service.GetRecommendations(CancellationToken.None);
+            Assert.That(recommendations, Has.Count.EqualTo(expected ? 1 : 0));
+        }
+    }
+
     [Test]
     public async Task GetRecommendations_ExcludesCandidatesOutsideMaturityRange()
     {
@@ -443,7 +456,7 @@ public sealed class CashRecommendationServiceTests
         InvestmentStrategySettings settings) => new(assessment, settings);
 
     private sealed class FakeCashRecommendationService(BondAssessment assessment, InvestmentStrategySettings settings)
-        : CashRecommendationService(new SettingsStore(settings), new AssessmentService(assessment))
+        : CashRecommendationService(new SettingsStore(settings), new AssessmentService(assessment), new ExcludedStore([]))
     {
         public Task<List<BondCandidate>> GetRecommendations() => base.GetRecommendations(CancellationToken.None);
     }
@@ -464,8 +477,6 @@ public sealed class CashRecommendationServiceTests
             throw new NotImplementedException();
         public Task<bool> ActivatePresetAsync(int id, CancellationToken cancellationToken) =>
             throw new NotImplementedException();
-        public Task<bool> SaveSettingsAsync(InvestmentStrategySettings value, CancellationToken cancellationToken) =>
-            throw new NotImplementedException();
     }
 
     private sealed class AssessmentService(BondAssessment assessment) : IBondAssessmentService
@@ -473,6 +484,12 @@ public sealed class CashRecommendationServiceTests
         public Task<IReadOnlyList<BondAssessment>> GetAssessmentsAsync(
             InvestmentStrategySettings settings,
             CancellationToken cancellationToken) => Task.FromResult<IReadOnlyList<BondAssessment>>([assessment]);
+    }
+
+    private sealed class ExcludedStore(int[] ids) : IExcludedIssuersStore
+    {
+        public Task<int[]> GetAsync(CancellationToken cancellationToken) => Task.FromResult(ids);
+        public Task SaveAsync(int[] issuerIds, CancellationToken cancellationToken) => throw new NotImplementedException();
     }
 
     private static BondSecurityDto Security(

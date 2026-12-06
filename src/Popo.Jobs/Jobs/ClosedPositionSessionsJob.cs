@@ -5,7 +5,7 @@ using Popo.Core.Portfolio.ClosedSessions;
 namespace Popo.Jobs.Jobs;
 
 public sealed class ClosedPositionSessionsJob(
-    ClosedPositionSessionsService service,
+    AllPortfoliosClosedSessionsService service,
     IInitializationStateStore initializationStateStore,
     JobStorage jobStorage,
     ILogger<ClosedPositionSessionsJob> logger) : IClosedPositionSessionsJob
@@ -27,7 +27,7 @@ public sealed class ClosedPositionSessionsJob(
         }
         catch (Exception exception)
         {
-            logger.LogError(exception, "Пересчёт закрытых сессий завершился ошибкой; прежний снимок сохранён.");
+            logger.LogError(exception, "Пересчёт закрытых сессий завершился ошибкой; для портфелей с ошибками прежний снимок сохранён.");
             throw;
         }
     }

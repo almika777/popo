@@ -35,6 +35,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<BondDailyTopTurnoversCalculator>();
         services.AddSingleton<BondDailyChangesCalculator>();
         services.AddScoped<ClosedPositionSessionsService>();
+        services.AddScoped<AllPortfoliosClosedSessionsService>();
         return services;
     }
 }

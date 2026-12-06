@@ -207,7 +207,7 @@ public sealed class PortfolioBenchmarkCalculatorTests
     }
 
     [Test]
-    public void Calculate_rebases_all_series_to_first_shared_instrument_date()
+    public void Calculate_keeps_requested_period_start_and_uses_each_first_quote()
     {
         var from = new DateOnly(2026, 1, 1);
         var comparisonStart = new DateOnly(2026, 1, 5);
@@ -215,6 +215,7 @@ public sealed class PortfolioBenchmarkCalculatorTests
         var valuations = new PortfolioValuationInput[]
         {
             new(from, 100),
+            new(new DateOnly(2026, 1, 3), 200),
             new(comparisonStart, 500),
             new(to, 550)
         };
@@ -237,21 +238,19 @@ public sealed class PortfolioBenchmarkCalculatorTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(result.ComparisonStartDate, Is.EqualTo(comparisonStart));
-            Assert.That(result.PortfolioPoints[0].Date, Is.EqualTo(comparisonStart));
-            Assert.That(result.PortfolioProfitPercent, Is.EqualTo(0.1).Within(0.000001));
+            Assert.That(result.ComparisonStartDate, Is.EqualTo(from));
+            Assert.That(result.PortfolioPoints[0].Date, Is.EqualTo(from));
+            Assert.That(result.PortfolioProfitPercent, Is.Not.Null);
             Assert.That(result.LqdtPoints[0].Date, Is.EqualTo(comparisonStart));
-            Assert.That(result.LqdtPoints[0].ProfitPercent, Is.Zero.Within(0.000001));
             Assert.That(result.LqdtProfitPercent, Is.EqualTo(0.1).Within(0.000001));
-            Assert.That(result.IndexedBondComparisonStartDate, Is.EqualTo(comparisonStart));
-            Assert.That(result.IndexedBondPoints![0].Date, Is.EqualTo(comparisonStart));
-            Assert.That(result.IndexedBondPoints[0].ProfitPercent, Is.Zero.Within(0.000001));
-            Assert.That(result.IndexedBondProfitPercent, Is.EqualTo(0.1).Within(0.000001));
+            Assert.That(result.LqdtUnavailableReason, Is.Null);
+            Assert.That(result.IndexedBondComparisonStartDate, Is.EqualTo(new DateOnly(2026, 1, 2)));
+            Assert.That(result.IndexedBondPoints![0].Date, Is.EqualTo(new DateOnly(2026, 1, 2)));
         });
     }
 
     [Test]
-    public void Calculate_reports_missing_portfolio_valuation_at_shared_start_date()
+    public void Calculate_does_not_require_portfolio_valuation_at_later_external_line_start()
     {
         var from = new DateOnly(2026, 1, 1);
         var comparisonStart = new DateOnly(2026, 1, 5);
@@ -263,7 +262,7 @@ public sealed class PortfolioBenchmarkCalculatorTests
         };
         var lqdtHistory = new[]
         {
-            Point("LQDT", from, 100m),
+            Point("LQDT", new DateOnly(2025, 12, 31), 100m),
             Point("LQDT", comparisonStart, 200m),
             Point("LQDT", to, 220m)
         };
@@ -276,15 +275,15 @@ public sealed class PortfolioBenchmarkCalculatorTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(result.ComparisonStartDate, Is.EqualTo(comparisonStart));
-            Assert.That(result.PortfolioPoints, Is.Empty);
-            Assert.That(result.PortfolioProfitPercent, Is.Null);
-            Assert.That(result.PortfolioUnavailableReason, Does.Contain("05.01.2026"));
-            Assert.That(result.PortfolioUnavailableReason, Does.Contain("Добавьте оценку"));
+            Assert.That(result.ComparisonStartDate, Is.EqualTo(from));
+            Assert.That(result.PortfolioPoints[0].Date, Is.EqualTo(from));
+            Assert.That(result.PortfolioProfitPercent, Is.EqualTo(0.1).Within(0.000001));
+            Assert.That(result.PortfolioUnavailableReason, Is.Null);
             Assert.That(result.LqdtPoints[0].Date, Is.EqualTo(comparisonStart));
             Assert.That(result.LqdtPoints[0].ProfitPercent, Is.Zero.Within(0.000001));
             Assert.That(result.LqdtProfitPercent, Is.EqualTo(0.1).Within(0.000001));
             Assert.That(result.IndexedBondProfitPercent, Is.EqualTo(0.1).Within(0.000001));
+            Assert.That(result.ExcessReturn, Is.Null);
         });
     }
 
@@ -313,7 +312,7 @@ public sealed class PortfolioBenchmarkCalculatorTests
         Assert.Multiple(() =>
         {
             Assert.That(result.IndexedBondProfitPercent, Is.Null);
-            Assert.That(result.ComparisonStartDate, Is.Null);
+            Assert.That(result.ComparisonStartDate, Is.EqualTo(from));
             Assert.That(result.PortfolioPoints[0].Date, Is.EqualTo(from));
             Assert.That(result.LqdtPoints[0].Date, Is.EqualTo(from));
         });
@@ -431,7 +430,7 @@ public sealed class PortfolioBenchmarkCalculatorTests
         var expectedValue = 1004d / 1003d * 1000;
         Assert.Multiple(() =>
         {
-            Assert.That(result.ComparisonStartDate, Is.EqualTo(new DateOnly(2026, 1, 6)));
+            Assert.That(result.ComparisonStartDate, Is.EqualTo(from));
             Assert.That(result.IndexedBondPoints![^1].ProfitPercent,
                 Is.EqualTo((expectedValue - 1000) / 1000).Within(0.000001));
         });
@@ -661,7 +660,7 @@ public sealed class PortfolioBenchmarkCalculatorTests
     }
 
     [Test]
-    public void Calculate_lqdt_starts_at_its_first_quote_after_selected_start()
+    public void Calculate_lqdt_starts_at_first_quote_inside_period()
     {
         var from = new DateOnly(2026, 1, 1);
         var firstQuoteDate = new DateOnly(2026, 1, 3);
@@ -686,8 +685,8 @@ public sealed class PortfolioBenchmarkCalculatorTests
         {
             Assert.That(result.LqdtStartObservationDate, Is.EqualTo(firstQuoteDate));
             Assert.That(result.LqdtPoints[0].Date, Is.EqualTo(firstQuoteDate));
-            Assert.That(result.LqdtPoints[0].ProfitPercent, Is.Zero.Within(0.000001));
             Assert.That(result.LqdtProfitPercent, Is.EqualTo(0.1).Within(0.000001));
+            Assert.That(result.LqdtUnavailableReason, Is.Null);
         });
     }
 
@@ -935,7 +934,7 @@ public sealed class PortfolioBenchmarkCalculatorTests
     }
 
     [Test]
-    public void Calculate_starts_lqdt_series_at_first_quote_inside_period()
+    public void Calculate_marks_lqdt_available_with_one_quote_after_from()
     {
         var from = new DateOnly(2026, 1, 1);
         var to = new DateOnly(2026, 2, 1);
@@ -949,6 +948,7 @@ public sealed class PortfolioBenchmarkCalculatorTests
             Assert.That(result.LqdtStartObservationDate, Is.EqualTo(new DateOnly(2026, 1, 2)));
             Assert.That(result.LqdtPoints[0].Date, Is.EqualTo(new DateOnly(2026, 1, 2)));
             Assert.That(result.LqdtProfitPercent, Is.Zero.Within(0.000001));
+            Assert.That(result.LqdtUnavailableReason, Is.Null);
             Assert.That(result.ExcessReturn, Is.Null);
         });
     }
@@ -971,7 +971,7 @@ public sealed class PortfolioBenchmarkCalculatorTests
         };
         var tmonHistory = new[]
         {
-            Point("TMON", new DateOnly(2026, 1, 2), 100m),
+            Point("TMON", from, 100m),
             Point("TMON", to, 110m)
         };
 
@@ -983,10 +983,11 @@ public sealed class PortfolioBenchmarkCalculatorTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(result.ComparisonStartDate, Is.EqualTo(new DateOnly(2026, 1, 2)));
-            Assert.That(result.TmonStartObservationDate, Is.EqualTo(new DateOnly(2026, 1, 2)));
+            Assert.That(result.ComparisonStartDate, Is.EqualTo(from));
+            Assert.That(result.TmonStartObservationDate, Is.EqualTo(from));
             Assert.That(result.TmonProfitPercent, Is.EqualTo(0.1).Within(0.000001));
-            Assert.That(result.TmonPoints![0].ProfitPercent, Is.Zero.Within(0.000001));
+            Assert.That(result.TmonPoints![0].Date, Is.EqualTo(from));
+            Assert.That(result.TmonPoints[0].ProfitPercent, Is.Zero.Within(0.000001));
             Assert.That(result.TmonPoints![^1].ProfitPercent, Is.EqualTo(0.1).Within(0.000001));
         });
     }
@@ -1025,8 +1026,9 @@ public sealed class PortfolioBenchmarkCalculatorTests
         var valuations = new PortfolioValuationInput[] { new(from, 100), new(to, 110) };
         var history = new[] { Point("LQDT", new DateOnly(2025, 12, 31), 1m) };
 
-        Assert.Throws<PortfolioBenchmarkHistoryUnavailableException>(() =>
-            new PortfolioBenchmarkCalculator().Calculate(from, to, valuations, [], history));
+        var result = new PortfolioBenchmarkCalculator().Calculate(from, to, valuations, [], history, includeIndexedBond: false);
+        Assert.That(result.LqdtUnavailableReason, Is.Not.Null);
+        Assert.That(result.LqdtPoints, Is.Empty);
     }
 
     [Test]
@@ -1049,6 +1051,46 @@ public sealed class PortfolioBenchmarkCalculatorTests
             Assert.That(result.PortfolioReturn, Is.EqualTo(-1).Within(0.000001));
             Assert.That(result.PortfolioPoints[^1].ReturnPercent, Is.EqualTo(-1).Within(0.000001));
             Assert.That(result.LqdtReturn, Is.EqualTo(Math.Pow(1.1d, 5d / 3d) - 1d).Within(0.000001));
+        });
+    }
+
+    [Test]
+    public void Calculate_keeps_tmon_and_portfolio_from_requested_start_before_bond_issue()
+    {
+        var from = new DateOnly(2026, 1, 1);
+        var issue = new DateOnly(2026, 1, 5);
+        var to = new DateOnly(2026, 1, 10);
+        var valuations = new[] { new PortfolioValuationInput(from, 100), new PortfolioValuationInput(to, 110) };
+        var lqdt = new[] { Point("LQDT", from, 100m), Point("LQDT", to, 110m) };
+        var tmon = new[] { Point("TMON", from, 100m), Point("TMON", to, 105m) };
+        var bond = BondHistory(new PortfolioBondBenchmarkPricePoint(issue, 100, null, 1000, 0, 0),
+            new PortfolioBondBenchmarkPricePoint(to, 110, null, 1000, 0, 0));
+        var result = new PortfolioBenchmarkCalculator().Calculate(from, to, valuations, [], lqdt, bond,
+            tmonPriceHistory: tmon, includeTmon: true);
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.PortfolioPoints[0].Date, Is.EqualTo(from));
+            Assert.That(result.LqdtPoints[0].Date, Is.EqualTo(from));
+            Assert.That(result.TmonPoints![0].Date, Is.EqualTo(from));
+            Assert.That(result.ComparisonStartDate, Is.EqualTo(from));
+        });
+    }
+
+    [Test]
+    public void Calculate_keeps_lqdt_unavailability_separate_from_tmon()
+    {
+        var from = new DateOnly(2026, 1, 1);
+        var to = new DateOnly(2026, 2, 1);
+        var valuations = new[] { new PortfolioValuationInput(from, 100), new PortfolioValuationInput(to, 110) };
+        var result = new PortfolioBenchmarkCalculator().Calculate(from, to, valuations, [],
+            [], includeIndexedBond: false,
+            tmonPriceHistory: [Point("TMON", from, 100m), Point("TMON", to, 110m)], includeTmon: true);
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.LqdtUnavailableReason, Is.Not.Null);
+            Assert.That(result.LqdtPoints, Is.Empty);
+            Assert.That(result.TmonPoints, Is.Not.Empty);
+            Assert.That(result.ComparisonStartDate, Is.EqualTo(from));
         });
     }
 

@@ -114,3 +114,10 @@ test("daysToYears converts days to fractional years", () => {
   assert.equal(daysToYears(365), 1);
   assert.ok(Math.abs(daysToYears(183) - 0.50137) < 0.0001);
 });
+
+test("keeps global excluded issuer IDs out of preset settings", () => {
+  const settings = { minimumRating: "AA_minus" as const, minimumMaturityDays: null, maximumMaturityDays: null,
+    minimumMedianDailyVolume: 1000, minimumYtm: 15, maximumYtm: 30, offerWindowDays: 90,
+    instrumentType: "Any" as const, faceUnit: null, currencyId: null, excludedIssuerIds: [17, 42] };
+  assert.equal("excludedIssuerIds" in fromStrategyFormValues(toStrategyFormValues(settings)), false);
+});

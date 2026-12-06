@@ -21,7 +21,8 @@ public sealed class InvestmentStrategySettingsStoreTests
             MinimumYtm = 12d,
             InstrumentType = Popo.Core.Recommendations.BondInstrumentType.Floating,
             FaceUnit = "USD",
-            CurrencyId = "RUB"
+            CurrencyId = "RUB",
+            ExcludedIssuerIds = [17, 42]
         };
 
         var settings = InvestmentStrategySettingsStore.ToDomain(entity);
@@ -38,13 +39,14 @@ public sealed class InvestmentStrategySettingsStoreTests
             Assert.That(settings.InstrumentType, Is.EqualTo(Popo.Core.Recommendations.BondInstrumentType.Floating));
             Assert.That(settings.FaceUnit, Is.EqualTo("USD"));
             Assert.That(settings.CurrencyId, Is.EqualTo("RUB"));
+            Assert.That(entity.ExcludedIssuerIds, Is.EqualTo(new[] { 17, 42 }));
         });
     }
 
     [Test]
     public void Apply_PreservesEveryPresetSettingForStorage()
     {
-        var entity = new InvestmentStrategySettingsEntity();
+        var entity = new InvestmentStrategySettingsEntity { ExcludedIssuerIds = [17, 42] };
         var settings = new Popo.Core.Recommendations.InvestmentStrategySettings(
             Popo.Core.Recommendations.CreditRating.BB_plus,
             21,
@@ -71,6 +73,7 @@ public sealed class InvestmentStrategySettingsStoreTests
             Assert.That(entity.InstrumentType, Is.EqualTo(Popo.Core.Recommendations.BondInstrumentType.Floating));
             Assert.That(entity.FaceUnit, Is.EqualTo("USD"));
             Assert.That(entity.CurrencyId, Is.EqualTo("RUB"));
+            Assert.That(entity.ExcludedIssuerIds, Is.EqualTo(new[] { 17, 42 }));
         });
     }
 }

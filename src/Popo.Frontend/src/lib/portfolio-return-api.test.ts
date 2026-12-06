@@ -15,6 +15,7 @@ const partialBenchmarkResult: PortfolioBenchmarkResult = {
     { date: "2026-01-01", returnPercent: 0, profitPercent: 0 },
     { date: "2026-02-01", returnPercent: 0.1, profitPercent: 0.1 }
   ],
+  lqdtUnavailableReason: null,
   indexedBondReturn: null,
   indexedBondStartObservationDate: null,
   indexedBondEndObservationDate: null,

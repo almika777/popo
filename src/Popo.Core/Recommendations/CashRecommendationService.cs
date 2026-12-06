@@ -4,14 +4,17 @@ namespace Popo.Core.Recommendations;
 
 public class CashRecommendationService(
     ICashInvestmentRecommendationStore cashInvestmentRecommendationStore,
-    IBondAssessmentService bondAssessmentService) : ICashRecommendationService
+    IBondAssessmentService bondAssessmentService,
+    IExcludedIssuersStore excludedIssuersStore) : ICashRecommendationService
 {
     public async Task<List<BondCandidate>> GetRecommendations(CancellationToken ct)
     {
         var settings = await cashInvestmentRecommendationStore.GetSettingsAsync(ct);
+        var excludedIssuerIds = await excludedIssuersStore.GetAsync(ct);
         var assessments = await bondAssessmentService.GetAssessmentsAsync(settings, ct);
         return assessments
             .Where(x => x.Candidate is not null && x.MeetsMaturityRange && x.MeetsOfferWindow &&
+                !excludedIssuerIds.Contains(x.Candidate.Value.IssuerId) &&
                 x.MeetsInstrumentType && x.Rating >= settings.MinimumRating &&
                 IsAllowedByCurrencies(x.FaceUnit, x.CurrencyId, settings.FaceUnit, settings.CurrencyId) &&
                 x.Ytm >= settings.MinimumYtm && x.Ytm <= settings.MaximumYtm &&
