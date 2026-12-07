@@ -2,7 +2,7 @@ using Hangfire;
 using Popo.Core.Initialization;
 using Popo.Core.Portfolio.ClosedSessions;
 
-namespace Popo.Jobs.Jobs;
+namespace Popo.Api.Jobs.Jobs;
 
 public sealed class ClosedPositionSessionsJob(
     AllPortfoliosClosedSessionsService service,

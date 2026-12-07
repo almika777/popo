@@ -75,7 +75,7 @@ Popo.Api
 
 Дополнительный HTTP-вход вне контроллеров:
 ├── GET /health → Popo.Api/Program.cs
-└── GET /health → Popo.Jobs/Program.cs (отдельный host)
+└── GET /health → Popo.Api/Program.cs (API host)
 ```
 
 ## Полные цепочки вызовов: HTTP → публичные методы
@@ -686,7 +686,7 @@ J01 InitializationBootstrapService/RecurringJobsScheduler запускают и�
   - [ ] `BondRatingUpdateJob.UpdateAsync`.
   - [ ] `CbrCurrencyRatesUpdateJob.UpdateAsync`.
 - [x] **J04 Пересчёт закрытых сессий** — `ClosedPositionSessionsJob.UpdateAsync` проверен 21.10.2026: проверка готовности D16, распределённая блокировка на весь пересчёт, вызов проверенного K08 и логирование с повторным выбросом ошибок. Очередь/расписание и вызывающий API-сценарий S13 остаются отдельными пунктами.
-- [ ] Сверить регистрации Jobs и фактический порядок/расписание в [`Popo.Jobs/Program.cs`](../../src/Popo.Jobs/Program.cs), [`RecurringJobsScheduler.cs`](../../src/Popo.Jobs/RecurringJobsScheduler.cs), [`ServiceCollectionExtensions.cs`](../../src/Popo.Jobs/Jobs/ServiceCollectionExtensions.cs).
+- [ ] Сверить регистрации Jobs и фактический порядок/расписание в [`Popo.Api/Program.cs`](../../src/Popo.Api/Program.cs), [`RecurringJobsScheduler.cs`](../../src/Popo.Api/Jobs/RecurringJobsScheduler.cs), [`ServiceCollectionExtensions.cs`](../../src/Popo.Api/Jobs/ServiceCollectionExtensions.cs).
 
 ## Индекс пересечений
 

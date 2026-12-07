@@ -2,11 +2,11 @@ using EFCore.BulkExtensions;
 using Microsoft.EntityFrameworkCore;
 using Popo.Core.Common;
 using Popo.Core.HttpClients;
-using Popo.Jobs.Initialization;
+using Popo.Api.Jobs.Initialization;
 using Popo.Storage;
 using Popo.Storage.Entities;
 
-namespace Popo.Jobs.Jobs;
+namespace Popo.Api.Jobs.Jobs;
 
 public sealed class CbrCurrencyRatesUpdateJob(
     ICbrHttpClient cbrHttpClient,

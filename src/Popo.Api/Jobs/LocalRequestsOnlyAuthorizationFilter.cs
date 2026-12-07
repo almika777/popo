@@ -1,7 +1,7 @@
 using System.Net;
 using Hangfire.Dashboard;
 
-namespace Popo.Jobs;
+namespace Popo.Api.Jobs;
 
 /// <summary>
 /// Allows Hangfire Dashboard requests from the local machine and private container networks.

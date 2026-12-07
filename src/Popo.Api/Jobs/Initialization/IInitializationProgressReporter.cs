@@ -1,4 +1,4 @@
-namespace Popo.Jobs.Initialization;
+namespace Popo.Api.Jobs.Initialization;
 
 public interface IInitializationProgressReporter
 {

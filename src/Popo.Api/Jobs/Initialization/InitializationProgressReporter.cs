@@ -1,6 +1,6 @@
 using Popo.Core.Initialization;
 
-namespace Popo.Jobs.Initialization;
+namespace Popo.Api.Jobs.Initialization;
 
 public sealed class InitializationProgressReporter(
     InitializationExecutionContext executionContext,

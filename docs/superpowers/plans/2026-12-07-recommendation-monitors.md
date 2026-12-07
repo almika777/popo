@@ -70,9 +70,9 @@
 ### Task 3: Hangfire dispatcher and independent scan jobs
 
 **Files:**
-- Create: `src/Popo.Jobs/Jobs/RecommendationMonitorDispatcherJob.cs`
-- Create: `src/Popo.Jobs/Jobs/RecommendationMonitorSchedule.cs`
-- Modify: `src/Popo.Jobs/RecurringJobsScheduler.cs`, `src/Popo.Jobs/Program.cs`, `src/Popo.Jobs/Jobs/ServiceCollectionExtensions.cs`
+- Create: `src/Popo.Api/Jobs/RecommendationMonitorDispatcherJob.cs`
+- Create: `src/Popo.Api/Jobs/RecommendationMonitorSchedule.cs`
+- Modify: `src/Popo.Api/Jobs/RecurringJobsScheduler.cs`, `src/Popo.Api/Program.cs`, `src/Popo.Api/Jobs/ServiceCollectionExtensions.cs`
 - Test: `tests/Popo.Tests/RecommendationMonitorJobsTests.cs`
 
 - [x] Test that one dispatch enqueues one finite run per active monitor, with a shared scheduled slot, and that failures are isolated.

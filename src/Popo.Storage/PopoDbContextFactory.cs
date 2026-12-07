@@ -33,8 +33,8 @@ public sealed class PopoDbContextFactory : IDesignTimeDbContextFactory<PopoDbCon
             Path.Combine(currentDirectory, "appsettings.json"),
             Path.Combine(currentDirectory, "src", "Popo.Api", "appsettings.Development.json"),
             Path.Combine(currentDirectory, "src", "Popo.Api", "appsettings.json"),
-            Path.Combine(currentDirectory, "src", "Popo.Jobs", "appsettings.Development.json"),
-            Path.Combine(currentDirectory, "src", "Popo.Jobs", "appsettings.json")
+            Path.Combine(currentDirectory, "src", "Popo.Api", "appsettings.Development.json"),
+            Path.Combine(currentDirectory, "src", "Popo.Api", "appsettings.json")
         };
 
         foreach (var settingsPath in settingsPaths.Distinct(StringComparer.OrdinalIgnoreCase))

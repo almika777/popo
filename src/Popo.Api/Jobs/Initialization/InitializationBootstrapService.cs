@@ -1,11 +1,12 @@
 using Microsoft.Extensions.DependencyInjection;
 using Popo.Core.Initialization;
-using Popo.Jobs.Jobs;
+using Popo.Api.Jobs.Jobs;
 
-namespace Popo.Jobs.Initialization;
+namespace Popo.Api.Jobs.Initialization;
 
 public sealed class InitializationBootstrapService(
     IServiceScopeFactory scopeFactory,
+    RecurringJobsScheduler recurringJobsScheduler,
     ILogger<InitializationBootstrapService> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -24,7 +25,7 @@ public sealed class InitializationBootstrapService(
 
                 if (await store.IsCompleteAsync(stoppingToken))
                 {
-                    RecurringJobsScheduler.ScheduleAll();
+                    recurringJobsScheduler.ScheduleAll();
                     logger.LogInformation("Первичная загрузка данных завершена.");
                     return;
                 }

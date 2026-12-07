@@ -1,6 +1,6 @@
 using Mapster;
 
-namespace Popo.Jobs.Jobs.Mappings;
+namespace Popo.Api.Jobs.Jobs.Mappings;
 
 public static class MapConfig
 {
@@ -13,4 +13,3 @@ public static class MapConfig
             .MapWith(src => src.HasValue ? DateOnly.FromDateTime(src.Value.Date) : null);
     }
 }
-

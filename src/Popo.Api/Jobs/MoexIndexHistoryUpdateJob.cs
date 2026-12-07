@@ -2,10 +2,10 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Popo.Core.HttpClients;
 using Popo.Core.PortfolioReturns;
-using Popo.Jobs.Initialization;
+using Popo.Api.Jobs.Initialization;
 using Popo.Storage;
 
-namespace Popo.Jobs.Jobs;
+namespace Popo.Api.Jobs.Jobs;
 
 public sealed class MoexIndexHistoryUpdateJob(
     IMoexHttpClient moexHttpClient,

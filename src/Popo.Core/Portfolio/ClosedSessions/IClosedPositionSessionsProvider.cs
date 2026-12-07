@@ -14,7 +14,7 @@ public interface IClosedPositionSessionsProvider
     Task ReplaceAsync(IReadOnlyList<ClosedPositionSession> sessions, CancellationToken cancellationToken);
 }
 
-/// <summary>Общий контракт позволяет API поставить задачу, исполняемую в Popo.Jobs.</summary>
+/// <summary>Общий контракт позволяет API поставить задачу, исполняемую его Hangfire worker-ами.</summary>
 public interface IClosedPositionSessionsJob
 {
     /// <summary>Запускает пересчёт и публикацию закрытых сессий в фоновой задаче.</summary>

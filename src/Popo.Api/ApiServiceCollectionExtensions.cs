@@ -53,7 +53,7 @@ public static class ApiServiceCollectionExtensions
         services.AddPopoHttpClients();
         services.AddPopoStorage(configuration.GetPopoConnectionString());
         services.AddSingleton(TimeProvider.System);
-        services.AddClosedPositionSessionsApi(configuration);
+        services.AddClosedPositionSessionsApi();
         services.AddScoped<IValidator<BondSearchRequest>, BondSearchRequestValidator>();
         services.AddScoped<IValidator<BondDailyStatisticsRequest>, BondDailyStatisticsRequestValidator>();
         services.AddScoped<IValidator<IssuerLogoUploadRequest>, IssuerLogoUploadRequestValidator>();

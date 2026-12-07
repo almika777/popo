@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Polly;
-using Popo.Jobs.Initialization;
+using Popo.Api.Jobs.Initialization;
 using Popo.Storage;
 
-namespace Popo.Jobs.Jobs;
+namespace Popo.Api.Jobs.Jobs;
 
 public abstract class JobBase(
     IDbContextFactory<PopoDbContext> dbContextFactory,

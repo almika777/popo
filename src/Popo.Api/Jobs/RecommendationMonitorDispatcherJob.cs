@@ -2,10 +2,9 @@ using Hangfire;
 using Hangfire.Common;
 using Hangfire.States;
 using Microsoft.Extensions.Logging;
-using Popo.Core.Common;
 using Popo.Core.Recommendations.Monitoring;
 
-namespace Popo.Jobs.Jobs;
+namespace Popo.Api.Jobs.Jobs;
 
 public interface IRecommendationMonitorDispatcherJob
 {
@@ -37,9 +36,6 @@ public sealed class RecommendationMonitorDispatcherJob(
     public async Task DispatchAsync(CancellationToken cancellationToken)
     {
         var now = timeProvider.GetUtcNow();
-        if (!RecommendationMonitorSchedule.IsWithinWindow(now))
-            return;
-
         var slot = RecommendationMonitorSchedule.GetScheduledSlot(now);
         var monitorIds = await monitorStore.GetActiveMonitorIdsAsync(cancellationToken);
         foreach (var monitorId in monitorIds)

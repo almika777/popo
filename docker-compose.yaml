@@ -60,36 +60,6 @@ services:
       - default
       - database
 
-  jobs:
-    restart: unless-stopped
-    build:
-      context: .
-      dockerfile_inline: |
-        FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
-        WORKDIR /src
-        COPY . .
-        RUN dotnet restore src/Popo.Jobs/Popo.Jobs.csproj
-        RUN dotnet publish src/Popo.Jobs/Popo.Jobs.csproj --configuration Release --output /app --no-restore
-
-        FROM mcr.microsoft.com/dotnet/aspnet:10.0
-        WORKDIR /app
-        RUN apt-get update \
-            && apt-get install -y --no-install-recommends ca-certificates libgssapi-krb5-2 \
-            && rm -rf /var/lib/apt/lists/*
-        COPY --from=build /app .
-        ENV ASPNETCORE_HTTP_PORTS=8080
-        ENTRYPOINT ["dotnet", "Popo.Jobs.dll"]
-    environment:
-      ConnectionStrings__DefaultConnection: "${POPO_DB_CONNECTION_STRING:-Host=database;Port=5432;Database=popo;Username=popo;Password=popo}"
-    ports:
-      - "127.0.0.1:5110:8080"
-    depends_on:
-      backend:
-        condition: service_healthy
-    networks:
-      - default
-      - database
-
   frontend:
     restart: unless-stopped
     build:

@@ -1,4 +1,4 @@
-namespace Popo.Jobs.Jobs;
+namespace Popo.Api.Jobs.Jobs;
 
 public interface IHangfireJob
 {

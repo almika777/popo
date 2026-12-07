@@ -3,36 +3,28 @@ using NUnit.Framework;
 using Popo.Core.Common;
 using Popo.Core.Recommendations;
 using Popo.Core.Recommendations.Monitoring;
-using Popo.Jobs.Jobs;
+using Popo.Api.Jobs.Jobs;
 
 namespace Popo.Tests;
 
 [TestFixture]
 public sealed class RecommendationMonitorJobsTests
 {
-    [TestCase(8, 55, false)]
-    [TestCase(9, 0, true)]
-    [TestCase(21, 55, true)]
-    [TestCase(22, 0, false)]
-    public async Task Dispatcher_EnqueuesOnlyInsideMoscowWindow(int hour, int minute, bool expected)
+    [Test]
+    public async Task Dispatcher_EnqueuesActiveMonitorsWhenTriggeredOutsideScheduledWindow()
     {
-        var localTime = new DateTimeOffset(2026, 12, 7, hour, minute, 0, TimeSpan.FromHours(3));
-        var store = new FakeMonitorStore([1, 2]);
+        var localTime = new DateTimeOffset(2026, 12, 7, 22, 5, 0, TimeSpan.FromHours(3));
         var queue = new FakeMonitorQueue();
         var dispatcher = new RecommendationMonitorDispatcherJob(
-            store,
+            new FakeMonitorStore([1]),
             queue,
             new FixedTimeProvider(localTime.ToUniversalTime()),
             NullLogger<RecommendationMonitorDispatcherJob>.Instance);
 
         await dispatcher.DispatchAsync(CancellationToken.None);
 
-        Assert.That(queue.Jobs, Has.Count.EqualTo(expected ? 2 : 0));
-        if (expected)
-        {
-            Assert.That(queue.Jobs.Select(x => x.MonitorId), Is.EqualTo(new[] { 1, 2 }));
-            Assert.That(queue.Jobs.Select(x => x.ScheduledSlot).Distinct().Count(), Is.EqualTo(1));
-        }
+        Assert.That(queue.Jobs, Has.Count.EqualTo(1));
+        Assert.That(queue.Jobs[0].MonitorId, Is.EqualTo(1));
     }
 
     [Test]
