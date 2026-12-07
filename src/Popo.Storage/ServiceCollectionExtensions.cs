@@ -8,6 +8,7 @@ using Popo.Storage.Providers.Bonds;
 using Popo.Storage.Providers.PortfolioReturns;
 using Popo.Storage.Providers.Portfolio;
 using Popo.Core.Recommendations;
+using Popo.Core.Recommendations.Monitoring;
 using Popo.Core.Initialization;
 using Popo.Core.Portfolio.Position;
 using Popo.Core.Portfolio.Trades;
@@ -47,6 +48,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IClosedPositionSessionsProvider, ClosedPositionSessionsProvider>();
         services.AddScoped<ICashInvestmentRecommendationStore, InvestmentStrategySettingsStore>();
         services.AddScoped<IExcludedIssuersStore, ExcludedIssuersStore>();
+        services.AddScoped<IExcludedSecurityStore, ExcludedSecurityStore>();
+        services.AddScoped<IRecommendationMonitorStore, RecommendationMonitorStore>();
         services.AddScoped<IInitializationStateStore, InitializationStateStore>();
         return services;
     }

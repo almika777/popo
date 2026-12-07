@@ -25,6 +25,10 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IBondRatingUpdateJob, BondRatingUpdateJob>();
         services.AddScoped<ICbrCurrencyRatesUpdateJob, CbrCurrencyRatesUpdateJob>();
         services.AddScoped<IClosedPositionSessionsJob, ClosedPositionSessionsJob>();
+        services.AddScoped<IRecommendationMonitorDispatcherJob, RecommendationMonitorDispatcherJob>();
+        services.AddScoped<IRecommendationMonitorRunJob, RecommendationMonitorRunJob>();
+        services.AddScoped<IRecommendationMonitorJobEnqueuer, HangfireRecommendationMonitorJobEnqueuer>();
+        services.AddSingleton(TimeProvider.System);
         services.AddScoped<InitializationExecutionContext>();
         services.AddScoped<IInitializationProgressReporter, InitializationProgressReporter>();
         return services;

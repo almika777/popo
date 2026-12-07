@@ -32,6 +32,11 @@ builder.Services.AddHangfireServer(options =>
     options.Queues = ["long"];
     options.WorkerCount = 1;
 });
+builder.Services.AddHangfireServer(options =>
+{
+    options.Queues = ["monitor"];
+    options.WorkerCount = Math.Clamp(Environment.ProcessorCount, 2, 8);
+});
 
 var app = builder.Build();
 app.MapGet("/health", () => Results.Ok(new { status = "ok" }));

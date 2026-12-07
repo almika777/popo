@@ -22,5 +22,6 @@
     <ProjectReference Include="..\..\src\Popo.Core\Popo.Core.csproj" />
     <ProjectReference Include="..\..\src\Popo.HttpClients\Popo.HttpClients.csproj" />
     <ProjectReference Include="..\..\src\Popo.Storage\Popo.Storage.csproj" />
+    <ProjectReference Include="..\..\src\Popo.Jobs\Popo.Jobs.csproj" />
   </ItemGroup>
 </Project>

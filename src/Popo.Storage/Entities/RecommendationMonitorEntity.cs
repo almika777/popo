@@ -1,0 +1,13 @@
+namespace Popo.Storage.Entities;
+
+public sealed class RecommendationMonitorEntity
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string SettingsJson { get; set; } = "{}";
+    public int? MaximumRating { get; set; }
+    public bool IsActive { get; set; }
+    public bool IsDeleted { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset UpdatedAt { get; set; }
+}
