@@ -120,9 +120,9 @@ public sealed class PortfolioBenchmarkSeriesCalculatorTests
         var valuations = new PortfolioValuationInput[] { new(from, 100), new(to, 100) };
         var history = new[]
         {
-            LqdtPoint(from, 1m),
-            LqdtPoint(new DateOnly(2026, 1, 2), 1.1m),
-            LqdtPoint(to, 1.2m)
+            LqdtPoint(from, 1d),
+            LqdtPoint(new DateOnly(2026, 1, 2), 1.1d),
+            LqdtPoint(to, 1.2d)
         };
 
         var result = new LqdtBenchmarkSeriesCalculator().Calculate(from, to, history);
@@ -142,9 +142,9 @@ public sealed class PortfolioBenchmarkSeriesCalculatorTests
         var to = new DateOnly(2026, 1, 3);
         var history = new[]
         {
-            new MoexIndexHistory { SecId = "LQDT", TradeDate = from, Close = 1m },
-            new MoexIndexHistory { SecId = "TMON", TradeDate = from, Close = 100m },
-            new MoexIndexHistory { SecId = "TMON", TradeDate = to, Close = 105m }
+            new MoexIndexHistory { SecId = "LQDT", TradeDate = from, Close = 1 },
+            new MoexIndexHistory { SecId = "TMON", TradeDate = from, Close = 100 },
+            new MoexIndexHistory { SecId = "TMON", TradeDate = to, Close = 105 }
         };
 
         var result = new MoneyMarketFundBenchmarkSeriesCalculator("TMON").Calculate(from, to, history);
@@ -164,10 +164,10 @@ public sealed class PortfolioBenchmarkSeriesCalculatorTests
         var to = new DateOnly(2026, 1, 3);
         var history = new[]
         {
-            LqdtPoint(from, 100m),
-            new MoexIndexHistory { SecId = "LQDTM", TradeDate = from, Close = 1_000m },
-            LqdtPoint(to, 125m),
-            new MoexIndexHistory { SecId = "OTHER", TradeDate = to, Close = 10_000m }
+            LqdtPoint(from, 100),
+            new MoexIndexHistory { SecId = "LQDTM", TradeDate = from, Close = 1_000 },
+            LqdtPoint(to, 125d),
+            new MoexIndexHistory { SecId = "OTHER", TradeDate = to, Close = 10_000 }
         };
 
         var result = new LqdtBenchmarkSeriesCalculator().Calculate(from, to, history);
@@ -197,7 +197,7 @@ public sealed class PortfolioBenchmarkSeriesCalculatorTests
             new(to, 165)
         };
         var flows = new[] { new PortfolioCashFlowInput(depositDate, PortfolioCashFlowType.Deposit, 50) };
-        var history = new[] { LqdtPoint(firstQuoteDate, 100m), LqdtPoint(to, 110m) };
+        var history = new[] { LqdtPoint(firstQuoteDate, 100), LqdtPoint(to, 110) };
 
         var result = new LqdtBenchmarkSeriesCalculator().Calculate(from, to, history);
 
@@ -219,9 +219,9 @@ public sealed class PortfolioBenchmarkSeriesCalculatorTests
         var to = new DateOnly(2026, 1, 4);
         var history = new[]
         {
-            LqdtPoint(firstQuoteDate, 100m),
-            LqdtPoint(middleQuoteDate, 110m),
-            LqdtPoint(to, 121m)
+            LqdtPoint(firstQuoteDate, 100),
+            LqdtPoint(middleQuoteDate, 110),
+            LqdtPoint(to, 121d)
         };
 
         var result = new LqdtBenchmarkSeriesCalculator().Calculate(from, to, history);
@@ -245,8 +245,8 @@ public sealed class PortfolioBenchmarkSeriesCalculatorTests
         var to = lastTradingDate;
         var history = new[]
         {
-            LqdtPoint(from, 2.0811m),
-            LqdtPoint(lastTradingDate, 2.0840m)
+            LqdtPoint(from, 2.0811),
+            LqdtPoint(lastTradingDate, 2.0840)
         };
 
         var result = new LqdtBenchmarkSeriesCalculator().Calculate(from, to, history);
@@ -269,8 +269,8 @@ public sealed class PortfolioBenchmarkSeriesCalculatorTests
         var nextTradingDate = new DateOnly(2026, 9, 14);
         var history = new[]
         {
-            LqdtPoint(from, 100m),
-            LqdtPoint(nextTradingDate, 103.0301m)
+            LqdtPoint(from, 100),
+            LqdtPoint(nextTradingDate, 103.0301d)
         };
 
         var result = new LqdtBenchmarkSeriesCalculator().Calculate(from, to, history);
@@ -295,8 +295,8 @@ public sealed class PortfolioBenchmarkSeriesCalculatorTests
         var to = new DateOnly(2026, 9, 13);
         var history = new[]
         {
-            LqdtPoint(previousTradingDate, 100m),
-            LqdtPoint(from, 101m)
+            LqdtPoint(previousTradingDate, 100),
+            LqdtPoint(from, 101d)
         };
 
         var result = new LqdtBenchmarkSeriesCalculator().Calculate(from, to, history);
@@ -321,9 +321,9 @@ public sealed class PortfolioBenchmarkSeriesCalculatorTests
         var to = new DateOnly(2026, 1, 4);
         var history = new[]
         {
-            LqdtPoint(middleQuoteDate, 110m),
-            LqdtPoint(to, 121m),
-            LqdtPoint(startQuoteDate, 100m)
+            LqdtPoint(middleQuoteDate, 110),
+            LqdtPoint(to, 121d),
+            LqdtPoint(startQuoteDate, 100)
         };
 
         var result = new LqdtBenchmarkSeriesCalculator().Calculate(from, to, history);
@@ -346,10 +346,10 @@ public sealed class PortfolioBenchmarkSeriesCalculatorTests
         var to = new DateOnly(2026, 1, 5);
         var history = new[]
         {
-            LqdtPoint(new DateOnly(2026, 1, 1), 50m),
-            LqdtPoint(firstQuoteDate, 100m),
-            LqdtPoint(new DateOnly(2026, 1, 4), 110m),
-            LqdtPoint(to, 121m)
+            LqdtPoint(new DateOnly(2026, 1, 1), 50),
+            LqdtPoint(firstQuoteDate, 100),
+            LqdtPoint(new DateOnly(2026, 1, 4), 110),
+            LqdtPoint(to, 121d)
         };
 
         var result = new LqdtBenchmarkSeriesCalculator().Calculate(from, to, history);
@@ -370,11 +370,11 @@ public sealed class PortfolioBenchmarkSeriesCalculatorTests
         var lastQuoteDate = new DateOnly(2026, 1, 4);
         var history = new[]
         {
-            LqdtPoint(new DateOnly(2026, 1, 2), 100m),
-            LqdtPoint(new DateOnly(2026, 1, 3), 110m),
-            LqdtPoint(lastQuoteDate, 120m),
-            LqdtPoint(new DateOnly(2026, 1, 6), 121m),
-            LqdtPoint(new DateOnly(2026, 1, 7), 500m)
+            LqdtPoint(new DateOnly(2026, 1, 2), 100),
+            LqdtPoint(new DateOnly(2026, 1, 3), 110),
+            LqdtPoint(lastQuoteDate, 120),
+            LqdtPoint(new DateOnly(2026, 1, 6), 121d),
+            LqdtPoint(new DateOnly(2026, 1, 7), 500)
         };
 
         var result = new LqdtBenchmarkSeriesCalculator().Calculate(from, to, history);
@@ -397,7 +397,7 @@ public sealed class PortfolioBenchmarkSeriesCalculatorTests
         var quoteDate = new DateOnly(2026, 1, 2);
 
         var result = new LqdtBenchmarkSeriesCalculator().Calculate(
-            from, to, [LqdtPoint(quoteDate, 100m)]);
+            from, to, [LqdtPoint(quoteDate, 100)]);
 
         Assert.Multiple(() =>
         {
@@ -411,7 +411,7 @@ public sealed class PortfolioBenchmarkSeriesCalculatorTests
     public void Lqdt_series_returns_zero_for_a_single_day_period_with_one_quote()
     {
         var tradeDate = new DateOnly(2026, 1, 2);
-        var price = 2.0811m;
+        var price = 2.0811;
 
         var result = new LqdtBenchmarkSeriesCalculator().Calculate(
             tradeDate, tradeDate, [LqdtPoint(tradeDate, price)]);
@@ -447,9 +447,9 @@ public sealed class PortfolioBenchmarkSeriesCalculatorTests
 
         var result = new LqdtBenchmarkSeriesCalculator().Calculate(from, to,
         [
-            LqdtPoint(from, 100m),
-            LqdtPoint(new DateOnly(2026, 1, 3), 90m),
-            LqdtPoint(to, 80m)
+            LqdtPoint(from, 100),
+            LqdtPoint(new DateOnly(2026, 1, 3), 90),
+            LqdtPoint(to, 80)
         ]);
 
         Assert.Multiple(() =>
@@ -467,10 +467,10 @@ public sealed class PortfolioBenchmarkSeriesCalculatorTests
 
         var result = new LqdtBenchmarkSeriesCalculator().Calculate(from, to,
         [
-            LqdtPoint(new DateOnly(2026, 1, 1), 0m),
-            LqdtPoint(from, 100m),
-            LqdtPoint(to, 110m),
-            LqdtPoint(new DateOnly(2026, 1, 6), 0m)
+            LqdtPoint(new DateOnly(2026, 1, 1), 0),
+            LqdtPoint(from, 100),
+            LqdtPoint(to, 110),
+            LqdtPoint(new DateOnly(2026, 1, 6), 0)
         ]);
 
         Assert.That(result.Series.ProfitPercent, Is.EqualTo(0.1).Within(0.000001));
@@ -483,8 +483,8 @@ public sealed class PortfolioBenchmarkSeriesCalculatorTests
         var to = new DateOnly(2026, 1, 4);
         var history = new[]
         {
-            LqdtPoint(new DateOnly(2026, 1, 1), 100m),
-            LqdtPoint(new DateOnly(2026, 1, 5), 110m)
+            LqdtPoint(new DateOnly(2026, 1, 1), 100),
+            LqdtPoint(new DateOnly(2026, 1, 5), 110)
         };
 
         Assert.Throws<PortfolioBenchmarkHistoryUnavailableException>(() =>
@@ -588,7 +588,7 @@ public sealed class PortfolioBenchmarkSeriesCalculatorTests
         });
     }
 
-    private static MoexIndexHistory LqdtPoint(DateOnly date, decimal close) => new()
+    private static MoexIndexHistory LqdtPoint(DateOnly date, double close) => new()
     {
         SecId = "LQDT",
         TradeDate = date,

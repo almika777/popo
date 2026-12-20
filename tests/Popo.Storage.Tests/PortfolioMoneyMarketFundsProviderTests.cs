@@ -7,17 +7,17 @@ namespace Popo.Storage.Tests;
 [TestFixture]
 public sealed class PortfolioMoneyMarketFundsProviderTests
 {
-    private IsolatedTestDatabase _database = null!;
+    private SharedPortfolioTestData _database = null!;
     private PortfolioMoneyMarketFundsProvider _provider = null!;
 
-    [OneTimeSetUp]
+    [SetUp]
     public async Task OneTimeSetUp()
     {
-        _database = await TestDatabase.CreateIsolatedAsync();
+        _database = await SharedPortfolioTestData.CreateAsync();
         _provider = new PortfolioMoneyMarketFundsProvider(_database.ContextFactory);
     }
 
-    [OneTimeTearDown]
+    [TearDown]
     public ValueTask OneTimeTearDown() => _database.DisposeAsync();
 
     [Test]

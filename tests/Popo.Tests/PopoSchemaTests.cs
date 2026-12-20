@@ -18,10 +18,22 @@ public sealed class PopoSchemaTests
             "MoexCouponsEntities", "MoexAmortsEntities", "MoexEmitents", "BondRatings",
             "CurrencyRates", "Portfolios", "PortfolioValuations", "PortfolioCashFlows", "PortfolioTrades",
             "MoneyMarketFunds", "InvestmentStrategySettings", "ExcludedIssuers",
+            "ExcludedSecurities", "RecommendationMonitors", "RecommendationMonitorRuns",
             "DailyVolumeStatistics", "InitializationJobStates",
             "ClosedPositionSessions",
             "MoexIndexHistories"
         }));
+    }
+
+    [Test]
+    public void Recommendation_monitor_runs_have_one_unique_record_per_monitor_and_five_minute_slot()
+    {
+        using var context = CreateContext();
+        var entity = context.Model.FindEntityType(typeof(Popo.Storage.Entities.RecommendationMonitorRunEntity))!;
+        var slotIndex = entity.GetIndexes().Single(index => index.IsUnique);
+
+        Assert.That(slotIndex.Properties.Select(property => property.Name),
+            Is.EqualTo(new[] { "MonitorId", "ScheduledSlot" }));
     }
 
     [Test]

@@ -5,22 +5,16 @@ namespace Popo.Core.Recommendations;
 public class CashRecommendationService(
     ICashInvestmentRecommendationStore cashInvestmentRecommendationStore,
     IBondAssessmentService bondAssessmentService,
-    IExcludedIssuersStore excludedIssuersStore) : ICashRecommendationService
+    IExcludedIssuersStore excludedIssuersStore,
+    IExcludedSecurityStore excludedSecurityStore) : ICashRecommendationService
 {
     public async Task<List<BondCandidate>> GetRecommendations(CancellationToken ct)
     {
         var settings = await cashInvestmentRecommendationStore.GetSettingsAsync(ct);
         var excludedIssuerIds = await excludedIssuersStore.GetAsync(ct);
+        var excludedSecurityIds = await excludedSecurityStore.GetAsync(ct);
         var assessments = await bondAssessmentService.GetAssessmentsAsync(settings, ct);
-        return assessments
-            .Where(x => x.Candidate is not null && x.MeetsMaturityRange && x.MeetsOfferWindow &&
-                !excludedIssuerIds.Contains(x.Candidate.Value.IssuerId) &&
-                x.MeetsInstrumentType && x.Rating >= settings.MinimumRating &&
-                IsAllowedByCurrencies(x.FaceUnit, x.CurrencyId, settings.FaceUnit, settings.CurrencyId) &&
-                x.Ytm >= settings.MinimumYtm && x.Ytm <= settings.MaximumYtm &&
-                x.MedianDailyVolume >= settings.MinimumMedianDailyVolume)
-            .Select(x => x.Candidate!.Value)
-            .ToList();
+        return RecommendationMonitorFilter.Filter(assessments, settings, null, excludedIssuerIds, excludedSecurityIds);
     }
 
     internal static bool IsAllowedByCurrencies(

@@ -4,6 +4,7 @@ using Popo.Core.Portfolio.ClosedSessions;
 using Popo.Core.Portfolio;
 using Popo.Core.PortfolioReturns;
 using Popo.Core.Recommendations;
+using Popo.Core.Recommendations.Monitoring;
 using Popo.Core.Statistics;
 
 namespace Popo.Core;
@@ -15,6 +16,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IBondsService, BondsService>();
         services.AddScoped<ICashRecommendationService, CashRecommendationService>();
         services.AddScoped<IBondAssessmentService, BondAssessmentService>();
+        services.AddScoped<IRecommendationMonitorCalculationService, RecommendationMonitorCalculationService>();
         services.AddScoped<DefaultCashFlowProvider>();
         services.AddScoped<FloaterCashFlowProvider>();
         services.AddScoped<AmortizingCashFlowProvider>();

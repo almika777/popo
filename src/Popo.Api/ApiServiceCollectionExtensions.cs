@@ -53,7 +53,7 @@ public static class ApiServiceCollectionExtensions
         services.AddPopoHttpClients();
         services.AddPopoStorage(configuration.GetPopoConnectionString());
         services.AddSingleton(TimeProvider.System);
-        services.AddClosedPositionSessionsApi(configuration);
+        services.AddClosedPositionSessionsApi();
         services.AddScoped<IValidator<BondSearchRequest>, BondSearchRequestValidator>();
         services.AddScoped<IValidator<BondDailyStatisticsRequest>, BondDailyStatisticsRequestValidator>();
         services.AddScoped<IValidator<IssuerLogoUploadRequest>, IssuerLogoUploadRequestValidator>();
@@ -62,6 +62,8 @@ public static class ApiServiceCollectionExtensions
         services.AddScoped<IValidator<InvestmentStrategySettingsRequest>>(provider =>
             provider.GetRequiredService<InvestmentStrategySettingsRequestValidator>());
         services.AddScoped<IValidator<UpdateExcludedIssuersRequest>, UpdateExcludedIssuersRequestValidator>();
+        services.AddScoped<IValidator<RecommendationMonitorRequest>, RecommendationMonitorRequestValidator>();
+        services.AddScoped<IValidator<RecommendationMonitorExclusionsRequest>, RecommendationMonitorExclusionsRequestValidator>();
         services.AddScoped<IValidator<InvestmentStrategyPresetRequest>, InvestmentStrategyPresetRequestValidator>();
         services.AddScoped<IValidator<UpsertMoneyMarketFundRequest>, UpsertMoneyMarketFundRequestValidator>();
         services.AddScoped<IValidator<UpsertPortfolioValuationRequest>, UpsertPortfolioValuationRequestValidator>();
@@ -92,6 +94,7 @@ public static class ApiServiceCollectionExtensions
         services.AddScoped<PortfolioDataService>();
         services.AddScoped<CashRecommendationsPageService>();
         services.AddScoped<CashRecommendationSettingsService>();
+        services.AddScoped<RecommendationMonitorsService>();
         services.AddScoped<InitializationService>();
 
         return services;

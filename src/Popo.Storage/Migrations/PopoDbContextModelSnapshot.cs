@@ -217,6 +217,20 @@ namespace Popo.Storage.Migrations
                     b.ToTable("ExcludedIssuers");
                 });
 
+            modelBuilder.Entity("Popo.Storage.Entities.ExcludedSecuritiesEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer");
+
+                    b.PrimitiveCollection<string[]>("SecurityIds")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ExcludedSecurities");
+                });
+
             modelBuilder.Entity("Popo.Storage.Entities.InitializationJobStateEntity", b =>
                 {
                     b.Property<string>("BootstrapVersion")
@@ -911,9 +925,9 @@ namespace Popo.Storage.Migrations
                     b.Property<DateOnly>("TradeDate")
                         .HasColumnType("date");
 
-                    b.Property<decimal>("Close")
+                    b.Property<double>("Close")
                         .HasPrecision(28, 12)
-                        .HasColumnType("numeric(28,12)");
+                        .HasColumnType("double precision");
 
                     b.HasKey("SecId", "TradeDate");
 
@@ -1137,6 +1151,93 @@ namespace Popo.Storage.Migrations
                     b.ToTable("PortfolioValuations");
                 });
 
+            modelBuilder.Entity("Popo.Storage.Entities.RecommendationMonitorEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("LastCheckWasEmpty")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset?>("LastCheckedSlot")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("MaximumRating")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("SettingsJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IsActive");
+
+                    b.ToTable("RecommendationMonitors");
+                });
+
+            modelBuilder.Entity("Popo.Storage.Entities.RecommendationMonitorRunEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("CandidateCount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("CandidatesJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Error")
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsManual")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("MonitorId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("ScheduledSlot")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("StartedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MonitorId", "ScheduledSlot")
+                        .IsUnique()
+                        .HasFilter("\"IsManual\" = false");
+
+                    b.ToTable("RecommendationMonitorRuns");
+                });
+
             modelBuilder.Entity("Popo.Storage.Entities.ClosedPositionSessionEntity", b =>
                 {
                     b.HasOne("Popo.Storage.Entities.PortfolioEntity", null)
@@ -1180,6 +1281,17 @@ namespace Popo.Storage.Migrations
                         .HasForeignKey("PortfolioId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Popo.Storage.Entities.RecommendationMonitorRunEntity", b =>
+                {
+                    b.HasOne("Popo.Storage.Entities.RecommendationMonitorEntity", "Monitor")
+                        .WithMany()
+                        .HasForeignKey("MonitorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Monitor");
                 });
 #pragma warning restore 612, 618
         }

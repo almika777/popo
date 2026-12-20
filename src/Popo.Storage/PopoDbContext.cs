@@ -47,11 +47,32 @@ public sealed class PopoDbContext(DbContextOptions<PopoDbContext> options, Portf
     public DbSet<MoneyMarketFundEntity> MoneyMarketFunds => Set<MoneyMarketFundEntity>();
     public DbSet<InvestmentStrategySettingsEntity> InvestmentStrategySettings => Set<InvestmentStrategySettingsEntity>();
     public DbSet<ExcludedIssuersEntity> ExcludedIssuers => Set<ExcludedIssuersEntity>();
+    public DbSet<ExcludedSecuritiesEntity> ExcludedSecurities => Set<ExcludedSecuritiesEntity>();
+    public DbSet<RecommendationMonitorEntity> RecommendationMonitors => Set<RecommendationMonitorEntity>();
+    public DbSet<RecommendationMonitorRunEntity> RecommendationMonitorRuns => Set<RecommendationMonitorRunEntity>();
     public DbSet<InitializationJobStateEntity> InitializationJobStates => Set<InitializationJobStateEntity>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<ExcludedIssuersEntity>().Property(x => x.Id).ValueGeneratedNever();
+        modelBuilder.Entity<ExcludedSecuritiesEntity>().Property(x => x.Id).ValueGeneratedNever();
+        modelBuilder.Entity<RecommendationMonitorEntity>(entity =>
+        {
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Name).HasMaxLength(200).IsRequired();
+            entity.Property(x => x.SettingsJson).IsRequired();
+            entity.HasIndex(x => x.IsActive);
+        });
+        modelBuilder.Entity<RecommendationMonitorRunEntity>(entity =>
+        {
+            entity.HasKey(x => x.Id);
+            entity.HasIndex(x => new { x.MonitorId, x.ScheduledSlot })
+                .IsUnique()
+                .HasFilter("\"IsManual\" = false");
+            entity.Property(x => x.CandidatesJson).IsRequired();
+            entity.HasOne(x => x.Monitor).WithMany().HasForeignKey(x => x.MonitorId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
         modelBuilder.ApplyConfiguration(new Configuration.ClosedPositionSessionConfiguration());
         modelBuilder.Entity<PortfolioTradeEntity>().HasQueryFilter(x => x.PortfolioId == CurrentPortfolioId);
         modelBuilder.Entity<PortfolioCashFlowEntity>().HasQueryFilter(x => x.PortfolioId == CurrentPortfolioId);

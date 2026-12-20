@@ -9,19 +9,19 @@ namespace Popo.Storage.Tests;
 [TestFixture]
 public sealed class PortfolioTradesProviderTests
 {
-    private IsolatedTestDatabase _database = null!;
+    private SharedPortfolioTestData _database = null!;
     private PortfolioHoldingsProvider _positionsProvider = null!;
     private PortfolioTradesProvider _tradesProvider = null!;
 
-    [OneTimeSetUp]
+    [SetUp]
     public async Task OneTimeSetUp()
     {
-        _database = await TestDatabase.CreateIsolatedAsync();
+        _database = await SharedPortfolioTestData.CreateAsync();
         _positionsProvider = new PortfolioHoldingsProvider(_database.ContextFactory);
         _tradesProvider = new PortfolioTradesProvider(_database.ContextFactory);
     }
 
-    [OneTimeTearDown]
+    [TearDown]
     public ValueTask OneTimeTearDown() => _database.DisposeAsync();
 
     [Test]

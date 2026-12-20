@@ -10,9 +10,9 @@ public sealed class PortfolioCouponProviderTests
     [Test]
     public async Task GetCouponScheduleAsync_ReturnsRequestedHistoryAndCurrentPeriod()
     {
-        await using var database = await TestDatabase.CreateIsolatedAsync();
         var secId = $"BOND-{Guid.NewGuid():N}";
         var otherId = $"BOND-{Guid.NewGuid():N}";
+        await using var database = new SharedBondTestData(secId, otherId);
         var start = new DateOnly(2026, 1, 1);
         await using (var context = await database.ContextFactory.CreateDbContextAsync())
         {

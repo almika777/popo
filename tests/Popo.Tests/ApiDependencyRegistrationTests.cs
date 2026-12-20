@@ -8,6 +8,7 @@ using FluentValidation;
 using NUnit.Framework;
 using Popo.Api;
 using Popo.Api.Controllers;
+using Popo.Api.Jobs;
 using Popo.Api.Models;
 using Popo.Api.Services;
 
@@ -38,6 +39,7 @@ public sealed class ApiDependencyRegistrationTests
         });
 
         builder.Services.AddPopoApiServices(builder.Configuration);
+        builder.Services.AddPopoBackgroundJobs(builder.Configuration);
 
         using var app = builder.Build();
         using var scope = app.Services.CreateScope();

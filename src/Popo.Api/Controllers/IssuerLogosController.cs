@@ -16,16 +16,16 @@ public sealed class IssuerLogosController(IssuerLogoManagementService service) :
     [HttpPut]
     [Consumes("multipart/form-data")]
     [RequestSizeLimit(2 * 1024 * 1024 + 64 * 1024)]
-    public async Task<IActionResult> Upload([FromForm] IssuerLogoUploadRequest request, CancellationToken cancellationToken) =>
-        await service.UploadAsync(request, cancellationToken) ? NoContent() : NotFound();
+    public async Task<IActionResult> Upload([FromForm] IssuerLogoUploadRequest request, CancellationToken cancellationToken)
+    {
+        await service.UploadAsync(request, cancellationToken);
+        return NoContent();
+    }
 
     [HttpGet("{emitterId:int}/image")]
     public async Task<IActionResult> GetLogo(int emitterId, CancellationToken cancellationToken)
     {
         var image = await service.GetLogoAsync(emitterId, cancellationToken);
-        if (image is null)
-            return NotFound();
-
         Response.Headers["X-Content-Type-Options"] = "nosniff";
         Response.Headers["Cache-Control"] = "no-store";
         Response.Headers["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'; sandbox";

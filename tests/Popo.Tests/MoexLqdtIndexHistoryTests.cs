@@ -24,16 +24,16 @@ public sealed class MoexLqdtIndexHistoryTests
             if (request.RequestUri!.AbsolutePath.Contains("/index/securities/LQDTM.json", StringComparison.Ordinal))
             {
                 var date = start == 0 ? "2022-07-22" : "2022-07-25";
-                var close = start == 0 ? 1.0000m : 1.0001m;
+                var close = start == 0 ? 1.0000d : 1.0001d;
                 return JsonResponse(HistoryPayload(
                     [[date, "LQDTM", close]], start, 2, 1,
                     ["TRADEDATE", "SECID", "CLOSE"]));
             }
 
             var priceDate = start == 0 ? "2022-07-22" : "2022-07-25";
-            var legalClose = start == 0 ? 10.00m : 10.01m;
+            var legalClose = start == 0 ? 10.00d : 10.01d;
             return JsonResponse(HistoryPayload(
-                [[priceDate, "LQDT", "TQTF", legalClose - 0.01m, legalClose]], start, 2, 1));
+                [[priceDate, "LQDT", "TQTF", legalClose - 0.01d, legalClose]], start, 2, 1));
         });
         var client = CreateClient(handler);
 
@@ -58,12 +58,12 @@ public sealed class MoexLqdtIndexHistoryTests
             {
                 new(2022, 7, 22), new(2022, 7, 25)
             }));
-            Assert.That(lqdtmIndex.Select(value => value.Close), Is.EqualTo(new decimal?[] { 1.0000m, 1.0001m }));
+            Assert.That(lqdtmIndex.Select(value => value.Close), Is.EqualTo(new double?[] { 1.0000d, 1.0001d }));
             Assert.That(lqdtPrices.Select(value => value.TradeDate), Is.EqualTo(new DateOnly?[]
             {
                 new(2022, 7, 22), new(2022, 7, 25)
             }));
-            Assert.That(lqdtPrices.Select(value => value.Close), Is.EqualTo(new decimal?[] { 10.00m, 10.01m }));
+            Assert.That(lqdtPrices.Select(value => value.Close), Is.EqualTo(new double?[] { 10.00d, 10.01d }));
         });
     }
 
@@ -84,7 +84,7 @@ public sealed class MoexLqdtIndexHistoryTests
             {
                 new(2022, 7, 22), new(2022, 7, 25)
             }));
-            Assert.That(result.Select(value => value.Close), Is.EqualTo(new decimal?[] { 10m, 10.01m }));
+            Assert.That(result.Select(value => value.Close), Is.EqualTo(new double?[] { 10d, 10.01d }));
         });
     }
 
@@ -92,7 +92,7 @@ public sealed class MoexLqdtIndexHistoryTests
     public async Task GetMoneyMarketFundPriceHistoryAsync_loads_tmon_legal_closing_prices_from_first_trading_date()
     {
         var handler = new TestHttpMessageHandler(request => JsonResponse(HistoryPayload(
-            [["2023-07-12", "TMON", "TQBR", 99.9m, 100m]], 0, 1, 1)));
+            [["2023-07-12", "TMON", "TQBR", 99.9d, 100d]], 0, 1, 1)));
 
         var result = await CreateClient(handler).GetMoneyMarketFundPriceHistoryAsync("TMON", CancellationToken.None);
 
@@ -104,7 +104,7 @@ public sealed class MoexLqdtIndexHistoryTests
             Assert.That(Uri.UnescapeDataString(handler.Requests[0]),
                 Does.Contain("history.columns=TRADEDATE,SECID,BOARDID,LEGALCLOSEPRICE"));
             Assert.That(result.Select(value => value.SecId), Is.All.EqualTo("TMON"));
-            Assert.That(result.Single().Close, Is.EqualTo(100m));
+            Assert.That(result.Single().Close, Is.EqualTo(100d));
         });
     }
 
@@ -112,7 +112,7 @@ public sealed class MoexLqdtIndexHistoryTests
     public void GetLqdtPriceHistoryAsync_rejects_a_partial_page_reported_by_cursor_as_complete()
     {
         var handler = new TestHttpMessageHandler(_ => JsonResponse(HistoryPayload(
-            [["2022-07-22", "LQDT", "TQTF", 9.99m, 10m]], 0, 101, 100)));
+            [["2022-07-22", "LQDT", "TQTF", 9.99d, 10d]], 0, 101, 100)));
 
         var exception = Assert.ThrowsAsync<InvalidOperationException>(async () =>
             await CreateClient(handler).GetLqdtPriceHistoryAsync(CancellationToken.None));
@@ -128,7 +128,7 @@ public sealed class MoexLqdtIndexHistoryTests
     public void GetLqdtPriceHistoryAsync_rejects_a_cursor_that_does_not_match_requested_page()
     {
         var handler = new TestHttpMessageHandler(_ => JsonResponse(HistoryPayload(
-            [["2022-07-22", "LQDT", "TQTF", 9.99m, 10m]], 1, 2, 1)));
+            [["2022-07-22", "LQDT", "TQTF", 9.99d, 10d]], 1, 2, 1)));
 
         var exception = Assert.ThrowsAsync<InvalidOperationException>(async () =>
             await CreateClient(handler).GetLqdtPriceHistoryAsync(CancellationToken.None));
@@ -184,7 +184,7 @@ public sealed class MoexLqdtIndexHistoryTests
     public void GetLqdtPriceHistoryAsync_rejects_a_history_row_without_a_positive_legal_close()
     {
         var handler = new TestHttpMessageHandler(_ => JsonResponse(HistoryPayload(
-            [["2022-07-22", "LQDT", "TQTF", 10m, null]], 0, 1, 1)));
+            [["2022-07-22", "LQDT", "TQTF", 10d, null]], 0, 1, 1)));
 
         var exception = Assert.ThrowsAsync<InvalidOperationException>(async () =>
             await CreateClient(handler).GetLqdtPriceHistoryAsync(CancellationToken.None));
@@ -196,7 +196,7 @@ public sealed class MoexLqdtIndexHistoryTests
     public void GetLqdtPriceHistoryAsync_requires_cursor_to_guarantee_complete_history()
     {
         var history = new { columns = new[] { "TRADEDATE", "SECID", "BOARDID", "LEGALCLOSEPRICE" },
-            data = new object[][] { ["2022-07-22", "LQDT", "TQTF", 10m] } };
+            data = new object[][] { ["2022-07-22", "LQDT", "TQTF", 10d] } };
         var handler = new TestHttpMessageHandler(_ => JsonResponse(new Dictionary<string, object>
         {
             ["history"] = history
@@ -224,8 +224,8 @@ public sealed class MoexLqdtIndexHistoryTests
                 "history.columns=TRADEDATE,SECID,BOARDID,LEGALCLOSEPRICE", StringComparison.Ordinal)), Is.True);
             Assert.That(result, Has.Count.EqualTo(LiveHistoryRows));
             Assert.That(result[0].TradeDate, Is.EqualTo(FirstCalculationDate));
-            Assert.That(result[0].Close, Is.EqualTo(2m));
-            Assert.That(result[^1].Close, Is.EqualTo(3.074m));
+            Assert.That(result[0].Close, Is.EqualTo(2d));
+            Assert.That(result[^1].Close, Is.EqualTo(3.074d));
             Assert.That(result.Select(value => value.TradeDate).Distinct().Count(), Is.EqualTo(LiveHistoryRows));
         });
     }
@@ -252,8 +252,8 @@ public sealed class MoexLqdtIndexHistoryTests
     {
         var handler = new TestHttpMessageHandler(_ => JsonResponse(HistoryPayload(
         [
-            ["2026-06-22", "LQDT", "TQTF", 2.0196m, 2.0196m],
-            ["2026-06-22", "LQDT", "TQBR", 2.0197m, 2.0197m]
+            ["2026-06-22", "LQDT", "TQTF", 2.0196d, 2.0196d],
+            ["2026-06-22", "LQDT", "TQBR", 2.0197d, 2.0197d]
         ], 0, 2, 2)));
 
         var exception = Assert.ThrowsAsync<InvalidOperationException>(async () =>
@@ -275,9 +275,9 @@ public sealed class MoexLqdtIndexHistoryTests
             Assert.That(history[0].TradeDate, Is.EqualTo(FirstCalculationDate));
             Assert.That(history.All(value => value.Close is > 0), Is.True);
             Assert.That(history.Select(value => value.TradeDate).Distinct().Count(), Is.EqualTo(history.Count));
-            Assert.That(history.Single(value => value.TradeDate == from).Close, Is.EqualTo(2.0811m));
-            Assert.That(history.Single(value => value.TradeDate == new DateOnly(2026, 9, 11)).Close, Is.EqualTo(2.0840m));
-            Assert.That(history.Single(value => value.TradeDate == to).Close, Is.EqualTo(2.1063m));
+            Assert.That(history.Single(value => value.TradeDate == from).Close, Is.EqualTo(2.0811d));
+            Assert.That(history.Single(value => value.TradeDate == new DateOnly(2026, 9, 11)).Close, Is.EqualTo(2.0840d));
+            Assert.That(history.Single(value => value.TradeDate == to).Close, Is.EqualTo(2.1063d));
             Assert.That(result.Series.ProfitPercent, Is.EqualTo(0.012108980827447).Within(0.000000000001));
             Assert.That(result.StartPriceDate, Is.EqualTo(from));
             Assert.That(result.EndPriceDate, Is.EqualTo(to));
@@ -304,8 +304,8 @@ public sealed class MoexLqdtIndexHistoryTests
         {
             var start = GetStart(request.RequestUri!);
             var date = start == 0 ? "2022-07-22" : "2022-07-25";
-            var close = start == 0 ? 9.99m : 10.00m;
-            var legalClose = start == 0 ? 10.00m : 10.01m;
+            var close = start == 0 ? 9.99d : 10.00d;
+            var legalClose = start == 0 ? 10.00d : 10.01d;
             return JsonResponse(HistoryPayload(
                 [[date, "LQDT", start == 0 ? "TQTF" : "TQTF", close, legalClose]], start, 2, 1));
         });
@@ -323,8 +323,8 @@ public sealed class MoexLqdtIndexHistoryTests
             .Select(index =>
             {
                 var board = index < 995 ? "TQTF" : "TQBR";
-                var legalClose = 2m + index / 1000m;
-                var close = legalClose - 0.0001m;
+                var legalClose = 2d + index / 1000d;
+                var close = legalClose - 0.0001d;
                 return new object?[]
                 {
                     GetTradingDate(index).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),

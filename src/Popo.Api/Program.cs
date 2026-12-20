@@ -1,4 +1,6 @@
 using Popo.Api;
+using Popo.Api.Jobs;
+using Hangfire;
 using Scalar.AspNetCore;
 
 if (args is ["--healthcheck"])
@@ -26,13 +28,19 @@ builder.Logging.AddConsole();
 builder.Logging.AddDebug();
 
 builder.Services.AddPopoApiServices(builder.Configuration);
+builder.Services.AddPopoBackgroundJobs(builder.Configuration);
 
 
 var app = builder.Build();
 
 PopoDatabaseInitializer.Initialize(app);
+app.Services.GetRequiredService<RecurringJobsScheduler>().RemoveAll();
 
 app.UseExceptionHandler();
+app.UseHangfireDashboard("/hangfire", new DashboardOptions
+{
+    Authorization = [new DockerLocalRequestsOnlyAuthorizationFilter()]
+});
 
 app.UseCors("LocalFrontend");
 app.UseMiddleware<PortfolioSelectionMiddleware>();

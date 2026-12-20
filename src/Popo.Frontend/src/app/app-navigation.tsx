@@ -11,6 +11,7 @@ const items = [
   { key: "/trades", label: <Link href="/trades">Сделки</Link> },
   { key: "/liquidity", label: <Link href="/liquidity">Ликвидность</Link> },
   { key: "/recommendations", label: <Link href="/recommendations">Рекомендации</Link> },
+  { key: "/recommendation-monitors", label: <Link href="/recommendation-monitors">Мониторы</Link> },
   { key: "/statistics", label: <Link href="/statistics">Статистика</Link> }
 ];
 

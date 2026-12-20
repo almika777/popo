@@ -329,10 +329,24 @@ public sealed class CashRecommendationServiceTests
         foreach (var rating in new[] { CreditRating.D, CreditRating.AA })
         {
             var service = new CashRecommendationService(new SettingsStore(Settings() with { MinimumRating = rating }),
-                new AssessmentService(Assessment()), new ExcludedStore([excludedIssuerId]));
+                new AssessmentService(Assessment()), new ExcludedStore([excludedIssuerId]), new ExcludedSecurityStore([]));
             var recommendations = await service.GetRecommendations(CancellationToken.None);
             Assert.That(recommendations, Has.Count.EqualTo(expected ? 1 : 0));
         }
+    }
+
+    [Test]
+    public async Task GetRecommendations_AppliesGlobalSecurityExclusions()
+    {
+        var service = new CashRecommendationService(
+            new SettingsStore(Settings()),
+            new AssessmentService(Assessment()),
+            new ExcludedStore([]),
+            new ExcludedSecurityStore(["SEC"]));
+
+        var recommendations = await service.GetRecommendations(CancellationToken.None);
+
+        Assert.That(recommendations, Is.Empty);
     }
 
     [Test]
@@ -456,7 +470,7 @@ public sealed class CashRecommendationServiceTests
         InvestmentStrategySettings settings) => new(assessment, settings);
 
     private sealed class FakeCashRecommendationService(BondAssessment assessment, InvestmentStrategySettings settings)
-        : CashRecommendationService(new SettingsStore(settings), new AssessmentService(assessment), new ExcludedStore([]))
+        : CashRecommendationService(new SettingsStore(settings), new AssessmentService(assessment), new ExcludedStore([]), new ExcludedSecurityStore([]))
     {
         public Task<List<BondCandidate>> GetRecommendations() => base.GetRecommendations(CancellationToken.None);
     }
@@ -490,6 +504,12 @@ public sealed class CashRecommendationServiceTests
     {
         public Task<int[]> GetAsync(CancellationToken cancellationToken) => Task.FromResult(ids);
         public Task SaveAsync(int[] issuerIds, CancellationToken cancellationToken) => throw new NotImplementedException();
+    }
+
+    private sealed class ExcludedSecurityStore(string[] secIds) : IExcludedSecurityStore
+    {
+        public Task<string[]> GetAsync(CancellationToken cancellationToken) => Task.FromResult(secIds);
+        public Task SaveAsync(string[] securityIds, CancellationToken cancellationToken) => throw new NotImplementedException();
     }
 
     private static BondSecurityDto Security(

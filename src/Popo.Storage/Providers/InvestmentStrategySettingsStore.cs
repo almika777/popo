@@ -56,6 +56,7 @@ public sealed class InvestmentStrategySettingsStore(IDbContextFactory<PopoDbCont
     public async Task<bool> DeletePresetAsync(int id, CancellationToken cancellationToken)
     {
         await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         var entity = await db.InvestmentStrategySettings.SingleOrDefaultAsync(x => x.Id == id, cancellationToken);
         if (entity is null) return false;
         db.InvestmentStrategySettings.Remove(entity);
@@ -67,10 +68,13 @@ public sealed class InvestmentStrategySettingsStore(IDbContextFactory<PopoDbCont
             if (replacement is not null)
             {
                 replacement.IsActive = true;
+                db.Attach(replacement);
+                db.Entry(replacement).State = EntityState.Modified;
                 await db.SaveChangesAsync(cancellationToken);
             }
         }
 
+        await transaction.CommitAsync(cancellationToken);
         return true;
     }
 

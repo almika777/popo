@@ -9,23 +9,12 @@ namespace Popo.Storage.Tests;
 [TestFixture]
 public sealed class PortfolioBondBenchmarkHistoryProviderTests
 {
-    private IsolatedTestDatabase _database = null!;
-    private PortfolioBondBenchmarkHistoryProvider _provider = null!;
-
-    [OneTimeSetUp]
-    public async Task OneTimeSetUp()
-    {
-        _database = await TestDatabase.CreateIsolatedAsync();
-        _provider = new PortfolioBondBenchmarkHistoryProvider(_database.ContextFactory);
-    }
-
-    [OneTimeTearDown]
-    public ValueTask OneTimeTearDown() => _database.DisposeAsync();
-
     [Test]
     public async Task GetHistoryAsync_ReturnsHistoricalAccruedInterestAndCouponPeriodsThroughNextPayment()
     {
         var secId = $"BOND-{Guid.NewGuid():N}";
+        await using var database = new SharedBondTestData(secId);
+        var provider = new PortfolioBondBenchmarkHistoryProvider(database.ContextFactory);
         var isin = $"ISIN-{Guid.NewGuid():N}";
         const string boardId = "TQCB";
         var from = new DateOnly(2026, 8, 10);
@@ -34,7 +23,7 @@ public sealed class PortfolioBondBenchmarkHistoryProviderTests
         var couponBetweenQuoteAndStart = new DateOnly(2026, 8, 8);
         var previousCouponDate = new DateOnly(2026, 9, 30);
         var couponDate = new DateOnly(2026, 11, 19);
-        await using (var context = await _database.ContextFactory.CreateDbContextAsync())
+        await using (var context = await database.ContextFactory.CreateDbContextAsync())
         {
             context.MoexBondSecurities.Add(new MoexBondSecurityEntity
             {
@@ -64,7 +53,7 @@ public sealed class PortfolioBondBenchmarkHistoryProviderTests
             await context.SaveChangesAsync();
         }
 
-        var result = await _provider.GetHistoryAsync(secId, boardId, from, through, CancellationToken.None);
+        var result = await provider.GetHistoryAsync(secId, boardId, from, through, CancellationToken.None);
 
         Assert.That(result, Is.Not.Null);
         Assert.Multiple(() =>

@@ -7,17 +7,17 @@ namespace Popo.Storage.Tests;
 [TestFixture]
 public sealed class PortfolioValuationsProviderTests
 {
-    private IsolatedTestDatabase _database = null!;
+    private SharedPortfolioTestData _database = null!;
     private PortfolioValuationsProvider _provider = null!;
 
-    [OneTimeSetUp]
+    [SetUp]
     public async Task OneTimeSetUp()
     {
-        _database = await TestDatabase.CreateIsolatedAsync();
+        _database = await SharedPortfolioTestData.CreateAsync();
         _provider = new PortfolioValuationsProvider(_database.ContextFactory);
     }
 
-    [OneTimeTearDown]
+    [TearDown]
     public ValueTask OneTimeTearDown() => _database.DisposeAsync();
 
     [Test]
@@ -29,7 +29,7 @@ public sealed class PortfolioValuationsProviderTests
             "start",
             CancellationToken.None);
 
-        Assert.That((await _provider.GetValuationsAsync(CancellationToken.None)).Single().TotalValue,
+        Assert.That((await _provider.GetValuationsAsync(CancellationToken.None)).Single(x => x.Id == created.Id).TotalValue,
             Is.EqualTo(100_000));
 
         Assert.That(await _provider.UpdateValuationAsync(
