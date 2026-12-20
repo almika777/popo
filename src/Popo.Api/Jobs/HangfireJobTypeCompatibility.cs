@@ -17,6 +17,19 @@ public static class HangfireJobTypeCompatibility
 
     public static Type Resolve(string typeName, Func<string, Type> currentResolver)
     {
+        var typePart = typeName.Split(',', 2)[0].Trim();
+        if (typePart is "Popo.Api.Jobs.Jobs.IRecommendationMonitorDispatcherJob" or
+            "Popo.Api.Jobs.Jobs.RecommendationMonitorDispatcherJob" or
+            "Popo.Jobs.Jobs.IRecommendationMonitorDispatcherJob" or
+            "Popo.Jobs.Jobs.RecommendationMonitorDispatcherJob")
+            return typeof(LegacyRecommendationMonitorDispatcherJob);
+
+        if (typePart is "Popo.Api.Jobs.Jobs.IRecommendationMonitorRunJob" or
+            "Popo.Api.Jobs.Jobs.RecommendationMonitorRunJob" or
+            "Popo.Jobs.Jobs.IRecommendationMonitorRunJob" or
+            "Popo.Jobs.Jobs.RecommendationMonitorRunJob")
+            return typeof(LegacyRecommendationMonitorRunJob);
+
         if (!typeName.Contains(", Popo.Jobs", StringComparison.Ordinal))
             return currentResolver(typeName);
 

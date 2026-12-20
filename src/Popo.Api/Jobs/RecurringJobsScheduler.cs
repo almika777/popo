@@ -15,7 +15,7 @@ public sealed class RecurringJobsScheduler(IRecurringJobManager recurringJobMana
         recurringJobManager.AddOrUpdate<IRecommendationMonitorDispatcherJob>(
             RecommendationMonitorDispatcherJobId,
             "fast",
-            job => job.DispatchAsync(CancellationToken.None),
+            job => job.DispatchAsync(CancellationToken.None, null),
             RecommendationMonitorSchedule.CronExpression,
             new RecurringJobOptions { TimeZone = MoscowTime.Zone });
         recurringJobManager.AddOrUpdate<IClosedPositionSessionsJob>(

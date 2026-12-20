@@ -53,8 +53,7 @@ public sealed record RecommendationMonitorResponse(
     int Id,
     string Name,
     RecommendationMonitorSettingsResponse Settings,
-    bool IsActive,
-    bool IsDeleted);
+    bool IsActive);
 
 public sealed record RecommendationMonitorActiveRequest(bool IsActive);
 
@@ -66,7 +65,8 @@ public sealed record RecommendationMonitorRunResponse(
     DateTimeOffset? CompletedAt,
     RecommendationMonitorRunStatus Status,
     string? Error,
-    int CandidateCount);
+    int CandidateCount,
+    bool IsManual);
 
 public sealed record RecommendationMonitorRunDetailsResponse(
     RecommendationMonitorRunResponse Run,
@@ -102,8 +102,7 @@ public static class RecommendationMonitorApiMapper
             monitor.Settings.InstrumentType,
             monitor.Settings.FaceUnit,
             monitor.Settings.CurrencyId),
-        monitor.IsActive,
-        monitor.IsDeleted);
+        monitor.IsActive);
 
     public static RecommendationMonitorRunResponse ToResponse(RecommendationMonitorRun run) => new(
         run.Id,
@@ -113,7 +112,8 @@ public static class RecommendationMonitorApiMapper
         run.CompletedAt,
         run.Status,
         run.Error,
-        run.CandidateCount);
+        run.CandidateCount,
+        run.IsManual);
 
     public static RecommendationMonitorRunDetailsResponse ToResponse(RecommendationMonitorRunDetails details) => new(
         ToResponse(details.Run),

@@ -160,12 +160,12 @@ public sealed class PortfolioReturnsApiContractTests
             Guid.NewGuid(), new DateOnly(2026, 1, 5), PortfolioCashFlowType.Deposit, 20, string.Empty));
         var history = new MoexIndexHistory[]
         {
-            new() { SecId = "LQDT", TradeDate = new DateOnly(2025, 12, 31), Close = 1m },
-            new() { SecId = "LQDT", TradeDate = new DateOnly(2026, 1, 4), Close = 1.1m },
-            new() { SecId = "LQDT", TradeDate = new DateOnly(2026, 1, 5), Close = 1.1m },
-            new() { SecId = "LQDT", TradeDate = new DateOnly(2026, 1, 6), Close = 1.2m },
-            new() { SecId = "LQDT", TradeDate = new DateOnly(2026, 1, 20), Close = 1.2m },
-            new() { SecId = "LQDT", TradeDate = new DateOnly(2026, 2, 2), Close = 1.2m }
+            new() { SecId = "LQDT", TradeDate = new DateOnly(2025, 12, 31), Close = 1d },
+            new() { SecId = "LQDT", TradeDate = new DateOnly(2026, 1, 4), Close = 1.1d },
+            new() { SecId = "LQDT", TradeDate = new DateOnly(2026, 1, 5), Close = 1.1d },
+            new() { SecId = "LQDT", TradeDate = new DateOnly(2026, 1, 6), Close = 1.2d },
+            new() { SecId = "LQDT", TradeDate = new DateOnly(2026, 1, 20), Close = 1.2d },
+            new() { SecId = "LQDT", TradeDate = new DateOnly(2026, 2, 2), Close = 1.2d }
         };
         var controller = CreateController(provider, history);
 
@@ -197,8 +197,8 @@ public sealed class PortfolioReturnsApiContractTests
         provider.Valuations.Add(new PortfolioValuationRecord(Guid.NewGuid(), to, 110, string.Empty));
         var result = await CreateDataService(
                 provider,
-                [new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 1, 2), Close = 1.01m }],
-                [new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 1, 2), Close = 1.01m }])
+                [new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 1, 2), Close = 1.01d }],
+                [new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 1, 2), Close = 1.01d }])
             .CalculateBenchmarkAsync(
                 new PortfolioReturnQuery { From = from, To = to }, CancellationToken.None);
 
@@ -220,9 +220,9 @@ public sealed class PortfolioReturnsApiContractTests
         provider.Valuations.Add(new PortfolioValuationRecord(Guid.NewGuid(), to, 110, string.Empty));
         var downloadedHistory = new[]
         {
-            new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2025, 12, 31), Close = 1m },
-            new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 1, 5), Close = 1m },
-            new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 1, 20), Close = 1.1m }
+            new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2025, 12, 31), Close = 1d },
+            new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 1, 5), Close = 1d },
+            new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 1, 20), Close = 1.1d }
         };
         var store = new FakeMoexIndexHistoryStore([]);
         var service = new PortfolioDataService(
@@ -259,10 +259,10 @@ public sealed class PortfolioReturnsApiContractTests
         provider.Valuations.Add(new PortfolioValuationRecord(Guid.NewGuid(), to, 110, string.Empty));
         var downloadedHistory = new[]
         {
-            new MoexIndexHistory { SecId = "LQDT", TradeDate = from, Close = 1m },
-            new MoexIndexHistory { SecId = "LQDT", TradeDate = to, Close = 1.1m },
-            new MoexIndexHistory { SecId = "TMON", TradeDate = comparisonStart, Close = 100m },
-            new MoexIndexHistory { SecId = "TMON", TradeDate = to, Close = 110m }
+            new MoexIndexHistory { SecId = "LQDT", TradeDate = from, Close = 1d },
+            new MoexIndexHistory { SecId = "LQDT", TradeDate = to, Close = 1.1d },
+            new MoexIndexHistory { SecId = "TMON", TradeDate = comparisonStart, Close = 100d },
+            new MoexIndexHistory { SecId = "TMON", TradeDate = to, Close = 110d }
         };
         var store = new FakeMoexIndexHistoryStore([]);
         var client = new EmptyMoexHttpClient(downloadedHistory);
@@ -301,8 +301,8 @@ public sealed class PortfolioReturnsApiContractTests
         provider.Valuations.Add(new PortfolioValuationRecord(Guid.NewGuid(), to, 110, string.Empty));
         var downloadedHistory = new[]
         {
-            new MoexIndexHistory { SecId = "LQDT", TradeDate = from, Close = 1m },
-            new MoexIndexHistory { SecId = "LQDT", TradeDate = to, Close = 1.1m }
+            new MoexIndexHistory { SecId = "LQDT", TradeDate = from, Close = 1d },
+            new MoexIndexHistory { SecId = "LQDT", TradeDate = to, Close = 1.1d }
         };
         var store = new FakeMoexIndexHistoryStore([]);
         var client = new EmptyMoexHttpClient(downloadedHistory, new HttpRequestException("MOEX unavailable"));
@@ -343,8 +343,8 @@ public sealed class PortfolioReturnsApiContractTests
         provider.Valuations.Add(new PortfolioValuationRecord(Guid.NewGuid(), to, 110, string.Empty));
         var history = new[]
         {
-            new MoexIndexHistory { SecId = "LQDT", TradeDate = from, Close = 1m },
-            new MoexIndexHistory { SecId = "LQDT", TradeDate = to, Close = 1.1m }
+            new MoexIndexHistory { SecId = "LQDT", TradeDate = from, Close = 1d },
+            new MoexIndexHistory { SecId = "LQDT", TradeDate = to, Close = 1.1d }
         };
         var service = new PortfolioDataService(
             provider,
@@ -374,14 +374,14 @@ public sealed class PortfolioReturnsApiContractTests
         provider.Valuations.Add(new PortfolioValuationRecord(Guid.NewGuid(), to, 110, string.Empty));
         var cachedHistory = new[]
         {
-            new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2025, 12, 31), Close = 1m },
-            new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 1, 2), Close = 1m },
-            new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 1, 20), Close = 1.1m }
+            new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2025, 12, 31), Close = 1d },
+            new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 1, 2), Close = 1d },
+            new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 1, 20), Close = 1.1d }
         };
         var downloadedHistory = cachedHistory.Concat(new[]
         {
-            new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 1, 30), Close = 1.2m },
-            new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 2, 2), Close = 1.21m }
+            new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 1, 30), Close = 1.2d },
+            new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 2, 2), Close = 1.21d }
         }).ToArray();
         var store = new FakeMoexIndexHistoryStore(cachedHistory);
         var moexClient = new EmptyMoexHttpClient(downloadedHistory);
@@ -421,14 +421,14 @@ public sealed class PortfolioReturnsApiContractTests
         provider.Valuations.Add(new PortfolioValuationRecord(Guid.NewGuid(), to, 110, string.Empty));
         var cachedHistory = new[]
         {
-            new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 1, 2), Close = 1m },
-            new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 2, 2), Close = 1.21m }
+            new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 1, 2), Close = 1d },
+            new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 2, 2), Close = 1.21d }
         };
         var downloadedHistory = new[]
         {
-            new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 1, 2), Close = 1m },
-            new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 1, 30), Close = 1.2m },
-            new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 2, 2), Close = 1.21m }
+            new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 1, 2), Close = 1d },
+            new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 1, 30), Close = 1.2d },
+            new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 2, 2), Close = 1.21d }
         };
         var store = new FakeMoexIndexHistoryStore(cachedHistory);
         var moexClient = new EmptyMoexHttpClient(downloadedHistory);
@@ -467,9 +467,9 @@ public sealed class PortfolioReturnsApiContractTests
             Guid.NewGuid(), new DateOnly(2026, 1, 5), PortfolioCashFlowType.Deposit, 10, string.Empty));
         var service = CreateDataService(provider,
         [
-            new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 1, 2), Close = 1m },
-            new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 1, 20), Close = 1.1m },
-            new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 2, 2), Close = 1.1m }
+            new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 1, 2), Close = 1d },
+            new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 1, 20), Close = 1.1d },
+            new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 2, 2), Close = 1.1d }
         ]);
 
         var result = await service.CalculateBenchmarkAsync(
@@ -499,8 +499,8 @@ public sealed class PortfolioReturnsApiContractTests
             Guid.NewGuid(), new DateOnly(2026, 1, 20), 105, string.Empty));
         var service = CreateDataService(provider,
         [
-            new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 1, 2), Close = 1m },
-            new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 1, 30), Close = 1.1m }
+            new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 1, 2), Close = 1d },
+            new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 1, 30), Close = 1.1d }
         ]);
 
         var result = await service.CalculateBenchmarkAsync(
@@ -533,8 +533,8 @@ public sealed class PortfolioReturnsApiContractTests
             new FailingMoexIndexHistoryStore(),
             new EmptyMoexHttpClient(
                 [
-                    new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 1, 2), Close = 1m },
-                    new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 1, 30), Close = 1.1m }
+                    new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 1, 2), Close = 1d },
+                    new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 1, 30), Close = 1.1d }
                 ]),
             new PortfolioBenchmarkCalculator());
         var service = new PortfolioDataService(provider, provider, returnCalculator, benchmarkService);
@@ -553,10 +553,10 @@ public sealed class PortfolioReturnsApiContractTests
         provider.Valuations.Add(new PortfolioValuationRecord(Guid.NewGuid(), to, 110, string.Empty));
         var service = CreateDataService(provider,
         [
-            new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2025, 12, 31), Close = 1m },
-            new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 1, 20), Close = 1.1m },
-            new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 1, 20), Close = 1.2m },
-            new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 2, 2), Close = 1.1m }
+            new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2025, 12, 31), Close = 1d },
+            new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 1, 20), Close = 1.1d },
+            new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 1, 20), Close = 1.2d },
+            new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 2, 2), Close = 1.1d }
         ]);
 
         Assert.ThrowsAsync<InvalidPortfolioBenchmarkHistoryException>(async () =>

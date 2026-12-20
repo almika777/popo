@@ -21,6 +21,7 @@ public static class ApiJobsServiceCollectionExtensions
             .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
             .UseSimpleAssemblyNameTypeSerializer()
             .UseRecommendedSerializerSettings()
+            .UseFilter(new RecommendationMonitorManualTriggerFilter())
             .UsePostgreSqlStorage(storage => storage.UseNpgsqlConnection(connectionString)));
         services.AddHangfireServer(options =>
         {
@@ -50,6 +51,8 @@ public static class ApiJobsServiceCollectionExtensions
         services.AddScoped<IClosedPositionSessionsJob, ClosedPositionSessionsJob>();
         services.AddScoped<IRecommendationMonitorDispatcherJob, RecommendationMonitorDispatcherJob>();
         services.AddScoped<IRecommendationMonitorRunJob, RecommendationMonitorRunJob>();
+        services.AddScoped<LegacyRecommendationMonitorDispatcherJob>();
+        services.AddScoped<LegacyRecommendationMonitorRunJob>();
         services.AddScoped<IRecommendationMonitorJobEnqueuer, HangfireRecommendationMonitorJobEnqueuer>();
         services.AddSingleton<RecurringJobsScheduler>();
         services.AddScoped<InitializationExecutionContext>();

@@ -12,8 +12,8 @@ public sealed class ClosedPositionSessionSourceProviderTests
     [Test]
     public async Task GetAsync_PreservesCouponRecordDate()
     {
-        await using var database = await TestDatabase.CreateIsolatedAsync();
         var secId = $"BOND-{Guid.NewGuid():N}";
+        await using var database = new SharedBondTestData(secId);
         var tradeDate = new DateOnly(2026, 1, 1);
         var recordDate = new DateOnly(2026, 2, 20);
         var couponDate = new DateOnly(2026, 2, 25);

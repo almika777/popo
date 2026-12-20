@@ -61,12 +61,14 @@ public sealed class PopoDbContext(DbContextOptions<PopoDbContext> options, Portf
             entity.HasKey(x => x.Id);
             entity.Property(x => x.Name).HasMaxLength(200).IsRequired();
             entity.Property(x => x.SettingsJson).IsRequired();
-            entity.HasIndex(x => new { x.IsActive, x.IsDeleted });
+            entity.HasIndex(x => x.IsActive);
         });
         modelBuilder.Entity<RecommendationMonitorRunEntity>(entity =>
         {
             entity.HasKey(x => x.Id);
-            entity.HasIndex(x => new { x.MonitorId, x.ScheduledSlot }).IsUnique();
+            entity.HasIndex(x => new { x.MonitorId, x.ScheduledSlot })
+                .IsUnique()
+                .HasFilter("\"IsManual\" = false");
             entity.Property(x => x.CandidatesJson).IsRequired();
             entity.HasOne(x => x.Monitor).WithMany().HasForeignKey(x => x.MonitorId)
                 .OnDelete(DeleteBehavior.Restrict);

@@ -925,9 +925,9 @@ namespace Popo.Storage.Migrations
                     b.Property<DateOnly>("TradeDate")
                         .HasColumnType("date");
 
-                    b.Property<decimal>("Close")
+                    b.Property<double>("Close")
                         .HasPrecision(28, 12)
-                        .HasColumnType("numeric(28,12)");
+                        .HasColumnType("double precision");
 
                     b.HasKey("SecId", "TradeDate");
 
@@ -1165,8 +1165,11 @@ namespace Popo.Storage.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
-                    b.Property<bool>("IsDeleted")
+                    b.Property<bool>("LastCheckWasEmpty")
                         .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset?>("LastCheckedSlot")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<int?>("MaximumRating")
                         .HasColumnType("integer");
@@ -1185,7 +1188,7 @@ namespace Popo.Storage.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("IsActive", "IsDeleted");
+                    b.HasIndex("IsActive");
 
                     b.ToTable("RecommendationMonitors");
                 });
@@ -1211,6 +1214,9 @@ namespace Popo.Storage.Migrations
                     b.Property<string>("Error")
                         .HasColumnType("text");
 
+                    b.Property<bool>("IsManual")
+                        .HasColumnType("boolean");
+
                     b.Property<int>("MonitorId")
                         .HasColumnType("integer");
 
@@ -1226,7 +1232,8 @@ namespace Popo.Storage.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("MonitorId", "ScheduledSlot")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("\"IsManual\" = false");
 
                     b.ToTable("RecommendationMonitorRuns");
                 });

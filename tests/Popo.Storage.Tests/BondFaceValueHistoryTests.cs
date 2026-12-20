@@ -11,13 +11,13 @@ public sealed class BondFaceValueHistoryTests
     [Test]
     public async Task GetHistoricalFaceValuesAsync_UsesLatestPositiveValueOnOrBeforeEachTradeDateAndBoard()
     {
-        await using var database = await TestDatabase.CreateIsolatedAsync();
-        var factory = database.ContextFactory;
         var secId = $"face-value-{Guid.NewGuid():N}";
+        var storedSecId = secId.ToUpperInvariant();
+        await using var database = new SharedBondTestData(storedSecId);
+        var factory = database.ContextFactory;
         var firstDate = new DateOnly(2024, 5, 3);
         var reducedDate = new DateOnly(2024, 6, 20);
         var futureDate = new DateOnly(2024, 7, 2);
-        var storedSecId = secId.ToUpperInvariant();
         await using (var db = await factory.CreateDbContextAsync())
         {
             db.MoexHistoryYieldsEntities.AddRange(

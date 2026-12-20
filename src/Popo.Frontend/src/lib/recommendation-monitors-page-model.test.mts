@@ -13,7 +13,6 @@ const monitor: RecommendationMonitor = {
   id: 7,
   name: "BB–AA, 22–25%",
   isActive: true,
-  isDeleted: false,
   settings: {
     minimumRating: "BBB",
     maximumRating: "AA",

@@ -24,7 +24,6 @@ export type RecommendationMonitorRequest = {
 export type RecommendationMonitor = RecommendationMonitorRequest & {
   id: number;
   isActive: boolean;
-  isDeleted: boolean;
 };
 
 export type RecommendationMonitorRunStatus = "Running" | "Completed" | "Failed";
@@ -38,6 +37,7 @@ export type RecommendationMonitorRun = {
   status: RecommendationMonitorRunStatus;
   error: string | null;
   candidateCount: number;
+  isManual: boolean;
 };
 
 export type RecommendationMonitorRunDetails = {

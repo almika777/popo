@@ -14,5 +14,5 @@ internal sealed class MoexShareDailyHistory
     public string? BoardId { get; set; }
 
     [JsonPropertyName("LEGALCLOSEPRICE")]
-    public decimal? LegalClosePrice { get; set; }
+    public double? LegalClosePrice { get; set; }
 }

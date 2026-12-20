@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Http;
 using NUnit.Framework;
 using Popo.Api.Models;
 using Popo.Api.Services;
+using Popo.Core.Common;
 using Popo.Core.Issuers;
 
 namespace Popo.Tests;
@@ -25,7 +26,7 @@ public sealed class IssuerLogoManagementServiceTests
             var service = new IssuerLogoManagementService(issuerProvider, fileStore);
 
             var beforeUpload = await service.GetIssuersAsync(CancellationToken.None);
-            var uploaded = await service.UploadAsync(new IssuerLogoUploadRequest
+            await service.UploadAsync(new IssuerLogoUploadRequest
             {
                 EmitterId = 11004,
                 File = new FormFile(new MemoryStream(Png), 0, Png.Length, "file", "mgkl.png")
@@ -36,7 +37,6 @@ public sealed class IssuerLogoManagementServiceTests
             Assert.Multiple(() =>
             {
                 Assert.That(beforeUpload.Single().HasLogo, Is.False);
-                Assert.That(uploaded, Is.True);
                 Assert.That(afterUpload.Single(), Is.EqualTo(new IssuerLogoListItem(11004, "МГКЛ", true)));
                 Assert.That(image?.ContentType, Is.EqualTo("image/png"));
                 Assert.That(image?.Content, Is.EqualTo(Png));
@@ -49,7 +49,7 @@ public sealed class IssuerLogoManagementServiceTests
     }
 
     [Test]
-    public async Task UploadAsync_DoesNotStoreLogoForUnknownEmitter()
+    public void UploadAsync_DoesNotStoreLogoForUnknownEmitter()
     {
         var directory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
         try
@@ -58,13 +58,12 @@ public sealed class IssuerLogoManagementServiceTests
                 new FakeIssuerProvider([]),
                 new IssuerLogoFileStore(directory));
 
-            var uploaded = await service.UploadAsync(new IssuerLogoUploadRequest
+            Assert.ThrowsAsync<ApplicationResourceNotFoundException>(async () => await service.UploadAsync(new IssuerLogoUploadRequest
             {
                 EmitterId = 99999,
                 File = new FormFile(new MemoryStream(Png), 0, Png.Length, "file", "logo.png")
-            }, CancellationToken.None);
+            }, CancellationToken.None));
 
-            Assert.That(uploaded, Is.False);
             Assert.That(Directory.Exists(directory), Is.False);
         }
         finally

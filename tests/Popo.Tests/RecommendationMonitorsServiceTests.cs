@@ -63,9 +63,9 @@ public sealed class RecommendationMonitorsServiceTests
     }
 
     [Test]
-    public void UpdateMonitor_ArchivedResourceThrowsNotFoundException()
+    public void UpdateMonitor_MissingResourceThrowsNotFoundException()
     {
-        var store = new FakeMonitorStore { Saved = new RecommendationMonitor(42, "Архив", InvestmentStrategySettings.Defaults, null, false, true) };
+        var store = new FakeMonitorStore();
         var service = new RecommendationMonitorsService(store, new FakeIssuerStore(), new FakeSecurityStore());
         var request = new RecommendationMonitorRequest("Переименовать", new RecommendationMonitorSettingsRequest(
             CreditRating.AA_minus, null, 30, 730, 1_000d, 90));
@@ -82,7 +82,7 @@ public sealed class RecommendationMonitorsServiceTests
         public Task<RecommendationMonitor?> GetMonitorAsync(int monitorId, CancellationToken cancellationToken) =>
             Task.FromResult(Saved?.Id == monitorId ? Saved : null);
         public Task<IReadOnlyList<int>> GetActiveMonitorIdsAsync(CancellationToken cancellationToken) =>
-            Task.FromResult<IReadOnlyList<int>>(Saved is { IsActive: true, IsDeleted: false } ? [Saved.Id] : []);
+            Task.FromResult<IReadOnlyList<int>>(Saved is { IsActive: true } ? [Saved.Id] : []);
         public Task<RecommendationMonitor> SaveMonitorAsync(RecommendationMonitor monitor, CancellationToken cancellationToken = default)
         {
             Saved = monitor with { Id = monitor.Id == 0 ? 1 : monitor.Id };
@@ -90,7 +90,8 @@ public sealed class RecommendationMonitorsServiceTests
         }
         public Task<bool> DeleteMonitorAsync(int monitorId, CancellationToken cancellationToken) => Task.FromResult(false);
         public Task<bool> SetActiveAsync(int monitorId, bool isActive, CancellationToken cancellationToken) => Task.FromResult(false);
-        public Task<RecommendationMonitorRun?> TryStartRunAsync(int monitorId, DateTimeOffset scheduledSlot, DateTimeOffset startedAt, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<RecommendationMonitorRun?> TryStartRunAsync(int monitorId, DateTimeOffset scheduledSlot, DateTimeOffset startedAt, CancellationToken cancellationToken = default, bool isManual = false) => throw new NotImplementedException();
+        public Task<RecommendationMonitorRun?> TrySaveCompletedRunAsync(int monitorId, DateTimeOffset scheduledSlot, DateTimeOffset startedAt, DateTimeOffset completedAt, IReadOnlyList<BondCandidate> candidates, DateTimeOffset expectedMonitorUpdatedAt, CancellationToken cancellationToken = default, bool isManual = false) => throw new NotImplementedException();
         public Task CompleteRunAsync(long runId, DateTimeOffset completedAt, IReadOnlyList<BondCandidate> candidates, CancellationToken cancellationToken = default) => throw new NotImplementedException();
         public Task FailRunAsync(long runId, DateTimeOffset completedAt, string error, CancellationToken cancellationToken = default) => throw new NotImplementedException();
         public Task<IReadOnlyList<RecommendationMonitorRun>> GetRunsAsync(int monitorId, CancellationToken cancellationToken) => throw new NotImplementedException();

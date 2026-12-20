@@ -25,11 +25,11 @@ public sealed class PortfolioBenchmarkCalculatorTests
         };
         var history = new[]
         {
-            Point("LQDT", new DateOnly(2025, 12, 31), 100m),
-            Point("LQDT", from, 100m),
-            Point("LQDT", new DateOnly(2026, 1, 4), 100m),
-            Point("LQDT", flowDate, 110m),
-            Point("LQDT", to, 110m)
+            Point("LQDT", new DateOnly(2025, 12, 31), 100),
+            Point("LQDT", from, 100),
+            Point("LQDT", new DateOnly(2026, 1, 4), 100),
+            Point("LQDT", flowDate, 110),
+            Point("LQDT", to, 110)
         };
 
         var result = new PortfolioBenchmarkCalculator().Calculate(from, to, valuations, cashFlows, history);
@@ -63,14 +63,14 @@ public sealed class PortfolioBenchmarkCalculatorTests
         };
         var history = new[]
         {
-            Point("LQDT", new DateOnly(2025, 12, 31), 100m),
-            Point("LQDT", from, 100m),
-            Point("LQDT", new DateOnly(2026, 1, 2), 100m),
-            Point("LQDT", new DateOnly(2026, 1, 3), 100m),
-            Point("LQDT", flowDate, 100m),
-            Point("LQDT", new DateOnly(2026, 1, 5), 100m),
-            Point("LQDT", new DateOnly(2026, 1, 6), 110m),
-            Point("LQDT", to, 110m)
+            Point("LQDT", new DateOnly(2025, 12, 31), 100),
+            Point("LQDT", from, 100),
+            Point("LQDT", new DateOnly(2026, 1, 2), 100),
+            Point("LQDT", new DateOnly(2026, 1, 3), 100),
+            Point("LQDT", flowDate, 100),
+            Point("LQDT", new DateOnly(2026, 1, 5), 100),
+            Point("LQDT", new DateOnly(2026, 1, 6), 110),
+            Point("LQDT", to, 110)
         };
 
         var result = new PortfolioBenchmarkCalculator().Calculate(from, to, valuations, cashFlows, history);
@@ -100,10 +100,10 @@ public sealed class PortfolioBenchmarkCalculatorTests
         };
         var history = new[]
         {
-            Point("LQDT", new DateOnly(2025, 12, 31), 100m),
-            Point("LQDT", new DateOnly(2026, 1, 4), 100m),
-            Point("LQDT", taxDate, 100m),
-            Point("LQDT", to, 100m)
+            Point("LQDT", new DateOnly(2025, 12, 31), 100),
+            Point("LQDT", new DateOnly(2026, 1, 4), 100),
+            Point("LQDT", taxDate, 100),
+            Point("LQDT", to, 100)
         };
 
         var result = new PortfolioBenchmarkCalculator().Calculate(from, to, valuations, cashFlows, history);
@@ -149,11 +149,11 @@ public sealed class PortfolioBenchmarkCalculatorTests
         };
         var lqdtHistory = new[]
         {
-            Point("LQDT", new DateOnly(2025, 12, 31), 100m),
-            Point("LQDT", from, 100m),
-            Point("LQDT", depositDate, 100m),
-            Point("LQDT", new DateOnly(2026, 1, 5), 100m),
-            Point("LQDT", to, 100m)
+            Point("LQDT", new DateOnly(2025, 12, 31), 100),
+            Point("LQDT", from, 100),
+            Point("LQDT", depositDate, 100),
+            Point("LQDT", new DateOnly(2026, 1, 5), 100),
+            Point("LQDT", to, 100)
         };
 
         var result = new PortfolioBenchmarkCalculator().Calculate(from, to, valuations, cashFlows, lqdtHistory, history);
@@ -186,11 +186,11 @@ public sealed class PortfolioBenchmarkCalculatorTests
             new PortfolioBondBenchmarkPricePoint(new DateOnly(2026, 1, 6), 110, null, 1000, 0, 0));
         var lqdtHistory = new[]
         {
-            Point("LQDT", new DateOnly(2025, 12, 29), 100m),
-            Point("LQDT", new DateOnly(2025, 12, 31), 100m),
-            Point("LQDT", firstQuoteDate, 100m),
-            Point("LQDT", new DateOnly(2026, 1, 5), 100m),
-            Point("LQDT", to, 100m)
+            Point("LQDT", new DateOnly(2025, 12, 29), 100),
+            Point("LQDT", new DateOnly(2025, 12, 31), 100),
+            Point("LQDT", firstQuoteDate, 100),
+            Point("LQDT", new DateOnly(2026, 1, 5), 100),
+            Point("LQDT", to, 100)
         };
 
         var result = new PortfolioBenchmarkCalculator().Calculate(from, to, valuations, cashFlows, lqdtHistory, bondHistory);
@@ -225,8 +225,8 @@ public sealed class PortfolioBenchmarkCalculatorTests
         };
         var lqdtHistory = new[]
         {
-            Point("LQDT", comparisonStart, 200m),
-            Point("LQDT", to, 220m)
+            Point("LQDT", comparisonStart, 200),
+            Point("LQDT", to, 220)
         };
         var bondHistory = BondHistory(
             new PortfolioBondBenchmarkPricePoint(new DateOnly(2026, 1, 2), 100, null, 1000, 0, 0),
@@ -262,9 +262,9 @@ public sealed class PortfolioBenchmarkCalculatorTests
         };
         var lqdtHistory = new[]
         {
-            Point("LQDT", new DateOnly(2025, 12, 31), 100m),
-            Point("LQDT", comparisonStart, 200m),
-            Point("LQDT", to, 220m)
+            Point("LQDT", new DateOnly(2025, 12, 31), 100),
+            Point("LQDT", comparisonStart, 200),
+            Point("LQDT", to, 220)
         };
         var bondHistory = BondHistory(
             new PortfolioBondBenchmarkPricePoint(comparisonStart, 100, null, 1000, 0, 0),
@@ -296,8 +296,8 @@ public sealed class PortfolioBenchmarkCalculatorTests
         var valuations = new PortfolioValuationInput[] { new(from, 100), new(to, 110) };
         var lqdtHistory = new[]
         {
-            Point("LQDT", from, 100m),
-            Point("LQDT", to, 110m)
+            Point("LQDT", from, 100),
+            Point("LQDT", to, 110)
         };
         var bondHistory = BondHistory(
             new PortfolioBondBenchmarkPricePoint(firstBondQuoteDate, 100, null, 1000, 0, 0),
@@ -335,8 +335,8 @@ public sealed class PortfolioBenchmarkCalculatorTests
         };
         var lqdtHistory = new[]
         {
-            Point("LQDT", new DateOnly(2025, 12, 31), 100m),
-            Point("LQDT", new DateOnly(2026, 1, 5), 100m)
+            Point("LQDT", new DateOnly(2025, 12, 31), 100),
+            Point("LQDT", new DateOnly(2026, 1, 5), 100)
         };
 
         var result = new PortfolioBenchmarkCalculator().Calculate(from, to, valuations, [], lqdtHistory, bondHistory);
@@ -356,8 +356,8 @@ public sealed class PortfolioBenchmarkCalculatorTests
             new PortfolioBondBenchmarkPricePoint(new DateOnly(2026, 1, 5), 100, null, 1000, 10, 0));
         var lqdtHistory = new[]
         {
-            Point("LQDT", new DateOnly(2025, 12, 31), 100m),
-            Point("LQDT", to, 100m)
+            Point("LQDT", new DateOnly(2025, 12, 31), 100),
+            Point("LQDT", to, 100)
         };
 
         var result = new PortfolioBenchmarkCalculator().Calculate(from, to, valuations, [], lqdtHistory, bondHistory);
@@ -385,9 +385,9 @@ public sealed class PortfolioBenchmarkCalculatorTests
         };
         var lqdtHistory = new[]
         {
-            Point("LQDT", new DateOnly(2025, 12, 31), 100m),
-            Point("LQDT", from, 100m),
-            Point("LQDT", to, 100m)
+            Point("LQDT", new DateOnly(2025, 12, 31), 100),
+            Point("LQDT", from, 100),
+            Point("LQDT", to, 100)
         };
 
         var result = new PortfolioBenchmarkCalculator().Calculate(from, to, valuations, [], lqdtHistory, bondHistory);
@@ -420,9 +420,9 @@ public sealed class PortfolioBenchmarkCalculatorTests
         };
         var lqdtHistory = new[]
         {
-            Point("LQDT", new DateOnly(2026, 1, 2), 100m),
-            Point("LQDT", new DateOnly(2026, 1, 6), 100m),
-            Point("LQDT", to, 100m)
+            Point("LQDT", new DateOnly(2026, 1, 2), 100),
+            Point("LQDT", new DateOnly(2026, 1, 6), 100),
+            Point("LQDT", to, 100)
         };
 
         var result = new PortfolioBenchmarkCalculator().Calculate(from, to, valuations, [], lqdtHistory, bondHistory);
@@ -454,12 +454,12 @@ public sealed class PortfolioBenchmarkCalculatorTests
         };
         var history = new MoexIndexHistory[]
         {
-            Point("LQDT", new DateOnly(2026, 1, 20), 120m),
-            Point("OTHER", new DateOnly(2026, 1, 25), 500m),
-            Point("LQDT", new DateOnly(2025, 12, 31), 100m),
-            Point("LQDT", new DateOnly(2026, 1, 4), 110m),
-            Point("LQDT", new DateOnly(2026, 1, 5), 110m),
-            Point("LQDT", new DateOnly(2026, 1, 6), 120m)
+            Point("LQDT", new DateOnly(2026, 1, 20), 120),
+            Point("OTHER", new DateOnly(2026, 1, 25), 500),
+            Point("LQDT", new DateOnly(2025, 12, 31), 100),
+            Point("LQDT", new DateOnly(2026, 1, 4), 110),
+            Point("LQDT", new DateOnly(2026, 1, 5), 110),
+            Point("LQDT", new DateOnly(2026, 1, 6), 120)
         };
 
         var result = new PortfolioBenchmarkCalculator().Calculate(
@@ -501,10 +501,10 @@ public sealed class PortfolioBenchmarkCalculatorTests
         };
         var history = new[]
         {
-            Point("LQDT", new DateOnly(2025, 12, 31), 100m),
-            Point("LQDT", new DateOnly(2026, 1, 4), 110m),
-            Point("LQDT", new DateOnly(2026, 1, 6), 110m),
-            Point("LQDT", new DateOnly(2026, 1, 20), 110m)
+            Point("LQDT", new DateOnly(2025, 12, 31), 100),
+            Point("LQDT", new DateOnly(2026, 1, 4), 110),
+            Point("LQDT", new DateOnly(2026, 1, 6), 110),
+            Point("LQDT", new DateOnly(2026, 1, 20), 110)
         };
 
         var result = new PortfolioBenchmarkCalculator().Calculate(from, to, valuations, cashFlows, history);
@@ -530,9 +530,9 @@ public sealed class PortfolioBenchmarkCalculatorTests
         var cashFlows = new[] { new PortfolioCashFlowInput(to, PortfolioCashFlowType.Tax, 10) };
         var history = new[]
         {
-            Point("LQDT", new DateOnly(2025, 12, 31), 100m),
-            Point("LQDT", new DateOnly(2026, 1, 4), 110m),
-            Point("LQDT", to, 110m)
+            Point("LQDT", new DateOnly(2025, 12, 31), 100),
+            Point("LQDT", new DateOnly(2026, 1, 4), 110),
+            Point("LQDT", to, 110)
         };
 
         var result = new PortfolioBenchmarkCalculator().Calculate(from, to, valuations, cashFlows, history);
@@ -570,15 +570,15 @@ public sealed class PortfolioBenchmarkCalculatorTests
         };
         var history = new[]
         {
-            Point("LQDT", new DateOnly(2025, 12, 31), 100m),
-            Point("LQDT", new DateOnly(2026, 1, 4), 110m),
-            Point("LQDT", new DateOnly(2026, 1, 5), 110m),
-            Point("LQDT", new DateOnly(2026, 1, 6), 110m),
-            Point("LQDT", new DateOnly(2026, 1, 9), 110m),
-            Point("LQDT", new DateOnly(2026, 1, 10), 110m),
-            Point("LQDT", new DateOnly(2026, 1, 12), 110m),
-            Point("LQDT", new DateOnly(2026, 1, 20), 110m),
-            Point("LQDT", to, 132m)
+            Point("LQDT", new DateOnly(2025, 12, 31), 100),
+            Point("LQDT", new DateOnly(2026, 1, 4), 110),
+            Point("LQDT", new DateOnly(2026, 1, 5), 110),
+            Point("LQDT", new DateOnly(2026, 1, 6), 110),
+            Point("LQDT", new DateOnly(2026, 1, 9), 110),
+            Point("LQDT", new DateOnly(2026, 1, 10), 110),
+            Point("LQDT", new DateOnly(2026, 1, 12), 110),
+            Point("LQDT", new DateOnly(2026, 1, 20), 110),
+            Point("LQDT", to, 132)
         };
 
         var result = new PortfolioBenchmarkCalculator().Calculate(from, to, valuations, cashFlows, history);
@@ -611,10 +611,10 @@ public sealed class PortfolioBenchmarkCalculatorTests
         };
         var history = new[]
         {
-            Point("LQDT", new DateOnly(2025, 12, 31), 100m),
-            Point("LQDT", new DateOnly(2026, 1, 4), 100m),
-            Point("LQDT", new DateOnly(2026, 1, 6), 100m),
-            Point("LQDT", new DateOnly(2026, 1, 20), 110m)
+            Point("LQDT", new DateOnly(2025, 12, 31), 100),
+            Point("LQDT", new DateOnly(2026, 1, 4), 100),
+            Point("LQDT", new DateOnly(2026, 1, 6), 100),
+            Point("LQDT", new DateOnly(2026, 1, 20), 110)
         };
 
         var result = new PortfolioBenchmarkCalculator().Calculate(from, to, valuations, cashFlows, history);
@@ -644,10 +644,10 @@ public sealed class PortfolioBenchmarkCalculatorTests
         };
         var history = new[]
         {
-            Point("LQDT", new DateOnly(2025, 12, 31), 100m),
-            Point("LQDT", new DateOnly(2026, 1, 2), 100m),
-            Point("LQDT", new DateOnly(2026, 1, 5), 200m),
-            Point("LQDT", to, 200m)
+            Point("LQDT", new DateOnly(2025, 12, 31), 100),
+            Point("LQDT", new DateOnly(2026, 1, 2), 100),
+            Point("LQDT", new DateOnly(2026, 1, 5), 200),
+            Point("LQDT", to, 200)
         };
 
         var result = new PortfolioBenchmarkCalculator().Calculate(from, to, valuations, cashFlows, history);
@@ -675,8 +675,8 @@ public sealed class PortfolioBenchmarkCalculatorTests
         var flows = new[] { new PortfolioCashFlowInput(depositDate, PortfolioCashFlowType.Deposit, 50) };
         var history = new[]
         {
-            Point("LQDT", firstQuoteDate, 100m),
-            Point("LQDT", to, 110m)
+            Point("LQDT", firstQuoteDate, 100),
+            Point("LQDT", to, 110)
         };
 
         var result = new PortfolioBenchmarkCalculator().Calculate(from, to, valuations, flows, history);
@@ -706,9 +706,9 @@ public sealed class PortfolioBenchmarkCalculatorTests
         var flows = new[] { new PortfolioCashFlowInput(depositDate, PortfolioCashFlowType.Deposit, 100) };
         var history = new[]
         {
-            Point("LQDT", new DateOnly(2025, 12, 31), 100m),
-            Point("LQDT", new DateOnly(2026, 1, 2), 100m),
-            Point("LQDT", to, 200m)
+            Point("LQDT", new DateOnly(2025, 12, 31), 100),
+            Point("LQDT", new DateOnly(2026, 1, 2), 100),
+            Point("LQDT", to, 200)
         };
 
         var result = new PortfolioBenchmarkCalculator().Calculate(from, to, valuations, flows, history);
@@ -732,9 +732,9 @@ public sealed class PortfolioBenchmarkCalculatorTests
         var flows = new[] { new PortfolioCashFlowInput(depositDate, PortfolioCashFlowType.Deposit, 1000) };
         var lqdtHistory = new[]
         {
-            Point("LQDT", new DateOnly(2025, 12, 31), 100m),
-            Point("LQDT", new DateOnly(2026, 1, 2), 100m),
-            Point("LQDT", to, 100m)
+            Point("LQDT", new DateOnly(2025, 12, 31), 100),
+            Point("LQDT", new DateOnly(2026, 1, 2), 100),
+            Point("LQDT", to, 100)
         };
         var bondHistory = BondHistory(
             new PortfolioBondBenchmarkPricePoint(new DateOnly(2026, 1, 2), 100, null, 1000, 0, 0),
@@ -764,9 +764,9 @@ public sealed class PortfolioBenchmarkCalculatorTests
         };
         var history = new[]
         {
-            Point("LQDT", new DateOnly(2025, 12, 31), 100m),
-            Point("LQDT", new DateOnly(2026, 1, 2), 100m),
-            Point("LQDT", new DateOnly(2026, 1, 20), 110m)
+            Point("LQDT", new DateOnly(2025, 12, 31), 100),
+            Point("LQDT", new DateOnly(2026, 1, 2), 100),
+            Point("LQDT", new DateOnly(2026, 1, 20), 110)
         };
 
         var result = new PortfolioBenchmarkCalculator().Calculate(from, to, valuations, cashFlows, history);
@@ -786,9 +786,9 @@ public sealed class PortfolioBenchmarkCalculatorTests
         var valuations = new PortfolioValuationInput[] { new(from, 100), new(to, 110) };
         var history = new[]
         {
-            Point("LQDT", new DateOnly(2026, 1, 4), 100m),
-            Point("LQDT", new DateOnly(2026, 1, 20), 120m),
-            Point("LQDT", new DateOnly(2026, 2, 2), 200m)
+            Point("LQDT", new DateOnly(2026, 1, 4), 100),
+            Point("LQDT", new DateOnly(2026, 1, 20), 120),
+            Point("LQDT", new DateOnly(2026, 2, 2), 200)
         };
 
         var result = new PortfolioBenchmarkCalculator().Calculate(from, to, valuations, [], history);
@@ -808,9 +808,9 @@ public sealed class PortfolioBenchmarkCalculatorTests
         var valuations = new PortfolioValuationInput[] { new(from, 100), new(to, 110) };
         var history = new[]
         {
-            Point("LQDT", new DateOnly(2025, 12, 31), 100m),
-            Point("LQDT", new DateOnly(2026, 1, 20), 110m),
-            Point("LQDT", new DateOnly(2026, 1, 20), 111m)
+            Point("LQDT", new DateOnly(2025, 12, 31), 100),
+            Point("LQDT", new DateOnly(2026, 1, 20), 110),
+            Point("LQDT", new DateOnly(2026, 1, 20), 111)
         };
 
         Assert.Throws<InvalidPortfolioBenchmarkHistoryException>(() =>
@@ -819,14 +819,14 @@ public sealed class PortfolioBenchmarkCalculatorTests
 
     [TestCase(0)]
     [TestCase(-1)]
-    public void Calculate_rejects_non_positive_lqdt_prices(decimal invalidClose)
+    public void Calculate_rejects_non_positive_lqdt_prices(double invalidClose)
     {
         var from = new DateOnly(2026, 1, 1);
         var to = new DateOnly(2026, 2, 1);
         var valuations = new PortfolioValuationInput[] { new(from, 100), new(to, 110) };
         var history = new[]
         {
-            Point("LQDT", new DateOnly(2025, 12, 31), 100m),
+            Point("LQDT", new DateOnly(2025, 12, 31), 100),
             Point("LQDT", new DateOnly(2026, 1, 20), invalidClose)
         };
 
@@ -852,9 +852,9 @@ public sealed class PortfolioBenchmarkCalculatorTests
         };
         var history = new[]
         {
-            Point("LQDT", new DateOnly(2025, 12, 31), 100m),
-            Point("LQDT", new DateOnly(2026, 1, 4), 50m),
-            Point("LQDT", new DateOnly(2026, 1, 6), 50m)
+            Point("LQDT", new DateOnly(2025, 12, 31), 100),
+            Point("LQDT", new DateOnly(2026, 1, 4), 50),
+            Point("LQDT", new DateOnly(2026, 1, 6), 50)
         };
 
         var result = new PortfolioBenchmarkCalculator().Calculate(from, to, valuations, cashFlows, history);
@@ -883,10 +883,10 @@ public sealed class PortfolioBenchmarkCalculatorTests
         };
         var history = new[]
         {
-            Point("LQDT", from, 100m),
-            Point("LQDT", new DateOnly(2026, 1, 2), 105m),
-            Point("LQDT", new DateOnly(2026, 1, 3), 108m),
-            Point("LQDT", to, 120m)
+            Point("LQDT", from, 100),
+            Point("LQDT", new DateOnly(2026, 1, 2), 105),
+            Point("LQDT", new DateOnly(2026, 1, 3), 108),
+            Point("LQDT", to, 120)
         };
 
         var result = new PortfolioBenchmarkCalculator().Calculate(from, to, valuations, cashFlows, history);
@@ -916,9 +916,9 @@ public sealed class PortfolioBenchmarkCalculatorTests
         };
         var history = new[]
         {
-            Point("LQDT", new DateOnly(2025, 12, 31), 100m),
-            Point("LQDT", new DateOnly(2026, 1, 2), 100m),
-            Point("LQDT", new DateOnly(2026, 1, 20), 110m)
+            Point("LQDT", new DateOnly(2025, 12, 31), 100),
+            Point("LQDT", new DateOnly(2026, 1, 2), 100),
+            Point("LQDT", new DateOnly(2026, 1, 20), 110)
         };
 
         var result = new PortfolioBenchmarkCalculator().Calculate(from, to, valuations, cashFlows, history);
@@ -939,7 +939,7 @@ public sealed class PortfolioBenchmarkCalculatorTests
         var from = new DateOnly(2026, 1, 1);
         var to = new DateOnly(2026, 2, 1);
         var valuations = new PortfolioValuationInput[] { new(from, 100), new(to, 110) };
-        var history = new[] { Point("LQDT", new DateOnly(2026, 1, 2), 1.01m) };
+        var history = new[] { Point("LQDT", new DateOnly(2026, 1, 2), 1.01) };
 
         var result = new PortfolioBenchmarkCalculator().Calculate(from, to, valuations, [], history);
 
@@ -966,13 +966,13 @@ public sealed class PortfolioBenchmarkCalculatorTests
         };
         var lqdtHistory = new[]
         {
-            Point("LQDT", from, 100m),
-            Point("LQDT", to, 120m)
+            Point("LQDT", from, 100),
+            Point("LQDT", to, 120)
         };
         var tmonHistory = new[]
         {
-            Point("TMON", from, 100m),
-            Point("TMON", to, 110m)
+            Point("TMON", from, 100),
+            Point("TMON", to, 110)
         };
 
         var result = new PortfolioBenchmarkCalculator().Calculate(
@@ -1000,10 +1000,10 @@ public sealed class PortfolioBenchmarkCalculatorTests
         var valuations = new PortfolioValuationInput[] { new(from, 100), new(to, 110) };
         var history = new[]
         {
-            Point("LQDT", from, 100m),
-            Point("LQDT", to, 110m),
-            Point("TMON", from, 100m),
-            Point("TMON", from, 101m)
+            Point("LQDT", from, 100),
+            Point("LQDT", to, 110),
+            Point("TMON", from, 100),
+            Point("TMON", from, 101)
         };
 
         var result = new PortfolioBenchmarkCalculator().Calculate(
@@ -1024,7 +1024,7 @@ public sealed class PortfolioBenchmarkCalculatorTests
         var from = new DateOnly(2026, 1, 1);
         var to = new DateOnly(2026, 2, 1);
         var valuations = new PortfolioValuationInput[] { new(from, 100), new(to, 110) };
-        var history = new[] { Point("LQDT", new DateOnly(2025, 12, 31), 1m) };
+        var history = new[] { Point("LQDT", new DateOnly(2025, 12, 31), 1) };
 
         var result = new PortfolioBenchmarkCalculator().Calculate(from, to, valuations, [], history, includeIndexedBond: false);
         Assert.That(result.LqdtUnavailableReason, Is.Not.Null);
@@ -1039,9 +1039,9 @@ public sealed class PortfolioBenchmarkCalculatorTests
         var valuations = new PortfolioValuationInput[] { new(from, 100), new(to, 0) };
         var history = new[]
         {
-            Point("LQDT", new DateOnly(2025, 12, 31), 100m),
-            Point("LQDT", new DateOnly(2026, 1, 2), 100m),
-            Point("LQDT", new DateOnly(2026, 1, 20), 110m)
+            Point("LQDT", new DateOnly(2025, 12, 31), 100),
+            Point("LQDT", new DateOnly(2026, 1, 2), 100),
+            Point("LQDT", new DateOnly(2026, 1, 20), 110)
         };
 
         var result = new PortfolioBenchmarkCalculator().Calculate(from, to, valuations, [], history);
@@ -1061,8 +1061,8 @@ public sealed class PortfolioBenchmarkCalculatorTests
         var issue = new DateOnly(2026, 1, 5);
         var to = new DateOnly(2026, 1, 10);
         var valuations = new[] { new PortfolioValuationInput(from, 100), new PortfolioValuationInput(to, 110) };
-        var lqdt = new[] { Point("LQDT", from, 100m), Point("LQDT", to, 110m) };
-        var tmon = new[] { Point("TMON", from, 100m), Point("TMON", to, 105m) };
+        var lqdt = new[] { Point("LQDT", from, 100), Point("LQDT", to, 110) };
+        var tmon = new[] { Point("TMON", from, 100), Point("TMON", to, 105) };
         var bond = BondHistory(new PortfolioBondBenchmarkPricePoint(issue, 100, null, 1000, 0, 0),
             new PortfolioBondBenchmarkPricePoint(to, 110, null, 1000, 0, 0));
         var result = new PortfolioBenchmarkCalculator().Calculate(from, to, valuations, [], lqdt, bond,
@@ -1084,7 +1084,7 @@ public sealed class PortfolioBenchmarkCalculatorTests
         var valuations = new[] { new PortfolioValuationInput(from, 100), new PortfolioValuationInput(to, 110) };
         var result = new PortfolioBenchmarkCalculator().Calculate(from, to, valuations, [],
             [], includeIndexedBond: false,
-            tmonPriceHistory: [Point("TMON", from, 100m), Point("TMON", to, 110m)], includeTmon: true);
+            tmonPriceHistory: [Point("TMON", from, 100), Point("TMON", to, 110)], includeTmon: true);
         Assert.Multiple(() =>
         {
             Assert.That(result.LqdtUnavailableReason, Is.Not.Null);
@@ -1097,7 +1097,7 @@ public sealed class PortfolioBenchmarkCalculatorTests
     private static PortfolioBondBenchmarkHistory BondHistory(params PortfolioBondBenchmarkPricePoint[] points) =>
         new("RU000A10F504", "TQCB", "RUB", "RUB", points, []);
 
-    private static MoexIndexHistory Point(string secId, DateOnly date, decimal close) => new()
+    private static MoexIndexHistory Point(string secId, DateOnly date, double close) => new()
     {
         SecId = secId,
         TradeDate = date,

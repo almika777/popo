@@ -28,8 +28,8 @@ public sealed class RecommendationMonitorsService(
         CancellationToken cancellationToken)
     {
         var existing = await monitorStore.GetMonitorAsync(id, cancellationToken);
-        if (existing is null || existing.IsDeleted)
-            throw new ApplicationResourceNotFoundException("Активный монитор рекомендаций не найден.");
+        if (existing is null)
+            throw new ApplicationResourceNotFoundException("Монитор рекомендаций не найден.");
 
         return await monitorStore.SaveMonitorAsync(
             RecommendationMonitorApiMapper.CreateDomain(request, id, existing.IsActive),

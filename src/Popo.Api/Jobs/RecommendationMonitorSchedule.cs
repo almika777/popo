@@ -1,4 +1,4 @@
-namespace Popo.Api.Jobs.Jobs;
+namespace Popo.Api.Jobs;
 
 public static class RecommendationMonitorSchedule
 {

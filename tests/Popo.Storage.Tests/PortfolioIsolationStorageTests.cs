@@ -13,12 +13,11 @@ public sealed class PortfolioIsolationStorageTests
     [Test]
     public async Task SameAssetsAndOperations_AreIndependentAcrossPortfolios()
     {
-        await using var database = await TestDatabase.CreateIsolatedAsync();
-        var portfolios = new PortfoliosProvider(database.ContextFactory);
-        var second = await portfolios.AddAsync("ИИС", CancellationToken.None);
-        Assert.That(second.Id, Is.Not.EqualTo(1));
-        var firstFactory = new SelectedFactory(database.ContextFactory, 1);
-        var secondFactory = new SelectedFactory(database.ContextFactory, second.Id);
+        await using var first = await SharedPortfolioTestData.CreateAsync();
+        await using var second = await SharedPortfolioTestData.CreateAsync();
+        Assert.That(second.PortfolioId, Is.Not.EqualTo(first.PortfolioId));
+        var firstFactory = first.ContextFactory;
+        var secondFactory = second.ContextFactory;
         var firstTrades = new PortfolioTradesProvider(firstFactory);
         var secondTrades = new PortfolioTradesProvider(secondFactory);
         var date = new DateOnly(2026, 12, 1);
@@ -55,10 +54,10 @@ public sealed class PortfolioIsolationStorageTests
     [Test]
     public async Task ReplacingClosedSessions_DoesNotRemoveAnotherPortfoliosSessions()
     {
-        await using var database = await TestDatabase.CreateIsolatedAsync();
-        var second = await new PortfoliosProvider(database.ContextFactory).AddAsync("Второй", CancellationToken.None);
-        var firstSessions = new ClosedPositionSessionsProvider(new SelectedFactory(database.ContextFactory, 1));
-        var secondSessions = new ClosedPositionSessionsProvider(new SelectedFactory(database.ContextFactory, second.Id));
+        await using var first = await SharedPortfolioTestData.CreateAsync();
+        await using var second = await SharedPortfolioTestData.CreateAsync();
+        var firstSessions = new ClosedPositionSessionsProvider(first.ContextFactory);
+        var secondSessions = new ClosedPositionSessionsProvider(second.ContextFactory);
         var date = new DateOnly(2026, 12, 1);
         var firstId = Guid.NewGuid();
         var secondId = Guid.NewGuid();
@@ -73,14 +72,4 @@ public sealed class PortfolioIsolationStorageTests
         Assert.That((await secondSessions.GetAsync(CancellationToken.None)).Select(session => session.Id), Is.EqualTo(new[] { secondId }));
     }
 
-    private sealed class SelectedFactory(IDbContextFactory<PopoDbContext> inner, int id) : IDbContextFactory<PopoDbContext>
-    {
-        public PopoDbContext CreateDbContext()
-        {
-            var context = inner.CreateDbContext();
-            context.CurrentPortfolioId = id;
-            return context;
-        }
-        public Task<PopoDbContext> CreateDbContextAsync(CancellationToken cancellationToken = default) => Task.FromResult(CreateDbContext());
-    }
 }

@@ -48,7 +48,7 @@ function getSnapshotColumns(): ColumnsType<CashRecommendationBond> {
 
 function getRunColumns(onSelect: (run: RecommendationMonitorRun) => void): ColumnsType<RecommendationMonitorRun> {
   return [
-    { title: "Слот МСК", dataIndex: "scheduledSlot", width: 190, render: (value: string) => dateTimeFormat.format(new Date(value)) },
+    { title: "Последняя проверка МСК", key: "lastCheck", width: 240, render: (_, run) => <Space size={6}>{dateTimeFormat.format(new Date(run.completedAt ?? run.startedAt))}{run.isManual && <Tag color="purple">Ручной</Tag>}</Space> },
     { title: "Статус", dataIndex: "status", width: 130, render: (value: RecommendationMonitorRun["status"]) => <Tag color={value === "Failed" ? "red" : value === "Completed" ? "green" : "blue"}>{formatMonitorRunStatus(value)}</Tag> },
     { title: "Бумаги", dataIndex: "candidateCount", align: "right", width: 100 },
     { title: "", key: "action", width: 155, render: (_, run) => <Button type="link" onClick={() => onSelect(run)}>Открыть список</Button> }
@@ -63,11 +63,14 @@ export default function RecommendationMonitorsPage() {
   const [tradingCurrencies, setTradingCurrencies] = useState<string[]>([]);
   const [faceUnits, setFaceUnits] = useState<string[]>([]);
   const [exclusions, setExclusions] = useState<RecommendationMonitorExclusions>({ issuerIds: [], securityIds: [] });
+  const [draftExclusions, setDraftExclusions] = useState<RecommendationMonitorExclusions>({ issuerIds: [], securityIds: [] });
+  const [exclusionsOpen, setExclusionsOpen] = useState(false);
   const [selectedMonitorId, setSelectedMonitorId] = useState<number | null>(null);
   const [runs, setRuns] = useState<RecommendationMonitorRun[]>([]);
   const [selectedRunId, setSelectedRunId] = useState<number | null>(null);
   const [runDetails, setRunDetails] = useState<RecommendationMonitorRunDetails | null>(null);
   const followLatestRun = useRef(true);
+  const historyRequestId = useRef(0);
   const [loading, setLoading] = useState(true);
   const [runsLoading, setRunsLoading] = useState(false);
   const [savingExclusions, setSavingExclusions] = useState(false);
@@ -76,29 +79,28 @@ export default function RecommendationMonitorsPage() {
   const [error, setError] = useState<string | null>(null);
 
   const selectedMonitor = monitors.find(monitor => monitor.id === selectedMonitorId) ?? null;
-  const activeMonitors = useMemo(() => monitors.filter(monitor => !monitor.isDeleted), [monitors]);
-  const archivedMonitors = useMemo(() => monitors.filter(monitor => monitor.isDeleted), [monitors]);
   const runColumns = useMemo(() => getRunColumns(run => void selectRun(run.id)), []);
 
   const loadMonitors = useCallback(async (preferredId?: number | null) => {
     const result = await recommendationMonitorsApi.getMonitors();
     setMonitors(result);
-    const active = result.filter(monitor => !monitor.isDeleted);
     setSelectedMonitorId(currentId => {
       if (preferredId !== undefined) {
         if (preferredId !== null && result.some(monitor => monitor.id === preferredId)) return preferredId;
-        return active[0]?.id ?? result[0]?.id ?? null;
+        return result[0]?.id ?? null;
       }
       return result.some(monitor => monitor.id === currentId)
         ? currentId
-        : active[0]?.id ?? result[0]?.id ?? null;
+        : result[0]?.id ?? null;
     });
   }, []);
 
   const loadRuns = useCallback(async (monitorId: number, preferredRunId?: number | null) => {
+    const requestId = ++historyRequestId.current;
     setRunsLoading(true);
     try {
       const result = await recommendationMonitorsApi.getRuns(monitorId);
+      if (requestId !== historyRequestId.current) return;
       setRuns(result);
       const latest = getLatestMonitorRun(result);
       const selectedRun = preferredRunId == null || followLatestRun.current
@@ -107,14 +109,15 @@ export default function RecommendationMonitorsPage() {
       setSelectedRunId(selectedRun?.id ?? null);
       if (selectedRun) {
         const details = await recommendationMonitorsApi.getRunDetails(selectedRun.id);
+        if (requestId !== historyRequestId.current) return;
         setRunDetails(details);
       } else {
         setRunDetails(null);
       }
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Не удалось загрузить историю.");
+      if (requestId === historyRequestId.current) setError(reason instanceof Error ? reason.message : "Не удалось загрузить историю.");
     } finally {
-      setRunsLoading(false);
+      if (requestId === historyRequestId.current) setRunsLoading(false);
     }
   }, []);
 
@@ -144,47 +147,58 @@ export default function RecommendationMonitorsPage() {
   useEffect(() => { void loadPage(); }, [loadPage]);
 
   useEffect(() => {
+    historyRequestId.current++;
+    setRuns([]);
+    setRunDetails(null);
+    setSelectedRunId(null);
     if (selectedMonitorId == null) {
-      setRuns([]);
-      setRunDetails(null);
-      setSelectedRunId(null);
+      setRunsLoading(false);
       return;
     }
     followLatestRun.current = true;
     void loadRuns(selectedMonitorId);
+    return () => { historyRequestId.current++; };
   }, [selectedMonitorId, loadRuns]);
 
   useEffect(() => {
     if (selectedMonitorId == null || !selectedMonitor?.isActive) return;
     const timer = window.setInterval(() => {
-      void loadMonitors(selectedMonitorId);
+      void loadMonitors();
       void loadRuns(selectedMonitorId, selectedRunId);
     }, 60_000);
     return () => window.clearInterval(timer);
   }, [selectedMonitorId, selectedRunId, selectedMonitor?.isActive, loadMonitors, loadRuns]);
 
   async function selectRun(runId: number) {
+    const requestId = ++historyRequestId.current;
     followLatestRun.current = false;
     setSelectedRunId(runId);
     setRunsLoading(true);
     try {
-      setRunDetails(await recommendationMonitorsApi.getRunDetails(runId));
+      const details = await recommendationMonitorsApi.getRunDetails(runId);
+      if (requestId === historyRequestId.current) setRunDetails(details);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Не удалось загрузить снимок.");
+      if (requestId === historyRequestId.current) setError(reason instanceof Error ? reason.message : "Не удалось загрузить снимок.");
     } finally {
-      setRunsLoading(false);
+      if (requestId === historyRequestId.current) setRunsLoading(false);
     }
+  }
+
+  function openExclusions() {
+    setDraftExclusions({ issuerIds: [...exclusions.issuerIds], securityIds: [...exclusions.securityIds] });
+    setExclusionsOpen(true);
   }
 
   async function saveExclusions() {
     setSavingExclusions(true);
     try {
       const normalized = {
-        issuerIds: [...new Set(exclusions.issuerIds)].sort((left, right) => left - right),
-        securityIds: normalizeExcludedSecurityIds(exclusions.securityIds)
+        issuerIds: [...new Set(draftExclusions.issuerIds)].sort((left, right) => left - right),
+        securityIds: normalizeExcludedSecurityIds(draftExclusions.securityIds)
       };
       await recommendationMonitorsApi.updateExclusions(normalized);
       setExclusions(normalized);
+      setExclusionsOpen(false);
       message.success("Общие исключения сохранены.");
     } catch (reason) {
       message.error(reason instanceof Error ? reason.message : "Не удалось сохранить исключения.");
@@ -244,84 +258,118 @@ export default function RecommendationMonitorsPage() {
     }
   }
 
-  function archiveMonitor(monitor: RecommendationMonitor) {
+  function deleteMonitor(monitor: RecommendationMonitor) {
     modal.confirm({
-      title: `Убрать монитор «${monitor.name}»?`,
-      content: "Он остановится и переместится в архив. История запусков сохранится.",
-      okText: "В архив",
+      title: `Удалить монитор «${monitor.name}»?`,
+      content: "Монитор и вся его история запусков будут удалены без возможности восстановления.",
+      okText: "Удалить",
       cancelText: "Отмена",
       okButtonProps: { danger: true },
       onOk: async () => {
         await recommendationMonitorsApi.deleteMonitor(monitor.id);
         await loadMonitors(null);
-        message.success("Монитор убран в архив. Его история сохранена в базе.");
+        message.success("Монитор и его история удалены.");
       }
     });
   }
 
   const issuerOptions = issuers.map(issuer => ({ value: issuer.id, label: `${issuer.name} · ${issuer.id}` }));
+  const issuerNames = new Map(issuers.map(issuer => [issuer.id, issuer.name]));
 
   if (loading) return <main className="app-content"><Spin size="large" /></main>;
 
   return (
     <main className="app-content recommendations-page">
       <Space orientation="vertical" size="large" style={{ width: "100%" }}>
-        <div>
-          <Typography.Title level={2}>Мониторы рекомендаций</Typography.Title>
-          <Typography.Paragraph type="secondary">
-            Каждый монитор отдельно проверяет облигации калькулятором YTM каждые 5 минут с 09:00 до 22:00 по Москве.
-            Полный список бумаг сохраняется в истории каждого запуска.
-          </Typography.Paragraph>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16, flexWrap: "wrap" }}>
+          <div>
+            <Typography.Title level={2}>Мониторы рекомендаций</Typography.Title>
+            <Typography.Paragraph type="secondary">
+              Каждый монитор отдельно проверяет облигации калькулятором YTM каждые 5 минут с 09:00 до 22:00 по Москве.
+              История сохраняет изменения состава бумаг и обновляет показатели при повторной проверке.
+            </Typography.Paragraph>
+          </div>
+          <Button onClick={openExclusions}>
+            Общие исключения ({exclusions.issuerIds.length + exclusions.securityIds.length})
+          </Button>
         </div>
 
         {error && <Alert type="error" showIcon message={error} />}
 
-        <Card title="Общие исключения" extra={<Button type="primary" loading={savingExclusions} onClick={() => void saveExclusions()}>Сохранить</Button>}>
+        <Modal
+          title="Общие исключения"
+          open={exclusionsOpen}
+          onCancel={() => { if (!savingExclusions) setExclusionsOpen(false); }}
+          onOk={() => void saveExclusions()}
+          confirmLoading={savingExclusions}
+          okText="Сохранить"
+          cancelText="Отмена"
+          width={760}
+          styles={{ body: { maxHeight: "65vh", overflowY: "auto" } }}
+        >
           <Typography.Paragraph type="secondary">
             Эти исключения применяются ко всем мониторам и ручному расчёту рекомендаций.
           </Typography.Paragraph>
-          <Row gutter={[16, 16]}>
-            <Col xs={24} lg={12}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+            <div>
               <Typography.Text strong>Эмитенты</Typography.Text>
               <Select
-                mode="multiple"
+                aria-label="Добавить исключённого эмитента"
                 showSearch
                 optionFilterProp="label"
-                placeholder="Выберите исключённых эмитентов"
-                options={issuerOptions}
-                value={exclusions.issuerIds}
-                onChange={issuerIds => setExclusions(current => ({ ...current, issuerIds }))}
+                placeholder="Найти и добавить эмитента"
+                options={issuerOptions.filter(option => !draftExclusions.issuerIds.includes(option.value))}
+                value={null}
+                onChange={(issuerId: number) => setDraftExclusions(current => ({
+                  ...current,
+                  issuerIds: [...new Set([...current.issuerIds, issuerId])]
+                }))}
                 style={{ width: "100%", marginTop: 8 }}
-                maxTagCount="responsive"
               />
-            </Col>
-            <Col xs={24} lg={12}>
+              <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 12 }}>
+                <Typography.Text type="secondary">Исключено эмитентов: {draftExclusions.issuerIds.length}</Typography.Text>
+                {draftExclusions.issuerIds.map(issuerId => {
+                  const name = issuerNames.get(issuerId) ?? `Эмитент ${issuerId}`;
+                  return (
+                    <div key={issuerId} style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
+                      <div style={{ minWidth: 0, overflowWrap: "anywhere" }}>
+                        <Typography.Text>{name}</Typography.Text> <Typography.Text type="secondary">· {issuerId}</Typography.Text>
+                      </div>
+                      <Button type="text" danger size="small" aria-label={`Убрать из исключений: ${name}`} onClick={() => setDraftExclusions(current => ({
+                        ...current,
+                        issuerIds: current.issuerIds.filter(id => id !== issuerId)
+                      }))}>Убрать</Button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+            <div>
               <Typography.Text strong>Бумаги</Typography.Text>
               <Select
                 mode="tags"
                 tokenSeparators={[",", ";", " "]}
                 placeholder="Введите SECID и нажмите Enter"
-                value={exclusions.securityIds}
-                onChange={securityIds => setExclusions(current => ({ ...current, securityIds: normalizeExcludedSecurityIds(securityIds) }))}
+                value={draftExclusions.securityIds}
+                onChange={securityIds => setDraftExclusions(current => ({ ...current, securityIds: normalizeExcludedSecurityIds(securityIds) }))}
                 style={{ width: "100%", marginTop: 8 }}
-                maxTagCount="responsive"
               />
-            </Col>
-          </Row>
-        </Card>
+            </div>
+          </div>
+        </Modal>
 
         <Card
           title="Мониторы"
           extra={<Button type="primary" onClick={openCreate}>Создать монитор</Button>}
         >
-          {activeMonitors.length === 0 ? <Empty description="Мониторов пока нет" /> : (
+          {monitors.length === 0 ? <Empty description="Мониторов пока нет" /> : (
             <Space orientation="vertical" size="middle" style={{ width: "100%" }}>
-              {activeMonitors.map(monitor => (
+              {monitors.map(monitor => (
                 <Card
                   key={monitor.id}
                   size="small"
                   style={{ borderColor: selectedMonitorId === monitor.id ? "#1677ff" : undefined }}
-                  onClick={() => setSelectedMonitorId(monitor.id)}
+                  onClick={() => { if (monitor.id !== selectedMonitorId) historyRequestId.current++; setSelectedMonitorId(monitor.id); }}
                 >
                   <Row gutter={[12, 12]} align="middle" justify="space-between">
                     <Col xs={24} md={12}>
@@ -337,7 +385,7 @@ export default function RecommendationMonitorsPage() {
                       <Space wrap onClick={event => event.stopPropagation()}>
                         <Switch checked={monitor.isActive} checkedChildren="Вкл" unCheckedChildren="Пауза" onChange={checked => void toggleMonitor(monitor, checked)} />
                         <Button onClick={() => openEdit(monitor)}>Настроить</Button>
-                        <Button danger onClick={() => archiveMonitor(monitor)}>В архив</Button>
+                        <Button danger onClick={() => deleteMonitor(monitor)}>Удалить</Button>
                       </Space>
                     </Col>
                   </Row>
@@ -347,27 +395,10 @@ export default function RecommendationMonitorsPage() {
           )}
         </Card>
 
-        {archivedMonitors.length > 0 && (
-          <Card title="Архив мониторов">
-            <Space orientation="vertical" size="small" style={{ width: "100%" }}>
-              {archivedMonitors.map(monitor => (
-                <Button
-                  key={monitor.id}
-                  type={selectedMonitorId === monitor.id ? "primary" : "default"}
-                  block
-                  onClick={() => setSelectedMonitorId(monitor.id)}
-                >
-                  {monitor.name} · история сохранена
-                </Button>
-              ))}
-            </Space>
-          </Card>
-        )}
-
         {selectedMonitor && (
-          <Card title={`История: ${selectedMonitor.name}${selectedMonitor.isDeleted ? " · архив" : ""}`} extra={<Button onClick={() => void loadRuns(selectedMonitor.id, selectedRunId)} loading={runsLoading}>Обновить</Button>}>
+          <Card title={`История: ${selectedMonitor.name}`} extra={<Button onClick={() => void loadRuns(selectedMonitor.id, selectedRunId)} loading={runsLoading}>Обновить</Button>}>
             <Typography.Paragraph type="secondary">
-              Показывается отдельный полный снимок для каждого выбранного запуска. Хранение истории не ограничено по сроку.
+              При неизменном составе обновляются время проверки и показатели последнего снимка. Новый снимок появляется при изменении состава.
             </Typography.Paragraph>
             {runs.length === 0 ? <Empty description="Запусков пока нет. Первый запуск будет в ближайший слот расписания." /> : (
               <Table
@@ -383,7 +414,7 @@ export default function RecommendationMonitorsPage() {
             {runDetails && selectedRunId != null && (
               <div style={{ marginTop: 24 }}>
                 <Typography.Title level={4}>
-                  Снимок от {dateTimeFormat.format(new Date(runDetails.run.scheduledSlot))}
+                  Снимок от {dateTimeFormat.format(new Date(runDetails.run.completedAt ?? runDetails.run.startedAt))}
                   {runDetails.run.status === "Failed" ? " · ошибка расчёта" : ` · ${runDetails.candidates.length} бумаг`}
                 </Typography.Title>
                 {runDetails.run.error && <Alert type="error" showIcon message={runDetails.run.error} style={{ marginBottom: 16 }} />}
@@ -439,7 +470,7 @@ export default function RecommendationMonitorsPage() {
                 <Form.Item name="minimumMedianDailyVolume" label="Медианный объём от, шт." rules={[{ required: true, type: "number", min: 0 }]}><InputNumber style={{ width: "100%" }} /></Form.Item>
               </Col>
               <Col xs={24} md={12}>
-                <Form.Item name="offerWindowDays" label="Оферта в пределах, дней" rules={[{ required: true, type: "number", min: 0 }]}><InputNumber style={{ width: "100%" }} /></Form.Item>
+                <Form.Item name="offerWindowDays" label="Минимум дней до оферты" tooltip="Бумаги с офертой раньше указанного срока исключаются. Если расчёт до погашения, фильтр не применяется." rules={[{ required: true, type: "number", min: 0 }]}><InputNumber style={{ width: "100%" }} /></Form.Item>
               </Col>
               <Col xs={24} md={12}>
                 <Form.Item name="instrumentType" label="Тип купона"><Select options={[{ value: "Any", label: "Любой" }, { value: "Fixed", label: "Фиксированный" }, { value: "Floating", label: "Флоатер" }]} /></Form.Item>

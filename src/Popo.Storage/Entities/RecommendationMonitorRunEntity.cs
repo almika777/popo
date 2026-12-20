@@ -11,5 +11,6 @@ public sealed class RecommendationMonitorRunEntity
     public string? Error { get; set; }
     public string CandidatesJson { get; set; } = "[]";
     public int CandidateCount { get; set; }
+    public bool IsManual { get; set; }
     public RecommendationMonitorEntity Monitor { get; set; } = null!;
 }

@@ -6,7 +6,7 @@ public sealed record RecommendationMonitor(
     InvestmentStrategySettings Settings,
     CreditRating? MaximumRating,
     bool IsActive,
-    bool IsDeleted = false);
+    DateTimeOffset UpdatedAt = default);
 
 public enum RecommendationMonitorRunStatus
 {
@@ -23,7 +23,8 @@ public sealed record RecommendationMonitorRun(
     DateTimeOffset? CompletedAt,
     RecommendationMonitorRunStatus Status,
     string? Error,
-    int CandidateCount);
+    int CandidateCount,
+    bool IsManual = false);
 
 public sealed record RecommendationMonitorRunDetails(
     RecommendationMonitorRun Run,
@@ -41,7 +42,17 @@ public interface IRecommendationMonitorStore
         int monitorId,
         DateTimeOffset scheduledSlot,
         DateTimeOffset startedAt,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken = default,
+        bool isManual = false);
+    Task<RecommendationMonitorRun?> TrySaveCompletedRunAsync(
+        int monitorId,
+        DateTimeOffset scheduledSlot,
+        DateTimeOffset startedAt,
+        DateTimeOffset completedAt,
+        IReadOnlyList<BondCandidate> candidates,
+        DateTimeOffset expectedMonitorUpdatedAt,
+        CancellationToken cancellationToken = default,
+        bool isManual = false);
     Task CompleteRunAsync(
         long runId,
         DateTimeOffset completedAt,

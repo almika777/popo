@@ -11,5 +11,5 @@ public sealed class MoexIndexHistory
     public string? SecId { get; set; }
 
     [JsonPropertyName("CLOSE")]
-    public decimal? Close { get; set; }
+    public double? Close { get; set; }
 }

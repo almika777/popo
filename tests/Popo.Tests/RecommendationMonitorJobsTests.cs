@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using NUnit.Framework;
+using Popo.Api.Jobs;
 using Popo.Core.Common;
 using Popo.Core.Recommendations;
 using Popo.Core.Recommendations.Monitoring;
@@ -38,7 +39,7 @@ public sealed class RecommendationMonitorJobsTests
             new FixedTimeProvider(localTime.ToUniversalTime()),
             NullLogger<RecommendationMonitorDispatcherJob>.Instance);
 
-        await dispatcher.DispatchAsync(CancellationToken.None);
+        Assert.ThrowsAsync<AggregateException>(async () => await dispatcher.DispatchAsync(CancellationToken.None));
 
         Assert.That(queue.AttemptedMonitorIds, Is.EqualTo(new[] { 1, 2 }));
         Assert.That(queue.Jobs.Select(x => x.MonitorId), Is.EqualTo(new[] { 2 }));
@@ -60,8 +61,8 @@ public sealed class RecommendationMonitorJobsTests
         var settings = new InvestmentStrategySettings(CreditRating.BBB, 30, 730, 1_000d, 90, 25d, 22d);
         var monitor = new RecommendationMonitor(3, "BBB–AA 22–25%", settings, CreditRating.AA, true);
         var run = new RecommendationMonitorRun(
-            19, 3, DateTimeOffset.UtcNow, DateTimeOffset.UtcNow, null,
-            RecommendationMonitorRunStatus.Running, null, 0);
+            19, 3, DateTimeOffset.UtcNow, DateTimeOffset.UtcNow, DateTimeOffset.UtcNow,
+            RecommendationMonitorRunStatus.Completed, null, 2);
         var store = new FakeMonitorStore([3], monitor, run);
         var calculation = new FakeCalculationService([Candidate("BOND-1"), Candidate("BOND-2")]);
         var job = new RecommendationMonitorRunJob(
@@ -70,7 +71,7 @@ public sealed class RecommendationMonitorJobsTests
             new FixedTimeProvider(DateTimeOffset.UtcNow),
             NullLogger<RecommendationMonitorRunJob>.Instance);
 
-        await job.RunAsync(3, run.ScheduledSlot, CancellationToken.None);
+        await job.RunAsync(3, run.ScheduledSlot, false, CancellationToken.None);
 
         Assert.That(calculation.Settings, Is.EqualTo(settings));
         Assert.That(calculation.MaximumRating, Is.EqualTo(CreditRating.AA));
@@ -80,22 +81,35 @@ public sealed class RecommendationMonitorJobsTests
     }
 
     [Test]
-    public async Task RunJob_PersistsCalculationFailureInHistory()
+    public async Task RunJob_DoesNotPersistCalculationFailure()
     {
         var monitor = new RecommendationMonitor(3, "Monitor", InvestmentStrategySettings.Defaults, null, true);
-        var run = new RecommendationMonitorRun(
-            20, 3, DateTimeOffset.UtcNow, DateTimeOffset.UtcNow, null,
-            RecommendationMonitorRunStatus.Running, null, 0);
-        var store = new FakeMonitorStore([3], monitor, run);
+        var store = new FakeMonitorStore([3], monitor);
         var job = new RecommendationMonitorRunJob(
             store,
             new FakeCalculationService(new InvalidOperationException("MOEX unavailable")),
             new FixedTimeProvider(DateTimeOffset.UtcNow),
             NullLogger<RecommendationMonitorRunJob>.Instance);
 
-        await job.RunAsync(3, run.ScheduledSlot, CancellationToken.None);
+        Assert.ThrowsAsync<InvalidOperationException>(async () =>
+            await job.RunAsync(3, DateTimeOffset.UtcNow, false, CancellationToken.None));
 
-        Assert.That(store.FailedError, Is.EqualTo("MOEX unavailable"));
+        Assert.That(store.CompletedRunId, Is.Null);
+        Assert.That(store.FailedError, Is.Null);
+        Assert.That(store.CompletedCandidates, Is.Null);
+    }
+
+    [Test]
+    public void RunJob_PropagatesCancellation()
+    {
+        var monitor = new RecommendationMonitor(3, "Monitor", InvestmentStrategySettings.Defaults, null, true);
+        var store = new FakeMonitorStore([3], monitor);
+        var job = new RecommendationMonitorRunJob(
+            store, new FakeCalculationService(new OperationCanceledException()),
+            new FixedTimeProvider(DateTimeOffset.UtcNow), NullLogger<RecommendationMonitorRunJob>.Instance);
+
+        Assert.ThrowsAsync<OperationCanceledException>(async () =>
+            await job.RunAsync(3, DateTimeOffset.UtcNow, false, CancellationToken.None));
         Assert.That(store.CompletedCandidates, Is.Null);
     }
 
@@ -109,7 +123,7 @@ public sealed class RecommendationMonitorJobsTests
         public List<(int MonitorId, DateTimeOffset ScheduledSlot)> Jobs { get; } = [];
         public List<int> AttemptedMonitorIds { get; } = [];
 
-        public void Enqueue(int monitorId, DateTimeOffset scheduledSlot)
+        public void Enqueue(int monitorId, DateTimeOffset scheduledSlot, bool isManual)
         {
             AttemptedMonitorIds.Add(monitorId);
             if (monitorId == failingMonitorId)
@@ -134,7 +148,8 @@ public sealed class RecommendationMonitorJobsTests
         public Task<RecommendationMonitor> SaveMonitorAsync(RecommendationMonitor monitor, CancellationToken cancellationToken = default) => throw new NotImplementedException();
         public Task<bool> DeleteMonitorAsync(int monitorId, CancellationToken cancellationToken) => throw new NotImplementedException();
         public Task<bool> SetActiveAsync(int monitorId, bool isActive, CancellationToken cancellationToken) => throw new NotImplementedException();
-        public Task<RecommendationMonitorRun?> TryStartRunAsync(int monitorId, DateTimeOffset scheduledSlot, DateTimeOffset startedAt, CancellationToken cancellationToken = default) => Task.FromResult(run);
+        public Task<RecommendationMonitorRun?> TryStartRunAsync(int monitorId, DateTimeOffset scheduledSlot, DateTimeOffset startedAt, CancellationToken cancellationToken = default, bool isManual = false) => Task.FromResult(run);
+        public Task<RecommendationMonitorRun?> TrySaveCompletedRunAsync(int monitorId, DateTimeOffset scheduledSlot, DateTimeOffset startedAt, DateTimeOffset completedAt, IReadOnlyList<BondCandidate> candidates, DateTimeOffset expectedMonitorUpdatedAt, CancellationToken cancellationToken = default, bool isManual = false) { CompletedRunId = run?.Id; CompletedCandidates = candidates; return Task.FromResult(run); }
         public Task CompleteRunAsync(long runId, DateTimeOffset completedAt, IReadOnlyList<BondCandidate> candidates, CancellationToken cancellationToken = default) { CompletedRunId = runId; CompletedCandidates = candidates; return Task.CompletedTask; }
         public Task FailRunAsync(long runId, DateTimeOffset completedAt, string error, CancellationToken cancellationToken = default) { FailedError = error; return Task.CompletedTask; }
         public Task<IReadOnlyList<RecommendationMonitorRun>> GetRunsAsync(int monitorId, CancellationToken cancellationToken) => throw new NotImplementedException();

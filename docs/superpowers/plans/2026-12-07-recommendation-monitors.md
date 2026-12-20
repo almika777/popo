@@ -62,7 +62,7 @@
 - Store CRUD supports monitor list/get/save/delete/active state, active monitor IDs, global security exclusions, run start/complete/fail, and run-history/list-detail reads.
 - Run identity includes `MonitorId` and scheduled slot; result items preserve all visible historical recommendation values.
 
-- [x] Write integration tests for independent monitor settings, shared exclusions, complete snapshots, failed runs, archive retention, and duplicate slot idempotency.
+- [x] Write integration tests for independent monitor settings, shared exclusions, complete snapshots, failed runs, hard deletion, and duplicate slot idempotency.
 - [x] Run the new storage tests and confirm they fail before implementation.
 - [x] Implement EF entities/configuration/provider and generate migration with `dotnet ef migrations add`.
 - [x] Run the storage tests and confirm they pass against PostgreSQL.
@@ -89,7 +89,7 @@
 - Test: `tests/Popo.Tests/RecommendationMonitorRequestValidatorTests.cs`
 - Test: `tests/Popo.Tests/RecommendationMonitorsServiceTests.cs`
 
-- [x] Test request validation, monitor creation, missing/archived monitor errors, shared exclusions, run history, and snapshot persistence.
+- [x] Test request validation, monitor creation, missing monitor errors, shared exclusions, run history, and snapshot persistence.
 - [x] Run affected API tests and confirm they fail before implementation.
 - [x] Implement API contracts, service layer, and register dependencies.
 - [x] Run affected API tests and confirm they pass.

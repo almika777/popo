@@ -7,7 +7,8 @@ public sealed class RecommendationMonitorEntity
     public string SettingsJson { get; set; } = "{}";
     public int? MaximumRating { get; set; }
     public bool IsActive { get; set; }
-    public bool IsDeleted { get; set; }
+    public DateTimeOffset? LastCheckedSlot { get; set; }
+    public bool LastCheckWasEmpty { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
 }
