@@ -22,7 +22,7 @@ public static class RecommendationMonitorFilter
                     assessment.MeetsInstrumentType && assessment.Rating >= settings.MinimumRating &&
                     (maximumRating is null || assessment.Rating <= maximumRating.Value) &&
                     IsAllowedByCurrencies(assessment.FaceUnit, assessment.CurrencyId, settings.FaceUnit, settings.CurrencyId) &&
-                    assessment.Ytm >= settings.MinimumYtm && assessment.Ytm <= settings.MaximumYtm &&
+                    candidate.Ytm >= settings.MinimumYtm && candidate.Ytm <= settings.MaximumYtm &&
                     assessment.MedianDailyVolume >= settings.MinimumMedianDailyVolume &&
                     !excludedIssuers.Contains(candidate.IssuerId) && !excludedSecurities.Contains(candidate.SecId);
             })

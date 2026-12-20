@@ -29,7 +29,7 @@ public sealed class RecommendationMonitorJobsTests
     }
 
     [Test]
-    public async Task Dispatcher_ContinuesWhenEnqueueForOneMonitorFails()
+    public void Dispatcher_ContinuesWhenEnqueueForOneMonitorFails()
     {
         var localTime = new DateTimeOffset(2026, 12, 7, 9, 10, 0, TimeSpan.FromHours(3));
         var queue = new FakeMonitorQueue(failingMonitorId: 1);
@@ -81,7 +81,7 @@ public sealed class RecommendationMonitorJobsTests
     }
 
     [Test]
-    public async Task RunJob_DoesNotPersistCalculationFailure()
+    public void RunJob_DoesNotPersistCalculationFailure()
     {
         var monitor = new RecommendationMonitor(3, "Monitor", InvestmentStrategySettings.Defaults, null, true);
         var store = new FakeMonitorStore([3], monitor);

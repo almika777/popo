@@ -36,7 +36,7 @@ function getSnapshotColumns(): ColumnsType<CashRecommendationBond> {
       render: (secId: string, row) => <Space orientation="vertical" size={0}><Typography.Text strong>{secId}</Typography.Text><Typography.Text type="secondary">{row.boardId}</Typography.Text></Space>
     },
     { title: "Эмитент", dataIndex: "issuerName", width: 210 },
-    { title: "YTM", dataIndex: "ytm", align: "right", width: 100, render: (value: number) => `${numberFormat.format(value)}%` },
+    { title: "YTM (расчёт)", dataIndex: "ytm", align: "right", width: 120, render: (value: number) => `${numberFormat.format(value)}%` },
     { title: "Рейтинг", dataIndex: "rating", width: 115, render: (value: string) => value.replace("_minus", "−").replace("_plus", "+") },
     { title: "Цена", dataIndex: "buyPrice", align: "right", width: 140, render: (value: number, row) => `${numberFormat.format(value)} ${row.currencyId}` },
     { title: "Дата YTM", dataIndex: "yieldDate", width: 125, render: formatMoscowDate },
