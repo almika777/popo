@@ -1,5 +1,7 @@
+using Popo.Core.MarketData;
+using Popo.Storage;
 using Microsoft.EntityFrameworkCore;
-using Popo.Core.Recommendations;
+using Popo.Recommendations;
 
 namespace Popo.Storage.Providers;
 

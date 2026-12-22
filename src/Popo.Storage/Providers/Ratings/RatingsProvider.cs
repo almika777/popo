@@ -1,5 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
-using Popo.Core.Recommendations;
+using Microsoft.EntityFrameworkCore;
+using Popo.Core.MarketData;
+using Popo.Core.Enums;
 
 namespace Popo.Storage.Providers.Ratings;
 

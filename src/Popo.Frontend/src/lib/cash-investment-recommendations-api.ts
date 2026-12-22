@@ -64,7 +64,7 @@ export type InvestmentStrategySettings = {
   faceUnit: string | null;
   currencyId: string | null;
 };
-export type InvestmentStrategyPreset = { id: number; name: string; settings: InvestmentStrategySettings; isActive: boolean };
+export type InvestmentStrategyPreset = { id: number; name: string; settings: InvestmentStrategySettings };
 export type CashRecommendationsPage = { presets: InvestmentStrategyPreset[]; tradingCurrencies: string[]; faceUnits: string[]; issuers: Array<{ id: number; name: string }>; excludedIssuerIds: number[] };
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -102,6 +102,5 @@ export const cashInvestmentRecommendationsApi = {
   createPreset: (name: string, settings: InvestmentStrategySettings) => request<InvestmentStrategyPreset>("/recommendations/cash/presets", { method: "POST", body: JSON.stringify({ name, settings }) }),
   updatePreset: (id: number, name: string, settings: InvestmentStrategySettings) => request<InvestmentStrategyPreset>(`/recommendations/cash/presets/${id}`, { method: "PUT", body: JSON.stringify({ name, settings }) }),
   deletePreset: (id: number) => request<void>(`/recommendations/cash/presets/${id}`, { method: "DELETE" }),
-  activatePreset: (id: number) => request<void>(`/recommendations/cash/presets/${id}/activate`, { method: "POST" }),
-  recalculate: () => request<CashRecommendationResponse>("/recommendations/cash/recalculate", { method: "POST" })
+  recalculate: (presetId: number) => request<CashRecommendationResponse>(`/recommendations/cash/recalculate?presetId=${presetId}`, { method: "POST" })
 };

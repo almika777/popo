@@ -1,7 +1,7 @@
+using Popo.Recommendations.Services;
+using Popo.Recommendations.Models;
 using Microsoft.AspNetCore.Mvc;
-using Popo.Api.Models;
-using Popo.Api.Services;
-using Popo.Core.Recommendations;
+using Popo.Recommendations;
 
 namespace Popo.Api.Controllers;
 
@@ -10,13 +10,12 @@ namespace Popo.Api.Controllers;
 public sealed class CashRecommendationsController(
     ICashRecommendationService cashRecommendationService,
     CashRecommendationsPageService pageService,
-    CashRecommendationSettingsService settingsService,
-    IExcludedIssuersStore excludedIssuersStore) : ControllerBase
+    CashRecommendationSettingsService settingsService) : ControllerBase
 {
     [HttpPut("cash/excluded-issuers")]
     public async Task<IActionResult> UpdateExcludedIssuers([FromBody] UpdateExcludedIssuersRequest request, CancellationToken cancellationToken)
     {
-        await excludedIssuersStore.SaveAsync(request.IssuerIds, cancellationToken);
+        await settingsService.UpdateExcludedIssuersAsync(request.IssuerIds, cancellationToken);
         return NoContent();
     }
     [HttpGet("cash/page")]
@@ -55,18 +54,12 @@ public sealed class CashRecommendationsController(
         return NoContent();
     }
 
-    [HttpPost("cash/presets/{id:int}/activate")]
-    public async Task<IActionResult> ActivatePreset(int id, CancellationToken cancellationToken)
-    {
-        await settingsService.ActivatePresetAsync(id, cancellationToken);
-        return NoContent();
-    }
-
     [HttpPost("cash/recalculate")]
     public async Task<ActionResult<CashRecommendationResponse>> Recalculate(
+        [FromQuery] int presetId,
         CancellationToken cancellationToken)
     {
-        var result = await cashRecommendationService.GetRecommendations(cancellationToken);
+        var result = await cashRecommendationService.GetRecommendations(presetId, cancellationToken);
         return Ok(CashRecommendationApiMapper.ToResponse(result));
     }
 }

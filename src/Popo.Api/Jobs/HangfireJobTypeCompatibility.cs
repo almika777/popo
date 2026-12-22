@@ -22,7 +22,7 @@ public static class HangfireJobTypeCompatibility
             "Popo.Api.Jobs.Jobs.RecommendationMonitorDispatcherJob" or
             "Popo.Jobs.Jobs.IRecommendationMonitorDispatcherJob" or
             "Popo.Jobs.Jobs.RecommendationMonitorDispatcherJob")
-            return typeof(LegacyRecommendationMonitorDispatcherJob);
+            return typeof(IRecommendationMonitorDispatcherJob);
 
         if (typePart is "Popo.Api.Jobs.Jobs.IRecommendationMonitorRunJob" or
             "Popo.Api.Jobs.Jobs.RecommendationMonitorRunJob" or

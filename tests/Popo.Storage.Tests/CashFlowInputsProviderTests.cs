@@ -1,3 +1,4 @@
+using Popo.Recommendations.Persistence;
 using Microsoft.EntityFrameworkCore;
 using NUnit.Framework;
 using Popo.Storage;

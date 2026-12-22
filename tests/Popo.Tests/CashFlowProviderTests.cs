@@ -1,6 +1,6 @@
+using Popo.Recommendations.Persistence;
 using NUnit.Framework;
-using Popo.Core.Calculators;
-using Popo.Core.Recommendations;
+using Popo.Recommendations;
 using Popo.Storage.Entities;
 using Popo.Storage.Entities.Moex;
 using Popo.Storage.Providers;

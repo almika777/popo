@@ -1,6 +1,6 @@
 using Popo.Core;
 using Popo.Core.Bonds;
-using Popo.Core.Recommendations;
+using Popo.Recommendations;
 using NUnit.Framework;
 
 namespace Popo.Tests;

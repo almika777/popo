@@ -15,11 +15,11 @@
 
 ```powershell
 dotnet ef migrations add <MigrationName> `
-  --project .\src\Popo.Storage\Popo.Storage.csproj `
+  --project .\src\Popo.Database\Popo.Database.csproj `
   --startup-project .\src\Popo.Api\Popo.Api.csproj
 
 dotnet ef database update `
-  --project .\src\Popo.Storage\Popo.Storage.csproj `
+  --project .\src\Popo.Database\Popo.Database.csproj `
   --startup-project .\src\Popo.Api\Popo.Api.csproj
 ```
 

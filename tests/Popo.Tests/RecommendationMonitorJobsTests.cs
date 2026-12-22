@@ -1,9 +1,11 @@
+using Popo.Core.Enums;
+using Popo.Recommendations.Jobs;
 using Microsoft.Extensions.Logging.Abstractions;
 using NUnit.Framework;
 using Popo.Api.Jobs;
 using Popo.Core.Common;
-using Popo.Core.Recommendations;
-using Popo.Core.Recommendations.Monitoring;
+using Popo.Recommendations;
+using Popo.Recommendations.Monitoring;
 using Popo.Api.Jobs.Jobs;
 
 namespace Popo.Tests;
@@ -16,7 +18,7 @@ public sealed class RecommendationMonitorJobsTests
     {
         var localTime = new DateTimeOffset(2026, 12, 7, 22, 5, 0, TimeSpan.FromHours(3));
         var queue = new FakeMonitorQueue();
-        var dispatcher = new RecommendationMonitorDispatcherJob(
+        var dispatcher = CreateDispatcherJob(
             new FakeMonitorStore([1]),
             queue,
             new FixedTimeProvider(localTime.ToUniversalTime()),
@@ -33,7 +35,7 @@ public sealed class RecommendationMonitorJobsTests
     {
         var localTime = new DateTimeOffset(2026, 12, 7, 9, 10, 0, TimeSpan.FromHours(3));
         var queue = new FakeMonitorQueue(failingMonitorId: 1);
-        var dispatcher = new RecommendationMonitorDispatcherJob(
+        var dispatcher = CreateDispatcherJob(
             new FakeMonitorStore([1, 2]),
             queue,
             new FixedTimeProvider(localTime.ToUniversalTime()),
@@ -65,7 +67,7 @@ public sealed class RecommendationMonitorJobsTests
             RecommendationMonitorRunStatus.Completed, null, 2);
         var store = new FakeMonitorStore([3], monitor, run);
         var calculation = new FakeCalculationService([Candidate("BOND-1"), Candidate("BOND-2")]);
-        var job = new RecommendationMonitorRunJob(
+        var job = CreateRunJob(
             store,
             calculation,
             new FixedTimeProvider(DateTimeOffset.UtcNow),
@@ -85,7 +87,7 @@ public sealed class RecommendationMonitorJobsTests
     {
         var monitor = new RecommendationMonitor(3, "Monitor", InvestmentStrategySettings.Defaults, null, true);
         var store = new FakeMonitorStore([3], monitor);
-        var job = new RecommendationMonitorRunJob(
+        var job = CreateRunJob(
             store,
             new FakeCalculationService(new InvalidOperationException("MOEX unavailable")),
             new FixedTimeProvider(DateTimeOffset.UtcNow),
@@ -104,7 +106,7 @@ public sealed class RecommendationMonitorJobsTests
     {
         var monitor = new RecommendationMonitor(3, "Monitor", InvestmentStrategySettings.Defaults, null, true);
         var store = new FakeMonitorStore([3], monitor);
-        var job = new RecommendationMonitorRunJob(
+        var job = CreateRunJob(
             store, new FakeCalculationService(new OperationCanceledException()),
             new FixedTimeProvider(DateTimeOffset.UtcNow), NullLogger<RecommendationMonitorRunJob>.Instance);
 
@@ -112,6 +114,16 @@ public sealed class RecommendationMonitorJobsTests
             await job.RunAsync(3, DateTimeOffset.UtcNow, false, CancellationToken.None));
         Assert.That(store.CompletedCandidates, Is.Null);
     }
+
+    private static RecommendationMonitorDispatcherJob CreateDispatcherJob(
+        IRecommendationMonitorStore store, IRecommendationMonitorJobEnqueuer queue, TimeProvider time,
+        Microsoft.Extensions.Logging.ILogger<RecommendationMonitorDispatcherJob> logger) =>
+        new(new RecommendationMonitorDispatcher(store, queue, NullLogger<RecommendationMonitorDispatcher>.Instance), time);
+
+    private static RecommendationMonitorRunJob CreateRunJob(
+        IRecommendationMonitorStore store, IRecommendationMonitorCalculationService calculation, TimeProvider time,
+        Microsoft.Extensions.Logging.ILogger<RecommendationMonitorRunJob> logger) =>
+        new(new RecommendationMonitorRunner(store, calculation, time, NullLogger<RecommendationMonitorRunner>.Instance));
 
     private sealed class FixedTimeProvider(DateTimeOffset utcNow) : TimeProvider
     {

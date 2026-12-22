@@ -1,3 +1,4 @@
+using Popo.Recommendations.Models;
 using FluentValidation;
 using Popo.Api.Models;
 

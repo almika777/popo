@@ -131,7 +131,6 @@ export default function RecommendationsPage() {
   const [creatingPreset, setCreatingPreset] = useState(false);
   const [loadingSettings, setLoadingSettings] = useState(true);
   const [recalculating, setRecalculating] = useState(false);
-  const [activatingPreset, setActivatingPreset] = useState(false);
   const [savingSettings, setSavingSettings] = useState(false);
   const [selectedBond, setSelectedBond] = useState<CashRecommendationBond | null>(null);
   const [mobileBond, setMobileBond] = useState<CashRecommendationBond | null>(null);
@@ -199,7 +198,7 @@ export default function RecommendationsPage() {
         setFaceUnits(page.faceUnits);
         setIssuers(page.issuers ?? []);
         setExcludedIssuerIds(page.excludedIssuerIds ?? []);
-        const active = page.presets.find(x => x.isActive) ?? page.presets[0];
+        const active = page.presets[0];
         if (active) { setSelectedPresetId(active.id); setCreatingPreset(false); applyStrategyFormValues({ ...toStrategyFormValues(active.settings), presetName: active.name }); }
       } catch (error) {
         message.error(error instanceof Error ? error.message : "Не удалось загрузить настройки");
@@ -227,7 +226,7 @@ export default function RecommendationsPage() {
   };
 
   const savePreset = async (values: StrategyFormValues) => {
-    if (loadingSettings || recalculating || activatingPreset || savingSettings) {
+    if (loadingSettings || recalculating || savingSettings) {
       return;
     }
 
@@ -237,7 +236,6 @@ export default function RecommendationsPage() {
       const saved = creatingPreset
         ? await cashInvestmentRecommendationsApi.createPreset(values.presetName.trim() || "Новый пресет", settings)
         : await cashInvestmentRecommendationsApi.updatePreset(selectedPresetId!, values.presetName.trim() || "Новый пресет", settings);
-      await cashInvestmentRecommendationsApi.activatePreset(saved.id);
       setPresets(await cashInvestmentRecommendationsApi.getPresets());
       setSelectedPresetId(saved.id);
       setCreatingPreset(false);
@@ -249,8 +247,8 @@ export default function RecommendationsPage() {
     }
   };
 
-  const selectPreset = async (id: number) => {
-    if (loadingSettings || recalculating || savingSettings || activatingPreset) {
+  const selectPreset = (id: number) => {
+    if (loadingSettings || recalculating || savingSettings) {
       return;
     }
 
@@ -259,22 +257,14 @@ export default function RecommendationsPage() {
       return;
     }
 
-    setActivatingPreset(true);
-    try {
-      await cashInvestmentRecommendationsApi.activatePreset(id);
-      setSelectedPresetId(id);
-      setCreatingPreset(false);
-      applyStrategyFormValues({ ...toStrategyFormValues(preset.settings), presetName: preset.name });
-      setResult(null);
-    } catch (error) {
-      message.error(error instanceof Error ? error.message : "Не удалось выбрать пресет");
-    } finally {
-      setActivatingPreset(false);
-    }
+    setSelectedPresetId(id);
+    setCreatingPreset(false);
+    applyStrategyFormValues({ ...toStrategyFormValues(preset.settings), presetName: preset.name });
+    setResult(null);
   };
 
   const startNewPreset = () => {
-    if (loadingSettings || recalculating || savingSettings || activatingPreset) {
+    if (loadingSettings || recalculating || savingSettings) {
       return;
     }
 
@@ -286,7 +276,7 @@ export default function RecommendationsPage() {
   };
 
   const deleteSelectedPreset = async () => {
-    if (loadingSettings || recalculating || savingSettings || activatingPreset || selectedPresetId === null) {
+    if (loadingSettings || recalculating || savingSettings || selectedPresetId === null) {
       return;
     }
 
@@ -294,7 +284,7 @@ export default function RecommendationsPage() {
       await cashInvestmentRecommendationsApi.deletePreset(selectedPresetId);
       const loaded = await cashInvestmentRecommendationsApi.getPresets();
       setPresets(loaded);
-      const active = loaded.find(x => x.isActive) ?? loaded[0];
+      const active = loaded[0];
       if (active) {
         setSelectedPresetId(active.id);
         setCreatingPreset(false);
@@ -308,14 +298,14 @@ export default function RecommendationsPage() {
   };
 
   const recalculate = async () => {
-    if (loadingSettings || recalculating || activatingPreset || savingSettings) {
+    if (loadingSettings || recalculating || savingSettings || selectedPresetId === null) {
       return;
     }
 
     const requestedPresetName = getPersistedPresetNameForCalculation(presets, selectedPresetId);
     setRecalculating(true);
     try {
-      const response = await cashInvestmentRecommendationsApi.recalculate();
+      const response = await cashInvestmentRecommendationsApi.recalculate(selectedPresetId);
       setResult(response);
       setResultPresetName(requestedPresetName);
       setSettingsOpen(false);
@@ -341,21 +331,21 @@ export default function RecommendationsPage() {
             style={{ width: 220 }}
             value={creatingPreset ? undefined : selectedPresetId ?? undefined}
             placeholder="Выберите пресет"
-            loading={loadingSettings || activatingPreset}
-            disabled={loadingSettings || recalculating || savingSettings || activatingPreset}
+            loading={loadingSettings}
+            disabled={loadingSettings || recalculating || savingSettings}
             options={presets.map(x => ({ value: x.id, label: x.name }))}
-            onChange={(id: number) => void selectPreset(id)}
+            onChange={selectPreset}
           />
-          <Button disabled={loadingSettings || recalculating || savingSettings || activatingPreset} onClick={startNewPreset}>Новый пресет</Button>
-          <Button danger disabled={loadingSettings || recalculating || savingSettings || activatingPreset || creatingPreset || selectedPresetId === null || presets.length <= 1} onClick={() => void deleteSelectedPreset()}>Удалить</Button>
+          <Button disabled={loadingSettings || recalculating || savingSettings} onClick={startNewPreset}>Новый пресет</Button>
+          <Button danger disabled={loadingSettings || recalculating || savingSettings || creatingPreset || selectedPresetId === null || presets.length <= 1} onClick={() => void deleteSelectedPreset()}>Удалить</Button>
           <Button disabled={loadingSettings || recalculating || savingExclusions} onClick={() => { setDraftExcludedIssuerIds(excludedIssuerIds); setExclusionsOpen(true); }}>Исключения эмитентов{excludedIssuerIds.length > 0 ? ` (${excludedIssuerIds.length})` : ""}</Button>
-          <Button type="text" className="recommendations-settings-open" disabled={loadingSettings || recalculating || activatingPreset || savingSettings} onClick={() => setSettingsOpen(true)}>
+          <Button type="text" className="recommendations-settings-open" disabled={loadingSettings || recalculating || savingSettings} onClick={() => setSettingsOpen(true)}>
             <SettingOutlined />
             <Typography.Text strong>Параметры стратегии</Typography.Text>
             {strategyName && <Typography.Text type="secondary">— {strategyName}</Typography.Text>}
           </Button>
         </div>
-        <Button type="primary" size="small" loading={recalculating} disabled={loadingSettings || recalculating || activatingPreset || savingSettings} onClick={() => void recalculate()}>Рассчитать</Button>
+        <Button type="primary" size="small" loading={recalculating} disabled={loadingSettings || recalculating || savingSettings || selectedPresetId === null} onClick={() => void recalculate()}>Рассчитать</Button>
       </div>
       {mounted && <Drawer
         title="Параметры стратегии"
@@ -365,7 +355,7 @@ export default function RecommendationsPage() {
         open={settingsOpen}
         forceRender
         onClose={() => setSettingsOpen(false)}
-        footer={<Button type="primary" onClick={() => form.submit()} loading={savingSettings} disabled={loadingSettings || recalculating || activatingPreset || savingSettings} block>Сохранить настройки</Button>}
+        footer={<Button type="primary" onClick={() => form.submit()} loading={savingSettings} disabled={loadingSettings || recalculating || savingSettings} block>Сохранить настройки</Button>}
       >
         <Form
           id="recommendation-strategy-form"

@@ -1,3 +1,6 @@
+using Popo.Recommendations;
+using Popo.Recommendations.Services;
+using Popo.Recommendations.Models;
 using System.Text.Json.Serialization;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
@@ -48,6 +51,7 @@ public static class ApiServiceCollectionExtensions
             .AllowAnyHeader()
             .AllowAnyMethod()));
         services.AddPopoCore();
+        services.AddPopoRecommendations();
         services.AddExceptionHandler<ApiExceptionHandler>();
         services.AddProblemDetails();
         services.AddPopoHttpClients();
@@ -92,9 +96,6 @@ public static class ApiServiceCollectionExtensions
         services.AddSingleton<IssuerLogoFileStore>();
         services.AddScoped<IssuerLogoManagementService>();
         services.AddScoped<PortfolioDataService>();
-        services.AddScoped<CashRecommendationsPageService>();
-        services.AddScoped<CashRecommendationSettingsService>();
-        services.AddScoped<RecommendationMonitorsService>();
         services.AddScoped<InitializationService>();
 
         return services;

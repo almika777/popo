@@ -1,3 +1,5 @@
+using Popo.Core.Enums;
+using Popo.Recommendations.Models;
 using FluentValidation;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -12,7 +14,7 @@ using Popo.Api.Models;
 using Popo.Api.Validators;
 using Popo.Core.Portfolio;
 using Popo.Core.PortfolioReturns;
-using Popo.Core.Recommendations;
+using Popo.Recommendations;
 using Popo.Core.Statistics;
 
 namespace Popo.Tests;

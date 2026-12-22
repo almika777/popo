@@ -1,5 +1,6 @@
+using Popo.Core.Enums;
 using NUnit.Framework;
-using Popo.Core.Recommendations;
+using Popo.Recommendations;
 
 namespace Popo.Tests;
 

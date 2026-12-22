@@ -12,11 +12,11 @@ export type StrategyFormValues = Pick<InvestmentStrategySettings, "minimumRating
 const DaysPerYear = 365;
 
 export function getPersistedPresetNameForCalculation(
-  presets: Pick<InvestmentStrategyPreset, "id" | "name" | "isActive">[],
+  presets: Pick<InvestmentStrategyPreset, "id" | "name">[],
   selectedPresetId: number | null
 ): string | undefined {
   const selected = selectedPresetId == null ? undefined : presets.find(preset => preset.id === selectedPresetId);
-  return selected?.name ?? presets.find(preset => preset.isActive)?.name;
+  return selected?.name;
 }
 
 export function yearsToDays(years: number): number {

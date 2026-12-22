@@ -1,3 +1,4 @@
+using Popo.Recommendations.Models;
 using NUnit.Framework;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Routing;

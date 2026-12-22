@@ -111,9 +111,8 @@ Popo.Api регистрирует Core, HTTP-клиенты, Storage и вали
 
 Для настроек и ручного расчёта кандидатов по размещению кеша доступны:
 
-- `GET/POST/PUT/DELETE /api/recommendations/cash/presets` и `POST /api/recommendations/cash/presets/{id}/activate` — CRUD
-  и активация пресетов стратегии;
-- `POST /api/recommendations/cash/recalculate` — синхронный расчёт; возвращает время расчёта и список отобранных кандидатов.
+- `GET/POST/PUT/DELETE /api/recommendations/cash/presets` — управление пресетами стратегии;
+- `POST /api/recommendations/cash/recalculate?presetId=3` — синхронный расчёт по указанному пресету; возвращает время расчёта и список отобранных кандидатов.
 
 Результат ручного расчёта доступен только в ответе запроса. Повторяющийся расчёт и история выполнений настраиваются отдельно через `RecommendationMonitorsController`:
 

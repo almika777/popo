@@ -1,3 +1,5 @@
+using Popo.Recommendations.Persistence;
+using Popo.Core.Enums;
 using NUnit.Framework;
 using Popo.Storage.Entities;
 using Popo.Storage.Providers;
@@ -19,7 +21,7 @@ public sealed class InvestmentStrategySettingsStoreTests
             OfferWindowDays = 45,
             MaximumYtm = 32d,
             MinimumYtm = 12d,
-            InstrumentType = Popo.Core.Recommendations.BondInstrumentType.Floating,
+            InstrumentType = Popo.Core.Enums.BondInstrumentType.Floating,
             FaceUnit = "USD",
             CurrencyId = "RUB",
             ExcludedIssuerIds = [17, 42]
@@ -29,14 +31,14 @@ public sealed class InvestmentStrategySettingsStoreTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(settings.MinimumRating, Is.EqualTo(Popo.Core.Recommendations.CreditRating.A_plus));
+            Assert.That(settings.MinimumRating, Is.EqualTo(Popo.Core.Enums.CreditRating.A_plus));
             Assert.That(settings.MinimumMaturityDays, Is.EqualTo(21));
             Assert.That(settings.MaximumMaturityDays, Is.EqualTo(640));
             Assert.That(settings.MinimumMedianDailyVolume, Is.EqualTo(1_234d));
             Assert.That(settings.OfferWindowDays, Is.EqualTo(45));
             Assert.That(settings.MaximumYtm, Is.EqualTo(32d));
             Assert.That(settings.MinimumYtm, Is.EqualTo(12d));
-            Assert.That(settings.InstrumentType, Is.EqualTo(Popo.Core.Recommendations.BondInstrumentType.Floating));
+            Assert.That(settings.InstrumentType, Is.EqualTo(Popo.Core.Enums.BondInstrumentType.Floating));
             Assert.That(settings.FaceUnit, Is.EqualTo("USD"));
             Assert.That(settings.CurrencyId, Is.EqualTo("RUB"));
             Assert.That(entity.ExcludedIssuerIds, Is.EqualTo(new[] { 17, 42 }));
@@ -47,15 +49,15 @@ public sealed class InvestmentStrategySettingsStoreTests
     public void Apply_PreservesEveryPresetSettingForStorage()
     {
         var entity = new InvestmentStrategySettingsEntity { ExcludedIssuerIds = [17, 42] };
-        var settings = new Popo.Core.Recommendations.InvestmentStrategySettings(
-            Popo.Core.Recommendations.CreditRating.BB_plus,
+        var settings = new Popo.Recommendations.InvestmentStrategySettings(
+            Popo.Core.Enums.CreditRating.BB_plus,
             21,
             640,
             1_234d,
             45,
             32d,
             12d,
-            Popo.Core.Recommendations.BondInstrumentType.Floating,
+            Popo.Core.Enums.BondInstrumentType.Floating,
             "USD",
             "RUB");
 
@@ -70,7 +72,7 @@ public sealed class InvestmentStrategySettingsStoreTests
             Assert.That(entity.OfferWindowDays, Is.EqualTo(45));
             Assert.That(entity.MaximumYtm, Is.EqualTo(32d));
             Assert.That(entity.MinimumYtm, Is.EqualTo(12d));
-            Assert.That(entity.InstrumentType, Is.EqualTo(Popo.Core.Recommendations.BondInstrumentType.Floating));
+            Assert.That(entity.InstrumentType, Is.EqualTo(Popo.Core.Enums.BondInstrumentType.Floating));
             Assert.That(entity.FaceUnit, Is.EqualTo("USD"));
             Assert.That(entity.CurrencyId, Is.EqualTo("RUB"));
             Assert.That(entity.ExcludedIssuerIds, Is.EqualTo(new[] { 17, 42 }));

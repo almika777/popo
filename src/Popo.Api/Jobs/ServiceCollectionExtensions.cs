@@ -1,3 +1,4 @@
+using Popo.Recommendations.Jobs;
 using Hangfire;
 using Hangfire.PostgreSql;
 using Popo.Storage;
@@ -51,7 +52,6 @@ public static class ApiJobsServiceCollectionExtensions
         services.AddScoped<IClosedPositionSessionsJob, ClosedPositionSessionsJob>();
         services.AddScoped<IRecommendationMonitorDispatcherJob, RecommendationMonitorDispatcherJob>();
         services.AddScoped<IRecommendationMonitorRunJob, RecommendationMonitorRunJob>();
-        services.AddScoped<LegacyRecommendationMonitorDispatcherJob>();
         services.AddScoped<LegacyRecommendationMonitorRunJob>();
         services.AddScoped<IRecommendationMonitorJobEnqueuer, HangfireRecommendationMonitorJobEnqueuer>();
         services.AddSingleton<RecurringJobsScheduler>();

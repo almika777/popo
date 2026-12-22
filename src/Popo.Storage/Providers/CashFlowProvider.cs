@@ -1,6 +1,8 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Popo.Core.MarketData;
+using Popo.Storage;
+using Microsoft.EntityFrameworkCore;
 using Popo.Core;
-using Popo.Core.Recommendations;
+using Popo.Recommendations;
 using Popo.Storage.Entities;
 using Popo.Storage.Entities.Moex;
 
