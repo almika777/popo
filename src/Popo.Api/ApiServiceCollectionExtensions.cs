@@ -1,3 +1,6 @@
+using Popo.Portfolio.Models;
+using Popo.Portfolio.Services;
+using Popo.Portfolio;
 using Popo.Recommendations;
 using Popo.Recommendations.Services;
 using Popo.Recommendations.Models;
@@ -10,8 +13,8 @@ using Popo.Api.Filters;
 using Popo.Api.Controllers;
 using Popo.Api.Models;
 using Popo.Api.Services;
-using Popo.Api.Services.Position;
-using Popo.Api.Services.Trades;
+using Popo.Portfolio.Position;
+using Popo.Portfolio.Trades;
 using Popo.Api.Services.ClosedPositions;
 using Popo.Api.Services.Statistics;
 using Popo.Api.Validators;
@@ -52,6 +55,7 @@ public static class ApiServiceCollectionExtensions
             .AllowAnyMethod()));
         services.AddPopoCore();
         services.AddPopoRecommendations();
+        services.AddPopoPortfolio();
         services.AddExceptionHandler<ApiExceptionHandler>();
         services.AddProblemDetails();
         services.AddPopoHttpClients();
@@ -76,17 +80,6 @@ public static class ApiServiceCollectionExtensions
         services.AddScoped<IValidator<PortfolioCurrencyAnalyticsRequest>, PortfolioCurrencyAnalyticsRequestValidator>();
         services.AddScoped<IValidator<UpsertPortfolioTradeRequest>, UpsertPortfolioTradeRequestValidator>();
         services.AddScoped<IValidator<CreatePortfolioRequest>, CreatePortfolioRequestValidator>();
-        services.AddScoped<PortfoliosService>();
-        services.AddScoped<IOpenPositionsService, OpenPositionService>();
-        services.AddScoped<IPositionBuilderFactory, PositionBuilderFactory>();
-        services.AddScoped<OpenPositionReferenceDataLoader>();
-        services.AddScoped<IPortfolioPositionsService, PortfolioPositionsService>();
-        services.AddScoped<PortfolioCurrencyAnalyticsService>();
-        services.AddScoped<PortfolioTradesService>();
-        services.AddScoped<MoneyMarketFundsPageService>();
-        services.AddScoped<MoneyMarketFundManagementService>();
-        services.AddScoped<PortfolioPageService>();
-        services.AddScoped<PortfolioBenchmarkService>();
         services.AddScoped<HistoricalBondDailyPriceComparisonCalculator>();
         services.AddScoped<CurrentBondDailyPriceComparisonCalculator>();
         services.AddScoped<BondsStatisticsService>();
@@ -95,7 +88,6 @@ public static class ApiServiceCollectionExtensions
         services.AddScoped<StatisticsTurnoversService>();
         services.AddSingleton<IssuerLogoFileStore>();
         services.AddScoped<IssuerLogoManagementService>();
-        services.AddScoped<PortfolioDataService>();
         services.AddScoped<InitializationService>();
 
         return services;

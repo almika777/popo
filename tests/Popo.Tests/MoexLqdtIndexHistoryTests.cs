@@ -3,7 +3,7 @@ using System.Net;
 using System.Text.Json;
 using Microsoft.Extensions.Caching.Memory;
 using NUnit.Framework;
-using Popo.Core.PortfolioReturns;
+using Popo.Portfolio.Returns;
 using Popo.HttpClients;
 
 namespace Popo.Tests;

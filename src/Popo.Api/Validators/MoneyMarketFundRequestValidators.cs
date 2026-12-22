@@ -1,7 +1,8 @@
+using Popo.Portfolio.Models;
 using FluentValidation;
 using Popo.Api.Models;
 using Popo.Core.Common;
-using Popo.Core.Portfolio;
+using Popo.Portfolio;
 
 namespace Popo.Api.Validators;
 

@@ -1,4 +1,4 @@
-using Popo.Core.PortfolioReturns;
+using Popo.Core.Enums;
 
 namespace Popo.Storage.Entities;
 

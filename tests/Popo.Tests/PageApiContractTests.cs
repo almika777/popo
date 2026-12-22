@@ -1,11 +1,12 @@
+using Popo.Portfolio.Models;
 using Popo.Recommendations.Models;
 using NUnit.Framework;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Routing;
 using Popo.Api.Models;
 using Popo.Api.Controllers;
-using Popo.Core.Portfolio;
-using Popo.Core.PortfolioReturns;
+using Popo.Portfolio;
+using Popo.Portfolio.Returns;
 using Popo.Core.Statistics;
 using System.Reflection;
 

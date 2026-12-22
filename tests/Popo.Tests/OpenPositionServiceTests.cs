@@ -1,14 +1,14 @@
+using Popo.Core.Enums;
 using System.Reflection;
 using System.Text.Json;
 using NUnit.Framework;
-using Popo.Api.Services.Position.Builders;
-using Popo.Api.Services.Position;
+using Popo.Portfolio.Position.Builders;
+using Popo.Portfolio.Position;
 using Popo.Core.Common;
 using Popo.Core.Contracts.Iss;
 using Popo.Core.HttpClients;
-using Popo.Core.Portfolio;
-using Popo.Core.Portfolio.Position;
-using Popo.Core.Portfolio.Trades;
+using Popo.Portfolio;
+using Popo.Portfolio.Trades;
 
 namespace Popo.Tests;
 

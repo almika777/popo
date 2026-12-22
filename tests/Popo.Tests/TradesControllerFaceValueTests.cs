@@ -1,13 +1,14 @@
+using Popo.Core.Enums;
+using Popo.Portfolio.Models;
 using Microsoft.AspNetCore.Mvc;
 using NUnit.Framework;
 using Popo.Api.Controllers;
 using Popo.Api.Models;
-using Popo.Api.Services.Trades;
+using Popo.Portfolio.Trades;
 using Popo.Core.Bonds;
 using Popo.Core.Contracts.Iss;
 using Popo.Core.HttpClients;
-using Popo.Core.Portfolio;
-using Popo.Core.Portfolio.Trades;
+using Popo.Portfolio;
 
 namespace Popo.Tests;
 

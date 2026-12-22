@@ -1,6 +1,7 @@
+using Popo.Core.Enums;
 using NUnit.Framework;
-using Popo.Core.PortfolioReturns;
-using Popo.Storage.Providers.PortfolioReturns;
+using Popo.Portfolio.Returns;
+using Popo.Portfolio.Persistence;
 
 namespace Popo.Storage.Tests;
 

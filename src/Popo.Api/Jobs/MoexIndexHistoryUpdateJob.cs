@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Popo.Core.HttpClients;
-using Popo.Core.PortfolioReturns;
+using Popo.Portfolio.Returns;
 using Popo.Api.Jobs.Initialization;
 using Popo.Storage;
 

@@ -1,7 +1,8 @@
+using Popo.Portfolio.Models;
 using NUnit.Framework;
 using Popo.Api.Models;
-using Popo.Api.Services.Position;
-using Popo.Core.Portfolio;
+using Popo.Portfolio.Position;
+using Popo.Portfolio;
 
 namespace Popo.Tests;
 

@@ -1,5 +1,3 @@
-using Popo.Core.PortfolioReturns;
-
 namespace Popo.Storage.Entities;
 
 public sealed class PortfolioValuationEntity : IPortfolioOwned

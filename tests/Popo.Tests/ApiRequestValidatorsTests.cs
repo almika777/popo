@@ -1,3 +1,4 @@
+using Popo.Portfolio.Models;
 using Popo.Core.Enums;
 using Popo.Recommendations.Models;
 using FluentValidation;
@@ -12,8 +13,8 @@ using NUnit.Framework;
 using Popo.Api.Filters;
 using Popo.Api.Models;
 using Popo.Api.Validators;
-using Popo.Core.Portfolio;
-using Popo.Core.PortfolioReturns;
+using Popo.Portfolio;
+using Popo.Portfolio.Returns;
 using Popo.Recommendations;
 using Popo.Core.Statistics;
 

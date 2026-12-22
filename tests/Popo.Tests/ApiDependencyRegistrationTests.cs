@@ -1,3 +1,5 @@
+using Popo.Portfolio.Models;
+using Popo.Portfolio.Services;
 using Popo.Recommendations.Models;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Mvc;

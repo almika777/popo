@@ -6,7 +6,7 @@ using Popo.Api.Services.Statistics;
 using Popo.Core;
 using Popo.Core.Bonds;
 using Popo.Core.Common;
-using Popo.Core.Portfolio;
+using Popo.Portfolio;
 using Popo.Core.Statistics;
 using Popo.HttpClients;
 using Popo.HttpClients.Contracts.Iss;

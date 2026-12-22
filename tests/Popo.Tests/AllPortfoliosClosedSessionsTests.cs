@@ -1,6 +1,6 @@
 using NUnit.Framework;
-using Popo.Core.Portfolio;
-using Popo.Core.Portfolio.ClosedSessions;
+using Popo.Portfolio;
+using Popo.Portfolio.ClosedSessions;
 using Popo.Storage;
 
 namespace Popo.Tests;
@@ -10,7 +10,7 @@ public sealed class AllPortfoliosClosedSessionsTests
     [Test]
     public async Task Recalculation_ProcessesEveryPortfolioSeparately()
     {
-        var type = typeof(ClosedPositionSessionsService).Assembly.GetType("Popo.Core.Portfolio.ClosedSessions.AllPortfoliosClosedSessionsService");
+        var type = typeof(ClosedPositionSessionsService).Assembly.GetType("Popo.Portfolio.ClosedSessions.AllPortfoliosClosedSessionsService");
         Assert.That(type, Is.Not.Null);
         var selection = new PortfolioSelection();
         var source = new Source(selection);

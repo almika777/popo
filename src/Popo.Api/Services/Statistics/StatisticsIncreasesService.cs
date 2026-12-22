@@ -2,7 +2,7 @@
 using Popo.Core;
 using Popo.Core.Bonds;
 using Popo.Core.Common;
-using Popo.Core.Portfolio;
+using Popo.Portfolio;
 using Popo.Core.Statistics;
 using Popo.HttpClients;
 

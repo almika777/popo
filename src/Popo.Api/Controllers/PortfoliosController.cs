@@ -1,6 +1,7 @@
+using Popo.Portfolio.Services;
 using Microsoft.AspNetCore.Mvc;
 using Popo.Api.Services;
-using Popo.Core.Portfolio;
+using Popo.Portfolio;
 
 namespace Popo.Api.Controllers;
 

@@ -1,9 +1,9 @@
+using Popo.Core.Enums;
 using NUnit.Framework;
-using Popo.Api.Services.Position;
+using Popo.Portfolio.Position;
 using Popo.Api.Validators;
 using Popo.Core.Contracts.Iss;
-using Popo.Core.Portfolio;
-using Popo.Core.Portfolio.Position;
+using Popo.Portfolio;
 
 namespace Popo.Tests;
 

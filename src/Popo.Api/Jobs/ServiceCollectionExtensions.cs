@@ -5,7 +5,7 @@ using Popo.Storage;
 using Popo.Api.Jobs.Initialization;
 using Popo.Api.Jobs.Jobs;
 using Popo.Api.Jobs.Jobs.Mappings;
-using Popo.Core.Portfolio.ClosedSessions;
+using Popo.Portfolio.ClosedSessions;
 
 namespace Popo.Api.Jobs;
 

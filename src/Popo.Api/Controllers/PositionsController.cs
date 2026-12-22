@@ -1,6 +1,7 @@
+using Popo.Portfolio.Models;
 using Microsoft.AspNetCore.Mvc;
 using Popo.Api.Models;
-using Popo.Api.Services.Position;
+using Popo.Portfolio.Position;
 
 namespace Popo.Api.Controllers;
 

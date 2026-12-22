@@ -1,12 +1,14 @@
+using Popo.Portfolio.Models;
+using Popo.Portfolio.Services;
 using NUnit.Framework;
 using System.Text.Json;
 using Popo.Api.Models;
 using Popo.Api.Services;
-using Popo.Api.Services.Position;
+using Popo.Portfolio.Position;
 using Popo.Core.Bonds;
 using Popo.Core.Common;
-using Popo.Core.Portfolio;
-using Popo.Core.PortfolioReturns;
+using Popo.Portfolio;
+using Popo.Portfolio.Returns;
 
 namespace Popo.Tests;
 

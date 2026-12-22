@@ -1,8 +1,8 @@
+using Popo.Portfolio.Models;
 using Microsoft.AspNetCore.Mvc;
 using Popo.Api.Models;
-using Popo.Api.Services.Trades;
-using Popo.Core.Portfolio;
-using Popo.Core.Portfolio.Trades;
+using Popo.Portfolio.Trades;
+using Popo.Portfolio;
 
 namespace Popo.Api.Controllers;
 

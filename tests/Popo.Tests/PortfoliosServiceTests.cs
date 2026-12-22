@@ -1,6 +1,6 @@
+using Popo.Portfolio.Services;
 using NUnit.Framework;
-using Popo.Api;
-using Popo.Core.Portfolio;
+using Popo.Portfolio;
 
 namespace Popo.Tests;
 
@@ -9,12 +9,10 @@ public sealed class PortfoliosServiceTests
     [Test]
     public async Task CreatingPortfolio_ReturnsItInTheList()
     {
-        var type = typeof(ApiServiceCollectionExtensions).Assembly.GetType("Popo.Api.Services.PortfoliosService");
-        Assert.That(type, Is.Not.Null);
         var provider = new InMemoryPortfoliosProvider();
-        var service = Activator.CreateInstance(type!, provider)!;
-        var created = await (Task<PortfolioRecord>)type!.GetMethod("CreateAsync")!.Invoke(service, ["  ИИС  ", CancellationToken.None])!;
-        var list = await (Task<IReadOnlyList<PortfolioRecord>>)type.GetMethod("GetAsync")!.Invoke(service, [CancellationToken.None])!;
+        var service = new PortfoliosService(provider);
+        var created = await service.CreateAsync("  ИИС  ", CancellationToken.None);
+        var list = await service.GetAsync(CancellationToken.None);
         Assert.That(created.Name, Is.EqualTo("ИИС"));
         Assert.That(list.Select(item => item.Name), Does.Contain("ИИС"));
     }

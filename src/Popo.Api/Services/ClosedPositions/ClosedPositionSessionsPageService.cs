@@ -3,7 +3,7 @@ using Hangfire.Common;
 using Hangfire.States;
 using Popo.Core.Common;
 using Popo.Core.Initialization;
-using Popo.Core.Portfolio.ClosedSessions;
+using Popo.Portfolio.ClosedSessions;
 
 namespace Popo.Api.Services.ClosedPositions;
 

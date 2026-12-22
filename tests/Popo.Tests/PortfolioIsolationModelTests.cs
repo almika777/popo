@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Migrations.Operations;
 using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
+using Popo.Portfolio;
 using Popo.Storage;
 using Popo.Storage.Entities;
 using Popo.Storage.Migrations;
@@ -64,15 +65,14 @@ public sealed class PortfolioIsolationModelTests
     [Test]
     public async Task ContextFactory_UsesPortfolioSelectedInItsOwnScope()
     {
-        var selectionType = typeof(PopoDbContext).Assembly.GetType("Popo.Storage.PortfolioSelection");
-        Assert.That(selectionType, Is.Not.Null);
         var services = new ServiceCollection();
+        services.AddPopoPortfolio();
         services.AddPopoStorage("Host=localhost;Database=unused;Username=unused;Password=unused");
         using var provider = services.BuildServiceProvider();
         using var first = provider.CreateScope();
         using var second = provider.CreateScope();
-        var selection = first.ServiceProvider.GetRequiredService(selectionType!);
-        selectionType!.GetProperty("Id")!.SetValue(selection, 2);
+        var selection = first.ServiceProvider.GetRequiredService<PortfolioSelection>();
+        selection.Id = 2;
 
         await using var firstContext = await first.ServiceProvider.GetRequiredService<IDbContextFactory<PopoDbContext>>().CreateDbContextAsync();
         await using var secondContext = await second.ServiceProvider.GetRequiredService<IDbContextFactory<PopoDbContext>>().CreateDbContextAsync();
