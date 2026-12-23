@@ -1,9 +1,4 @@
-using Popo.MarketData;
-using Popo.Api.Models;
-using Popo.Core;
-using Popo.MarketData.Statistics;
-
-namespace Popo.Api.Services.Statistics;
+namespace Popo.MarketData.Statistics;
 
 public class BondsStatisticsService(
     IHistoryProvider historyProvider,
@@ -12,7 +7,7 @@ public class BondsStatisticsService(
     StatisticsTurnoversService statisticsTurnoversService)
 {
     public async Task<BondDailyStatisticsResult> GetDailyStatisticsAsync(
-        BondDailyStatisticsRequest request,
+        BondDailyStatisticsQuery request,
         CancellationToken ct)
     {
         var previousDate = await historyProvider.GetLatestTradingDateBeforeAsync(request.Date, ct);

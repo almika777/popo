@@ -1,3 +1,4 @@
+using Popo.MarketData;
 using Popo.Portfolio.Position.Builders;
 using Popo.Core;
 using Popo.MarketData.Contracts.Iss;
@@ -8,7 +9,7 @@ namespace Popo.Portfolio.Position;
 
 public sealed class OpenPositionReferenceDataLoader(
     IPortfolioCouponProvider couponProvider,
-    IPortfolioCurrencyRatesProvider currencyRatesProvider,
+    ICurrencyRatesProvider currencyRatesProvider,
     IPositionBuilderFactory positionBuilderFactory)
 {
     public async Task<OpenPositionReferenceData> LoadAsync(
@@ -41,7 +42,7 @@ public sealed class OpenPositionReferenceDataLoader(
         return coupons.ToLookup(coupon => coupon.SecId, StringComparer.Ordinal);
     }
 
-    private async Task<IReadOnlyList<PortfolioCurrencyRateRecord>> LoadCurrentRatesAsync(
+    private async Task<IReadOnlyList<CurrencyRateRecord>> LoadCurrentRatesAsync(
         IReadOnlyList<IGrouping<SecBoard, PortfolioTradeRecord>> groups,
         IReadOnlyDictionary<SecBoard, MoexBond> securities,
         ILookup<string, OpenPositionCoupon> coupons,
@@ -61,7 +62,7 @@ public sealed class OpenPositionReferenceDataLoader(
             : await currencyRatesProvider.GetLatestRatesAsync(currencies, asOf, cancellationToken);
     }
 
-    private async Task<IReadOnlyList<PortfolioCurrencyRateRecord>> LoadHistoricalRatesAsync(
+    private async Task<IReadOnlyList<CurrencyRateRecord>> LoadHistoricalRatesAsync(
         IReadOnlyList<IGrouping<SecBoard, PortfolioTradeRecord>> groups,
         IReadOnlyDictionary<SecBoard, MoexBond> securities,
         ILookup<string, OpenPositionCoupon> coupons,
@@ -77,7 +78,7 @@ public sealed class OpenPositionReferenceDataLoader(
                 .Select(coupon => (coupon.CouponDate, Currency: group.First().CurrencyId)))
             .GroupBy(request => request.CouponDate);
 
-        var rates = new List<PortfolioCurrencyRateRecord>();
+        var rates = new List<CurrencyRateRecord>();
         foreach (var request in requests)
         {
             var currencies = request.Select(item => item.Currency).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
@@ -89,5 +90,5 @@ public sealed class OpenPositionReferenceDataLoader(
 
 public sealed record OpenPositionReferenceData(
     ILookup<string, OpenPositionCoupon> CouponsBySecId,
-    IReadOnlyList<PortfolioCurrencyRateRecord> CurrentRates,
-    IReadOnlyList<PortfolioCurrencyRateRecord> AllRates);
+    IReadOnlyList<CurrencyRateRecord> CurrentRates,
+    IReadOnlyList<CurrencyRateRecord> AllRates);

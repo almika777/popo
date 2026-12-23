@@ -1,3 +1,4 @@
+using Popo.MarketData;
 using Microsoft.Extensions.DependencyInjection;
 using Popo.Portfolio.ClosedSessions;
 using Popo.Portfolio.Persistence;
@@ -19,7 +20,6 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IPortfolioTradesProvider, PortfolioTradesProvider>();
         services.AddScoped<IPortfolioHoldingsProvider, PortfolioHoldingsProvider>();
         services.AddScoped<IPortfolioCouponProvider, PortfolioCouponProvider>();
-        services.AddScoped<IPortfolioCurrencyRatesProvider, PortfolioCurrencyRatesProvider>();
         services.AddScoped<IPortfolioMoneyMarketFundsProvider, PortfolioMoneyMarketFundsProvider>();
         services.AddScoped<IPortfolioValuationsProvider, PortfolioValuationsProvider>();
         services.AddScoped<IPortfolioCashFlowsProvider, PortfolioCashFlowsProvider>();

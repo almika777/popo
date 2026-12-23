@@ -1,3 +1,4 @@
+using Popo.MarketData;
 using Popo.Portfolio.Models;
 using Popo.Portfolio.Services;
 using NUnit.Framework;
@@ -154,7 +155,7 @@ public sealed class PortfolioCurrencyAnalyticsServiceTests
 
     private static PortfolioCurrencyAnalyticsService CreateService(
         FakePositionsService positions,
-        IReadOnlyList<PortfolioCurrencyRateRecord> rates,
+        IReadOnlyList<CurrencyRateRecord> rates,
         FakeBondsService? bonds = null) => new(
         positions,
         new FakeCurrencyRatesProvider(rates),
@@ -188,7 +189,7 @@ public sealed class PortfolioCurrencyAnalyticsServiceTests
     private static MoneyMarketFundRecord Fund(string secId, double quantity, double? currentPrice) => new(
         Guid.NewGuid(), secId, "TQBR", quantity, 100, currentPrice, currentPrice.HasValue ? quantity * currentPrice.Value : null);
 
-    private static PortfolioCurrencyRateRecord Rate(string currencyId, double rateToRub) => new(
+    private static CurrencyRateRecord Rate(string currencyId, double rateToRub) => new(
         currencyId, MoscowTime.Today, rateToRub);
 
     private sealed class FakePositionsService(
@@ -211,14 +212,14 @@ public sealed class PortfolioCurrencyAnalyticsServiceTests
                 : Task.FromResult(assets ?? Array.Empty<PortfolioCurrencyAnalyticsAsset>());
     }
 
-    private sealed class FakeCurrencyRatesProvider(IReadOnlyList<PortfolioCurrencyRateRecord> rates)
-        : IPortfolioCurrencyRatesProvider
+    private sealed class FakeCurrencyRatesProvider(IReadOnlyList<CurrencyRateRecord> rates)
+        : ICurrencyRatesProvider
     {
-        public Task<IReadOnlyList<PortfolioCurrencyRateRecord>> GetLatestRatesAsync(
+        public Task<IReadOnlyList<CurrencyRateRecord>> GetLatestRatesAsync(
             IReadOnlyCollection<string> currencyIds,
             DateOnly asOf,
             CancellationToken cancellationToken) =>
-            Task.FromResult<IReadOnlyList<PortfolioCurrencyRateRecord>>(rates
+            Task.FromResult<IReadOnlyList<CurrencyRateRecord>>(rates
                 .Where(rate => currencyIds.Contains(rate.CurrencyId, StringComparer.OrdinalIgnoreCase)
                                && rate.RateDate <= asOf)
                 .ToArray());

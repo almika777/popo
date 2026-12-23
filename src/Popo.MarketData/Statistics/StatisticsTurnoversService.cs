@@ -1,23 +1,18 @@
-using Popo.MarketData;
-using Popo.Api.Models;
-using Popo.Core;
+using Popo.MarketData.HttpClients;
 using Popo.MarketData.Bonds;
 using Popo.Core.Common;
-using Popo.Portfolio;
-using Popo.MarketData.Statistics;
-using Popo.HttpClients;
 
-namespace Popo.Api.Services.Statistics;
+namespace Popo.MarketData.Statistics;
 
 public class StatisticsTurnoversService(
     TimeProvider timeProvider,
     IHistoryProvider historyProvider,
     IBondsProvider bondsProvider,
-    MoexIssClient moexIssClient,
-    IPortfolioCurrencyRatesProvider currencyRatesProvider)
+    IMoexHttpClient moexHttpClient,
+    ICurrencyRatesProvider currencyRatesProvider)
 {
     public async Task<IReadOnlyList<BondDailyTurnover>> Get(
-        BondDailyStatisticsRequest request,
+        BondDailyStatisticsQuery request,
         CancellationToken ct)
     {
         var today = DateOnly.FromDateTime(MoscowTime.ToMoscow(timeProvider.GetUtcNow()).DateTime);
@@ -28,10 +23,10 @@ public class StatisticsTurnoversService(
     }
 
     private async Task<IReadOnlyList<BondDailyTurnover>> GetToday(
-        BondDailyStatisticsRequest request,
+        BondDailyStatisticsQuery request,
         CancellationToken ct)
     {
-        var marketdata = (await moexIssClient.GetBondsMarketdataAsync(ct)).Values.SelectMany(x => x);
+        var marketdata = (await moexHttpClient.GetActiveBondsMarketdataFreshAsync(ct)).Values.SelectMany(x => x);
         var securities = await bondsProvider.GetSecuritiesAsync(ct);
         var securitiesByBoard = securities.ToDictionary(security => (security.SecId, security.BoardId));
         var candidates = marketdata
@@ -69,7 +64,7 @@ public class StatisticsTurnoversService(
     }
 
     private async Task<IReadOnlyList<BondDailyTurnover>> GetPrevious(
-        BondDailyStatisticsRequest request,
+        BondDailyStatisticsQuery request,
         CancellationToken ct)
     {
         var requested = await historyProvider.GetStatisticsAsync(request.Date, ct);

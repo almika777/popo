@@ -11,6 +11,13 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddPopoMarketData(this IServiceCollection services)
     {
         MarketDataMapping.Register();
+        services.AddScoped<ICurrencyRatesProvider, CurrencyRatesProvider>();
+        services.AddScoped<HistoricalBondDailyPriceComparisonCalculator>();
+        services.AddScoped<CurrentBondDailyPriceComparisonCalculator>();
+        services.AddScoped<BondsStatisticsService>();
+        services.AddScoped<StatisticsIncreasesService>();
+        services.AddScoped<StatisticsDeclinesService>();
+        services.AddScoped<StatisticsTurnoversService>();
         services.AddScoped<IMoexBondDescriptionsStore, MoexBondDescriptionsStore>();
         services.AddScoped<IMoexBondSecuritiesStore, MoexBondSecuritiesStore>();
         services.AddScoped<IActiveMarketSecuritiesStore, ActiveMarketSecuritiesStore>();

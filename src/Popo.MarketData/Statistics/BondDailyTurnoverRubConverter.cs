@@ -1,12 +1,11 @@
 using Popo.Core.Common;
-using Popo.Portfolio;
 
-namespace Popo.Api.Services.Statistics;
+namespace Popo.MarketData.Statistics;
 
 internal static class BondDailyTurnoverRubConverter
 {
     public static async Task<IReadOnlyDictionary<string, double>> GetRatesToRubAsync(
-        IPortfolioCurrencyRatesProvider currencyRatesProvider,
+        ICurrencyRatesProvider currencyRatesProvider,
         IEnumerable<string?> currencyIds,
         DateOnly asOf,
         CancellationToken cancellationToken)

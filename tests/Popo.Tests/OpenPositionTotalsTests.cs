@@ -1,3 +1,4 @@
+using Popo.MarketData;
 using Popo.Portfolio.Models;
 using NUnit.Framework;
 using Popo.Api.Models;
@@ -12,7 +13,7 @@ public sealed class OpenPositionTotalsTests
     public void Calculate_ConvertsEachCurrencyBeforeSumming()
     {
         var positions = new[] { Position("RUB", 1_100, 100), Position("USD", 20, -5) };
-        var rates = new[] { new PortfolioCurrencyRateRecord("USD", new DateOnly(2026, 1, 1), 100) };
+        var rates = new[] { new CurrencyRateRecord("USD", new DateOnly(2026, 1, 1), 100) };
         var result = OpenPositionTotalsCalculator.Calculate(positions, rates);
         Assert.Multiple(() =>
         {

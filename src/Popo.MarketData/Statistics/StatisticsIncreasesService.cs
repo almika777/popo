@@ -1,23 +1,19 @@
-using Popo.MarketData;
-using Popo.Api.Models;
 using Popo.Core;
+using Popo.MarketData.HttpClients;
 using Popo.MarketData.Bonds;
 using Popo.Core.Common;
-using Popo.Portfolio;
-using Popo.MarketData.Statistics;
-using Popo.HttpClients;
 
-namespace Popo.Api.Services.Statistics;
+namespace Popo.MarketData.Statistics;
 
-public class StatisticsDeclinesService(
+public class StatisticsIncreasesService(
     TimeProvider timeProvider,
     IHistoryProvider historyProvider,
     IBondsProvider bondsProvider,
-    MoexIssClient moexIssClient,
-    IPortfolioCurrencyRatesProvider currencyRatesProvider)
+    IMoexHttpClient moexHttpClient,
+    ICurrencyRatesProvider currencyRatesProvider)
 {
     public async Task<(IReadOnlyList<BondDailyChange> Changes, bool HasComparablePrices)> Get(
-        BondDailyStatisticsRequest request,
+        BondDailyStatisticsQuery request,
         DateOnly previousDate,
         CancellationToken ct)
     {
@@ -29,11 +25,11 @@ public class StatisticsDeclinesService(
     }
 
     private async Task<(IReadOnlyList<BondDailyChange> Changes, bool HasComparablePrices)> GetToday(
-        BondDailyStatisticsRequest request,
+        BondDailyStatisticsQuery request,
         DateOnly previousDate,
         CancellationToken ct)
     {
-        var marketdata = (await moexIssClient.GetBondsMarketdataAsync(ct)).Values.SelectMany(x => x);
+        var marketdata = (await moexHttpClient.GetActiveBondsMarketdataFreshAsync(ct)).Values.SelectMany(x => x);
         var previousStatistics = await historyProvider.GetStatisticsAsync(previousDate, ct);
         var securities = await bondsProvider.GetSecuritiesAsync(ct);
         var securitiesByBoard = securities.ToDictionary(security => (security.SecId, security.BoardId));
@@ -76,7 +72,7 @@ public class StatisticsDeclinesService(
                 continue;
 
             hasComparablePrices = true;
-            if (changePercent >= 0)
+            if (changePercent <= 0)
                 continue;
 
             result.Add(new BondDailyChange(
@@ -90,11 +86,11 @@ public class StatisticsDeclinesService(
                 security.EmitterId));
         }
 
-        return (result.OrderBy(x => x.ChangePercent).Take(5).ToList(), hasComparablePrices);
+        return (result.OrderByDescending(x => x.ChangePercent).Take(5).ToList(), hasComparablePrices);
     }
 
     private async Task<(IReadOnlyList<BondDailyChange> Changes, bool HasComparablePrices)> GetPrevious(
-        BondDailyStatisticsRequest request,
+        BondDailyStatisticsQuery request,
         DateOnly previousDate,
         CancellationToken ct)
     {
@@ -141,7 +137,7 @@ public class StatisticsDeclinesService(
                 continue;
 
             hasComparablePrices = true;
-            if (changePercent >= 0)
+            if (changePercent <= 0)
                 continue;
 
             result.Add(new BondDailyChange(
@@ -155,7 +151,7 @@ public class StatisticsDeclinesService(
                 security.EmitterId));
         }
 
-        return (result.OrderBy(x => x.ChangePercent).Take(5).ToList(), hasComparablePrices);
+        return (result.OrderByDescending(x => x.ChangePercent).Take(5).ToList(), hasComparablePrices);
     }
 
     private static bool IsValidPrice(double price) => double.IsFinite(price) && price > 0;

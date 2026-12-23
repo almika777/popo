@@ -1,15 +1,14 @@
 using Popo.Storage;
 using Microsoft.EntityFrameworkCore;
-using Popo.Portfolio;
 
-namespace Popo.Portfolio.Persistence;
+namespace Popo.MarketData.Persistence;
 
-/// <summary>Read-only provider последних сохранённых курсов портфеля.</summary>
-public sealed class PortfolioCurrencyRatesProvider(IDbContextFactory<PopoDbContext> dbContextFactory)
-    : IPortfolioCurrencyRatesProvider
+/// <summary>Read-only provider последних сохранённых курсов валют.</summary>
+public sealed class CurrencyRatesProvider(IDbContextFactory<PopoDbContext> dbContextFactory)
+    : ICurrencyRatesProvider
 {
     /// <inheritdoc />
-    public async Task<IReadOnlyList<PortfolioCurrencyRateRecord>> GetLatestRatesAsync(
+    public async Task<IReadOnlyList<CurrencyRateRecord>> GetLatestRatesAsync(
         IReadOnlyCollection<string> currencyIds,
         DateOnly asOf,
         CancellationToken cancellationToken)
@@ -42,7 +41,7 @@ public sealed class PortfolioCurrencyRatesProvider(IDbContextFactory<PopoDbConte
                 rate => new { CurrencyId = rate.CurrencyCode, rate.RateDate },
                 (_, rate) => new { rate.CurrencyCode, rate.RateDate, rate.UnitRate })
             .OrderBy(rate => rate.CurrencyCode)
-            .Select(rate => new PortfolioCurrencyRateRecord(
+            .Select(rate => new CurrencyRateRecord(
                 rate.CurrencyCode,
                 rate.RateDate,
                 rate.UnitRate))

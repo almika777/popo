@@ -1,6 +1,4 @@
-using Popo.MarketData.Statistics;
-
-namespace Popo.Api.Services;
+namespace Popo.MarketData.Statistics;
 
 public sealed class HistoricalBondDailyPriceComparisonCalculator(IBondDailyPriceHistoryProvider historyProvider)
     : IBondDailyPriceComparisonCalculator

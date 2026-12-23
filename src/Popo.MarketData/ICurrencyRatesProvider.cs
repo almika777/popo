@@ -1,14 +1,14 @@
-namespace Popo.Portfolio;
+namespace Popo.MarketData;
 
-/// <summary>Читает сохранённые курсы валют для расчётов портфеля.</summary>
-public interface IPortfolioCurrencyRatesProvider
+/// <summary>Читает сохранённые курсы валют для расчётов приложения.</summary>
+public interface ICurrencyRatesProvider
 {
     /// <summary>Возвращает последний курс каждой запрошенной валюты не позже указанной даты.</summary>
     /// <param name="currencyIds">Коды валют для выборки.</param>
     /// <param name="asOf">Последняя допустимая дата курса.</param>
     /// <param name="cancellationToken">Токен отмены операции.</param>
     /// <returns>Найденные курсы; неизвестные валюты отсутствуют в результате.</returns>
-    Task<IReadOnlyList<PortfolioCurrencyRateRecord>> GetLatestRatesAsync(
+    Task<IReadOnlyList<CurrencyRateRecord>> GetLatestRatesAsync(
         IReadOnlyCollection<string> currencyIds,
         DateOnly asOf,
         CancellationToken cancellationToken);

@@ -1,13 +1,13 @@
+using Popo.MarketData;
+using Popo.MarketData.Persistence;
 using Microsoft.EntityFrameworkCore;
 using NUnit.Framework;
-using Popo.Portfolio;
 using Popo.Storage.Entities;
-using Popo.Portfolio.Persistence;
 
 namespace Popo.Storage.Tests;
 
 [TestFixture]
-public sealed class PortfolioCurrencyRatesProviderTests
+public sealed class CurrencyRatesProviderTests
 {
     [Test]
     public async Task GetLatestRatesAsyncReturnsMostRecentRateNotAfterAsOf()
@@ -18,7 +18,7 @@ public sealed class PortfolioCurrencyRatesProviderTests
             Rate(new DateOnly(2026, 10, 17), database.Usd, 90),
             Rate(new DateOnly(2026, 10, 19), database.Usd, 91),
             Rate(new DateOnly(2026, 10, 21), database.Usd, 99));
-        var provider = new PortfolioCurrencyRatesProvider(database.ContextFactory);
+        var provider = new CurrencyRatesProvider(database.ContextFactory);
 
         var result = await provider.GetLatestRatesAsync([database.Usd], asOf, CancellationToken.None);
 
@@ -37,7 +37,7 @@ public sealed class PortfolioCurrencyRatesProviderTests
             Rate(new DateOnly(2026, 10, 19), database.Usd, 91),
             Rate(new DateOnly(2026, 10, 19), database.Cny, 13),
             Rate(new DateOnly(2026, 10, 21), database.Usd, 99));
-        var provider = new PortfolioCurrencyRatesProvider(database.ContextFactory);
+        var provider = new CurrencyRatesProvider(database.ContextFactory);
 
         var result = await provider.GetLatestRatesAsync([database.Usd], asOf, CancellationToken.None);
 
@@ -50,7 +50,7 @@ public sealed class PortfolioCurrencyRatesProviderTests
     {
         await using var database = new SharedCurrencyTestData();
         await AddRatesAsync(database, Rate(new DateOnly(2026, 10, 19), database.Usd, 91));
-        var provider = new PortfolioCurrencyRatesProvider(database.ContextFactory);
+        var provider = new CurrencyRatesProvider(database.ContextFactory);
 
         var result = await provider.GetLatestRatesAsync([database.Cny], new DateOnly(2026, 10, 20), CancellationToken.None);
 
@@ -66,7 +66,7 @@ public sealed class PortfolioCurrencyRatesProviderTests
             Rate(new DateOnly(2026, 10, 19), database.Usd, 91),
             Rate(new DateOnly(2026, 10, 18), database.Cny, 13),
             Rate(new DateOnly(2026, 10, 21), database.Eur, 100));
-        var provider = new PortfolioCurrencyRatesProvider(database.ContextFactory);
+        var provider = new CurrencyRatesProvider(database.ContextFactory);
 
         var result = await provider.GetAvailableCurrencyIdsAsync(asOf, CancellationToken.None);
 
@@ -79,7 +79,7 @@ public sealed class PortfolioCurrencyRatesProviderTests
         await using var database = new SharedCurrencyTestData();
         var asOf = new DateOnly(2026, 10, 20);
         await AddRatesAsync(database, Rate(new DateOnly(2026, 10, 19), database.Usd, 91));
-        var provider = new PortfolioCurrencyRatesProvider(database.ContextFactory);
+        var provider = new CurrencyRatesProvider(database.ContextFactory);
 
         await provider.GetLatestRatesAsync([database.Usd], asOf, CancellationToken.None);
         await provider.GetAvailableCurrencyIdsAsync(asOf, CancellationToken.None);

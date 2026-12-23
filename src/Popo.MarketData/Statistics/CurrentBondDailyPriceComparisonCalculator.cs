@@ -1,9 +1,8 @@
 using Popo.Core.Common;
 using Popo.MarketData.Contracts.Iss;
 using Popo.MarketData.HttpClients;
-using Popo.MarketData.Statistics;
 
-namespace Popo.Api.Services;
+namespace Popo.MarketData.Statistics;
 
 public sealed class CurrentBondDailyPriceComparisonCalculator(
     IBondDailyPriceHistoryProvider historyProvider,

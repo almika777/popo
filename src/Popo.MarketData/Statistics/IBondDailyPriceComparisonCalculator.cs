@@ -1,4 +1,4 @@
-namespace Popo.Api.Services;
+namespace Popo.MarketData.Statistics;
 
 public interface IBondDailyPriceComparisonCalculator
 {

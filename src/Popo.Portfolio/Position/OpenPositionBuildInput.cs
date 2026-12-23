@@ -1,3 +1,4 @@
+using Popo.MarketData;
 using Popo.MarketData.Contracts.Iss;
 using Popo.Portfolio;
 using Popo.Portfolio.Position;
@@ -11,6 +12,6 @@ public sealed record OpenPositionBuildInput
     public required MoexBond Security { get; init; }
     public required DateOnly AsOf { get; init; }
     public IReadOnlyList<OpenPositionCoupon> Coupons { get; init; } = [];
-    public PortfolioCurrencyRateRecord? CurrentCurrencyRate { get; init; }
-    public IReadOnlyList<PortfolioCurrencyRateRecord> CurrencyRates { get; init; } = [];
+    public CurrencyRateRecord? CurrentCurrencyRate { get; init; }
+    public IReadOnlyList<CurrencyRateRecord> CurrencyRates { get; init; } = [];
 }

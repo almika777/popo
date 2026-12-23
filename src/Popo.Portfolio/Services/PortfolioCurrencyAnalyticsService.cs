@@ -1,3 +1,4 @@
+using Popo.MarketData;
 using Popo.Portfolio.Models;
 using Popo.Portfolio.Position;
 using Popo.MarketData.Bonds;
@@ -9,7 +10,7 @@ namespace Popo.Portfolio.Services;
 /// <summary>Собирает текущие данные и выполняет stateless-срез портфеля по валютам.</summary>
 public sealed class PortfolioCurrencyAnalyticsService(
     IPortfolioPositionsService positionsService,
-    IPortfolioCurrencyRatesProvider currencyRatesProvider,
+    ICurrencyRatesProvider currencyRatesProvider,
     IBondsService bondsService,
     PortfolioCurrencyAnalyticsCalculator calculator)
 {
@@ -121,7 +122,7 @@ public sealed class PortfolioCurrencyAnalyticsService(
 
     private static double? GetCurrentRate(
         string currencyId,
-        IReadOnlyList<PortfolioCurrencyRateRecord> rates)
+        IReadOnlyList<CurrencyRateRecord> rates)
     {
         if (IsRubleCurrency(currencyId))
         {

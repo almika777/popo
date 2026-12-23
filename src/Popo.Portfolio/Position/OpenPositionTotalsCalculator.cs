@@ -1,3 +1,4 @@
+using Popo.MarketData;
 using Popo.Portfolio.Models;
 using Popo.Portfolio;
 
@@ -6,7 +7,7 @@ namespace Popo.Portfolio.Position;
 public static class OpenPositionTotalsCalculator
 {
     public static PositionTotalsResponse Calculate(
-        IReadOnlyList<PositionResponse> positions, IReadOnlyList<PortfolioCurrencyRateRecord> rates)
+        IReadOnlyList<PositionResponse> positions, IReadOnlyList<CurrencyRateRecord> rates)
     {
         var ratesByCurrency = rates
             .ToDictionary(rate => rate.CurrencyId, rate => rate.RateToRub, StringComparer.OrdinalIgnoreCase);
