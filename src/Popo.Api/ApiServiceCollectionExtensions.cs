@@ -1,3 +1,4 @@
+using Popo.MarketData.Issuers;
 using Popo.Portfolio.Models;
 using Popo.MarketData;
 using Popo.Portfolio.Services;
@@ -80,8 +81,12 @@ public static class ApiServiceCollectionExtensions
         services.AddScoped<IValidator<PortfolioCurrencyAnalyticsRequest>, PortfolioCurrencyAnalyticsRequestValidator>();
         services.AddScoped<IValidator<UpsertPortfolioTradeRequest>, UpsertPortfolioTradeRequestValidator>();
         services.AddScoped<IValidator<CreatePortfolioRequest>, CreatePortfolioRequestValidator>();
-        services.AddSingleton<IssuerLogoFileStore>();
-        services.AddScoped<IssuerLogoManagementService>();
+        services.AddSingleton(provider =>
+        {
+            var environment = provider.GetRequiredService<IHostEnvironment>();
+            return new IssuerLogoFileStore(IssuerLogoFileStore.ResolveDirectory(
+                configuration["IssuerLogos:Directory"], environment.ContentRootPath));
+        });
         services.AddScoped<InitializationService>();
 
         return services;

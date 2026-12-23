@@ -31,6 +31,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IBondsProvider, BondsProvider>();
         services.AddScoped<IBondDailyPriceHistoryProvider, BondDailyPriceHistoryProvider>();
         services.AddScoped<IIssuerLogoIssuerProvider, IssuerLogoIssuerProvider>();
+        services.AddScoped<IssuerLogoManagementService>();
         services.AddScoped<IRatingsProvider, RatingsProvider>();
         services.AddScoped<ICashFlowInputsProvider, CashFlowInputsProvider>();
         services.AddScoped<IHistoryProvider, HistoryProvider>();

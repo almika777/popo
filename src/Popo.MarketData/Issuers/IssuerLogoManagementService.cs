@@ -1,8 +1,6 @@
-using Popo.Api.Models;
 using Popo.Core.Common;
-using Popo.MarketData.Issuers;
 
-namespace Popo.Api.Services;
+namespace Popo.MarketData.Issuers;
 
 public sealed class IssuerLogoManagementService(
     IIssuerLogoIssuerProvider issuerProvider,
@@ -16,13 +14,12 @@ public sealed class IssuerLogoManagementService(
             .ToArray();
     }
 
-    public async Task UploadAsync(IssuerLogoUploadRequest request, CancellationToken cancellationToken)
+    public async Task UploadAsync(int emitterId, string extension, Stream content, CancellationToken cancellationToken)
     {
-        if (!await issuerProvider.ExistsAsync(request.EmitterId, cancellationToken))
+        if (!await issuerProvider.ExistsAsync(emitterId, cancellationToken))
             throw new ApplicationResourceNotFoundException("Эмитент не найден.");
 
-        await using var content = request.File!.OpenReadStream();
-        await fileStore.SaveAsync(request.EmitterId, Path.GetExtension(request.File.FileName), content, cancellationToken);
+        await fileStore.SaveAsync(emitterId, extension, content, cancellationToken);
     }
 
     public async Task<IssuerLogoImage> GetLogoAsync(int emitterId, CancellationToken cancellationToken) =>

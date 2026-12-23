@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Popo.Api.Models;
-using Popo.Api.Services;
+using Popo.MarketData.Issuers;
 
 namespace Popo.Api.Controllers;
 
@@ -18,7 +18,8 @@ public sealed class IssuerLogosController(IssuerLogoManagementService service) :
     [RequestSizeLimit(2 * 1024 * 1024 + 64 * 1024)]
     public async Task<IActionResult> Upload([FromForm] IssuerLogoUploadRequest request, CancellationToken cancellationToken)
     {
-        await service.UploadAsync(request, cancellationToken);
+        await using var content = request.File!.OpenReadStream();
+        await service.UploadAsync(request.EmitterId, Path.GetExtension(request.File.FileName), content, cancellationToken);
         return NoContent();
     }
 

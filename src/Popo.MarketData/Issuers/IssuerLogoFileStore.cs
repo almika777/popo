@@ -1,22 +1,17 @@
 using System.Xml;
 using System.Xml.Linq;
 using System.Buffers.Binary;
-using Popo.Api.Validators;
 
-namespace Popo.Api.Services;
+namespace Popo.MarketData.Issuers;
 
 public sealed record IssuerLogoImage(byte[] Content, string ContentType);
 
 public sealed class IssuerLogoFileStore
 {
+    public const int MaximumFileSize = 2 * 1024 * 1024;
     private static readonly byte[] PngSignature = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
     private const string SvgNamespace = "http://www.w3.org/2000/svg";
     private readonly string _directory;
-
-    public IssuerLogoFileStore(IConfiguration configuration, IHostEnvironment environment)
-        : this(ResolveDirectory(configuration["IssuerLogos:Directory"], environment.ContentRootPath))
-    {
-    }
 
     public IssuerLogoFileStore(string directory)
     {
@@ -55,7 +50,7 @@ public sealed class IssuerLogoFileStore
             var read = await content.ReadAsync(chunk, cancellationToken);
             if (read == 0)
                 break;
-            if (buffer.Length + read > IssuerLogoUploadRequestValidator.MaximumFileSize)
+            if (buffer.Length + read > MaximumFileSize)
                 throw new InvalidDataException("Размер логотипа не должен превышать 2 МБ.");
             await buffer.WriteAsync(chunk.AsMemory(0, read), cancellationToken);
         }
@@ -95,7 +90,7 @@ public sealed class IssuerLogoFileStore
         return null;
     }
 
-    private static string ResolveDirectory(string? configuredDirectory, string contentRoot)
+    public static string ResolveDirectory(string? configuredDirectory, string contentRoot)
     {
         if (!string.IsNullOrWhiteSpace(configuredDirectory))
             return Path.IsPathRooted(configuredDirectory)
