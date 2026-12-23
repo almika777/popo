@@ -1,11 +1,11 @@
-using Popo.Core.MarketData;
+using Popo.MarketData;
 using Popo.Core.Enums;
 using Popo.Core;
-using Popo.Core.Bonds;
+using Popo.MarketData.Bonds;
 using Popo.Recommendations;
 using Popo.Core.Common;
-using Popo.Core.Contracts.Iss;
-using Popo.Core.HttpClients;
+using Popo.MarketData.Contracts.Iss;
+using Popo.MarketData.HttpClients;
 
 namespace Popo.Recommendations;
 

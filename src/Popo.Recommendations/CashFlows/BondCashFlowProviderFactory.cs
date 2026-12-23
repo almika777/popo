@@ -1,4 +1,4 @@
-using Popo.Core.Bonds;
+using Popo.MarketData.Bonds;
 
 namespace Popo.Recommendations;
 

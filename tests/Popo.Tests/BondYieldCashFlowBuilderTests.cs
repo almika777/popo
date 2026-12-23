@@ -1,4 +1,4 @@
-using Popo.Core.MarketData;
+using Popo.MarketData;
 using NUnit.Framework;
 using Popo.Recommendations;
 

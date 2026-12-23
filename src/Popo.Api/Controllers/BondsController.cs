@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Popo.Api.Models;
-using Popo.Core.Bonds;
+using Popo.MarketData.Bonds;
 
 namespace Popo.Api.Controllers;
 

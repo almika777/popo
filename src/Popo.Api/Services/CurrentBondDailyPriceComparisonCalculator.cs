@@ -1,7 +1,7 @@
 using Popo.Core.Common;
-using Popo.Core.Contracts.Iss;
-using Popo.Core.HttpClients;
-using Popo.Core.Statistics;
+using Popo.MarketData.Contracts.Iss;
+using Popo.MarketData.HttpClients;
+using Popo.MarketData.Statistics;
 
 namespace Popo.Api.Services;
 

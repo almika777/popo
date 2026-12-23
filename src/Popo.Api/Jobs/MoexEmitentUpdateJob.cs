@@ -1,19 +1,15 @@
-using EFCore.BulkExtensions;
-using Mapster;
-using Microsoft.EntityFrameworkCore;
-using Popo.Core.HttpClients;
+using Popo.MarketData;
+using Popo.MarketData.HttpClients;
 using Popo.Api.Jobs.Initialization;
-using Popo.Storage;
-using Popo.Storage.Entities.Moex;
 
 namespace Popo.Api.Jobs.Jobs;
 
 public sealed class MoexEmitentUpdateJob(
     IMoexHttpClient moexHttpClient,
-    IDbContextFactory<PopoDbContext> dbContextFactory,
+    IMoexIssuersStore store,
     ILogger<MoexBondUpdateJob> logger,
     IInitializationProgressReporter progressReporter)
-    : JobBase(dbContextFactory, logger, progressReporter), IMoexEmitentUpdateJob
+    : JobBase(logger, progressReporter), IMoexEmitentUpdateJob
 {
     public async Task UpdateAsync(CancellationToken ct = default)
     {
@@ -21,15 +17,8 @@ public sealed class MoexEmitentUpdateJob(
             () => moexHttpClient.GetAllEmitentDescriptionAsync(ct),
             "получение списка эмитентов MOEX", ct);
 
-        var entities = emitents.Select(x => x.Adapt<MoexEmitentEntity>());
         await ReportProgressAsync(0, emitents.Count, "Сохранение эмитентов", ct);
-
-        await using var ctx = await CreateDbContextAsync(ct);
-        await ctx.BulkInsertOrUpdateAsync(entities, config =>
-        {
-            config.UpdateByProperties = [nameof(MoexEmitentEntity.Id)];
-            config.PropertiesToExcludeOnUpdate = [nameof(MoexEmitentEntity.Id)];
-        }, cancellationToken: ct);
+        await store.UpsertAsync(emitents, ct);
         await ReportProgressAsync(emitents.Count, emitents.Count, "Сохранение эмитентов", ct);
     }
 }

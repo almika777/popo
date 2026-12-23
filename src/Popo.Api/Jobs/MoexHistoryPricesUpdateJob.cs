@@ -1,55 +1,43 @@
+using Popo.MarketData.Contracts.Iss;
+using Popo.MarketData;
+using Popo.MarketData.Persistence;
 using System.Collections.Concurrent;
 using System.Threading.Channels;
-using EFCore.BulkExtensions;
-using Mapster;
-using Microsoft.EntityFrameworkCore;
 using Popo.Core.Common;
-using Popo.Core.HttpClients;
+using Popo.MarketData.HttpClients;
 using Popo.Api.Jobs.Initialization;
-using Popo.Storage;
-using Popo.Storage.Entities.Moex;
-using Popo.Storage.Providers;
 
 namespace Popo.Api.Jobs.Jobs;
 
 public sealed class MoexHistoryPricesUpdateJob(
     IMoexHttpClient moexHttpClient,
-    IDbContextFactory<PopoDbContext> dbContextFactory,
+    IActiveMarketSecuritiesStore securitiesStore,
+    IBondPriceHistoryStore historyStore,
     ILogger<MoexHistoryPricesUpdateJob> logger,
     DailyVolumeStatisticsStore statisticsStore,
     IInitializationProgressReporter progressReporter)
-    : JobBase(dbContextFactory, logger, progressReporter), IMoexHistoryPricesUpdateJob
+    : JobBase(logger, progressReporter), IMoexHistoryPricesUpdateJob
 {
-    private readonly IDbContextFactory<PopoDbContext> _dbContextFactory = dbContextFactory;
     private new const int BatchSize = 2000;
 
     public async Task UpdateAsync(CancellationToken ct = default)
     {
-        await using var initContext = await _dbContextFactory.CreateDbContextAsync(ct);
-
-        var activeBonds = (await initContext.ActiveSecEntities.ToListAsync(ct))
-            .Where(x => RelationHelper.BoardCurrency.ContainsKey(x.PrimaryBoardId)).ToList();
+        var activeBonds = await securitiesStore.GetByBoardsAsync(RelationHelper.BoardCurrency.Keys, ct);
         await ReportProgressAsync(0, activeBonds.Count, "Загрузка истории цен", ct);
-
-        var maxDatesBySecIdBoardId = await initContext.MoexHistoryYieldsEntities
-            .GroupBy(x => new { x.SecId, x.BoardId })
-            .Select(g => new { g.Key.SecId, g.Key.BoardId, MaxDate = g.Max(z => z.TradeDate) })
-            .ToDictionaryAsync(x => (x.SecId, x.BoardId), x => x.MaxDate, ct);
+        var maxDatesBySecIdBoardId = await historyStore.GetLatestDatesAsync(ct);
 
         // Канал разгружает пул подключений: пишет строго один поток
-        var channel = Channel.CreateBounded<MoexHistoryYieldsEntity>(new BoundedChannelOptions(10000)
+        var channel = Channel.CreateBounded<MoexHistoryYields>(new BoundedChannelOptions(10000)
         {
             FullMode = BoundedChannelFullMode.Wait,
             SingleReader = true,
             SingleWriter = false
         });
 
-        await using var writeContext = await _dbContextFactory.CreateDbContextAsync(ct);
-
         // Потребитель: забирает данные из канала и пишет в Postgres через COPY
         var dbWriterTask = Task.Run(async () =>
         {
-            var batch = new List<MoexHistoryYieldsEntity>(BatchSize);
+            var batch = new List<MoexHistoryYields>(BatchSize);
 
             try
             {
@@ -59,14 +47,14 @@ public sealed class MoexHistoryPricesUpdateJob(
 
                     if (batch.Count >= BatchSize)
                     {
-                        await writeContext.BulkInsertAsync(batch, cancellationToken: ct);
+                        await historyStore.InsertAsync(batch, ct);
                         batch.Clear();
                     }
                 }
 
                 if (batch.Count > 0)
                 {
-                    await writeContext.BulkInsertAsync(batch, cancellationToken: ct);
+                    await historyStore.InsertAsync(batch, ct);
                 }
             }
             catch (Exception exception)
@@ -101,7 +89,7 @@ public sealed class MoexHistoryPricesUpdateJob(
 
                         foreach (var item in resBySec)
                         {
-                            await channel.Writer.WriteAsync(item.Adapt<MoexHistoryYieldsEntity>(), token);
+                            await channel.Writer.WriteAsync(item, token);
                         }
                     }
                     catch (OperationCanceledException) when (token.IsCancellationRequested)

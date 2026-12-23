@@ -3,7 +3,7 @@ using NUnit.Framework;
 using Popo.Api.Models;
 using Popo.Api.Services;
 using Popo.Core.Common;
-using Popo.Core.Issuers;
+using Popo.MarketData.Issuers;
 
 namespace Popo.Tests;
 

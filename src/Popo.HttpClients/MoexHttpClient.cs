@@ -1,5 +1,5 @@
-using Popo.Core.Contracts.Iss;
-using Popo.Core.HttpClients;
+using Popo.MarketData.Contracts.Iss;
+using Popo.MarketData.HttpClients;
 using Popo.HttpClients.Common;
 
 namespace Popo.HttpClients;

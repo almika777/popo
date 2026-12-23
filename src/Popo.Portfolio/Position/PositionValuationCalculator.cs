@@ -1,4 +1,4 @@
-using Popo.Core.Contracts.Iss;
+using Popo.MarketData.Contracts.Iss;
 using Popo.Portfolio;
 using static Popo.Portfolio.Position.PositionCurrencyRates;
 

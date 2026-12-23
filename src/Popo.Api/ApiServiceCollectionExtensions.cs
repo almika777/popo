@@ -1,4 +1,5 @@
 using Popo.Portfolio.Models;
+using Popo.MarketData;
 using Popo.Portfolio.Services;
 using Popo.Portfolio;
 using Popo.Recommendations;
@@ -53,7 +54,7 @@ public static class ApiServiceCollectionExtensions
                 "http://127.0.0.1:7955")
             .AllowAnyHeader()
             .AllowAnyMethod()));
-        services.AddPopoCore();
+        services.AddPopoMarketData();
         services.AddPopoRecommendations();
         services.AddPopoPortfolio();
         services.AddExceptionHandler<ApiExceptionHandler>();

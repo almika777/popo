@@ -1,13 +1,14 @@
+using Popo.MarketData;
 using NUnit.Framework;
 using Microsoft.Extensions.Caching.Memory;
 using Popo.Api.Models;
 using Popo.Api.Services;
 using Popo.Api.Services.Statistics;
 using Popo.Core;
-using Popo.Core.Bonds;
+using Popo.MarketData.Bonds;
 using Popo.Core.Common;
 using Popo.Portfolio;
-using Popo.Core.Statistics;
+using Popo.MarketData.Statistics;
 using Popo.HttpClients;
 using Popo.HttpClients.Contracts.Iss;
 

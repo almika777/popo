@@ -7,7 +7,7 @@ using Popo.Api.Models;
 using Popo.Api.Controllers;
 using Popo.Portfolio;
 using Popo.Portfolio.Returns;
-using Popo.Core.Statistics;
+using Popo.MarketData.Statistics;
 using System.Reflection;
 
 namespace Popo.Tests;

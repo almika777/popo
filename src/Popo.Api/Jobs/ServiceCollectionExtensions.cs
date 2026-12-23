@@ -4,7 +4,6 @@ using Hangfire.PostgreSql;
 using Popo.Storage;
 using Popo.Api.Jobs.Initialization;
 using Popo.Api.Jobs.Jobs;
-using Popo.Api.Jobs.Jobs.Mappings;
 using Popo.Portfolio.ClosedSessions;
 
 namespace Popo.Api.Jobs;
@@ -15,7 +14,6 @@ public static class ApiJobsServiceCollectionExtensions
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        MapConfig.Register();
         HangfireJobTypeCompatibility.RegisterLegacyTypeResolver();
         var connectionString = configuration.GetPopoConnectionString();
         services.AddHangfire(hangfire => hangfire

@@ -1,5 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
-using Popo.Core.HttpClients;
+using Popo.MarketData.HttpClients;
 
 namespace Popo.HttpClients;
 

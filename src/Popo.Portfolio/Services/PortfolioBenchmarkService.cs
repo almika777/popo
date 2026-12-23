@@ -1,8 +1,9 @@
+using Popo.MarketData;
 using System.Net.Http;
 using System.Text.Json;
-using Popo.Core.Contracts.Iss;
+using Popo.MarketData.Contracts.Iss;
 using Popo.Core.Common;
-using Popo.Core.HttpClients;
+using Popo.MarketData.HttpClients;
 using Popo.Portfolio.Returns;
 
 namespace Popo.Portfolio.Services;

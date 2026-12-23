@@ -1,22 +1,15 @@
 using Microsoft.EntityFrameworkCore;
 using Polly;
 using Popo.Api.Jobs.Initialization;
-using Popo.Storage;
 
 namespace Popo.Api.Jobs.Jobs;
 
 public abstract class JobBase(
-    IDbContextFactory<PopoDbContext> dbContextFactory,
     ILogger logger,
     IInitializationProgressReporter progressReporter)
 {
     private const int RetryAttempts = 3;
     protected const int BatchSize = 250;
-
-    protected async Task<PopoDbContext> CreateDbContextAsync(CancellationToken ct)
-    {
-        return await dbContextFactory.CreateDbContextAsync(ct);
-    }
 
     protected Task ReportProgressAsync(
         int processedItems,

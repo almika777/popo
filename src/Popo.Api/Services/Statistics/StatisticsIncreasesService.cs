@@ -1,9 +1,10 @@
-﻿using Popo.Api.Models;
+﻿using Popo.MarketData;
+using Popo.Api.Models;
 using Popo.Core;
-using Popo.Core.Bonds;
+using Popo.MarketData.Bonds;
 using Popo.Core.Common;
 using Popo.Portfolio;
-using Popo.Core.Statistics;
+using Popo.MarketData.Statistics;
 using Popo.HttpClients;
 
 namespace Popo.Api.Services.Statistics;

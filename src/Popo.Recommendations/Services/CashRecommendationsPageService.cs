@@ -1,5 +1,5 @@
 using Popo.Recommendations.Models;
-using Popo.Core.Bonds;
+using Popo.MarketData.Bonds;
 using Popo.Recommendations;
 
 namespace Popo.Recommendations.Services;

@@ -1,4 +1,4 @@
-using Popo.Core.Statistics;
+using Popo.MarketData.Statistics;
 
 namespace Popo.Api.Services;
 

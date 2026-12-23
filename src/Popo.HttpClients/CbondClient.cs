@@ -1,7 +1,7 @@
 using System.Net.Http.Json;
 using System.Text.Json;
-using Popo.Core.Contracts;
-using Popo.Core.HttpClients;
+using Popo.MarketData.Contracts;
+using Popo.MarketData.HttpClients;
 
 namespace Popo.HttpClients;
 

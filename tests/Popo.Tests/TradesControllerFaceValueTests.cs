@@ -5,9 +5,9 @@ using NUnit.Framework;
 using Popo.Api.Controllers;
 using Popo.Api.Models;
 using Popo.Portfolio.Trades;
-using Popo.Core.Bonds;
-using Popo.Core.Contracts.Iss;
-using Popo.Core.HttpClients;
+using Popo.MarketData.Bonds;
+using Popo.MarketData.Contracts.Iss;
+using Popo.MarketData.HttpClients;
 using Popo.Portfolio;
 
 namespace Popo.Tests;

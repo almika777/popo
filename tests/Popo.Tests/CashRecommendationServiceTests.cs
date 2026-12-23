@@ -1,9 +1,9 @@
-using Popo.Core.MarketData;
+using Popo.MarketData;
 using Popo.Recommendations.Persistence;
 using Popo.Recommendations.Models;
 using Popo.Core.Enums;
 using NUnit.Framework;
-using Popo.Core.Bonds;
+using Popo.MarketData.Bonds;
 using Popo.Recommendations;
 
 namespace Popo.Tests;

@@ -1,4 +1,4 @@
-using Popo.Core.MarketData;
+using Popo.MarketData;
 using Popo.Core;
 
 namespace Popo.Recommendations;

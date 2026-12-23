@@ -16,5 +16,5 @@
 Сводка и оценка портфеля используют `PortfolioPositionsService`.
 Фоновый пересчёт закрытых сессий вызывает `AllPortfoliosClosedSessionsService` через адаптер API.
 
-Общие рыночные контракты находятся в `Popo.Core`, EF-контекст и миграции — в `Popo.Database`.
+Общие рыночные контракты находятся в `Popo.MarketData`, EF-контекст и миграции — в `Popo.Database`.
 Регистрация зависимостей модуля выполняется через `AddPopoPortfolio`.

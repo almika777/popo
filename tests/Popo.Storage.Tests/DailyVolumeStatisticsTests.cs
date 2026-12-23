@@ -1,3 +1,5 @@
+using Popo.MarketData.Persistence;
+using Popo.MarketData;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;

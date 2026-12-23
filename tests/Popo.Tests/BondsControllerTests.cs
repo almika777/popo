@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using NUnit.Framework;
 using Popo.Api.Controllers;
 using Popo.Api.Models;
-using Popo.Core.Bonds;
+using Popo.MarketData.Bonds;
 
 namespace Popo.Tests;
 

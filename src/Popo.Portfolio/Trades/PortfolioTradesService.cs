@@ -1,6 +1,6 @@
-using Popo.Core.Bonds;
+using Popo.MarketData.Bonds;
 using Popo.Core.Common;
-using Popo.Core.HttpClients;
+using Popo.MarketData.HttpClients;
 using Popo.Portfolio;
 using Popo.Portfolio.Trades;
 

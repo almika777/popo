@@ -1,6 +1,6 @@
-using Popo.Core.MarketData;
+using Popo.MarketData;
 using Popo.Core.Enums;
-using Popo.Core.Bonds;
+using Popo.MarketData.Bonds;
 
 namespace Popo.Recommendations;
 

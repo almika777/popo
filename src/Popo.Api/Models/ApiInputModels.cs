@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using Popo.Core.Statistics;
+using Popo.MarketData.Statistics;
 
 namespace Popo.Api.Models;
 

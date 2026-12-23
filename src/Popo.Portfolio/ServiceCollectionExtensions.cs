@@ -23,7 +23,6 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IPortfolioMoneyMarketFundsProvider, PortfolioMoneyMarketFundsProvider>();
         services.AddScoped<IPortfolioValuationsProvider, PortfolioValuationsProvider>();
         services.AddScoped<IPortfolioCashFlowsProvider, PortfolioCashFlowsProvider>();
-        services.AddScoped<IMoexIndexHistoryStore, MoexIndexHistoryStore>();
         services.AddScoped<IPortfolioBondBenchmarkHistoryProvider, PortfolioBondBenchmarkHistoryProvider>();
         services.AddScoped<IClosedPositionSessionSourceProvider, ClosedPositionSessionSourceProvider>();
         services.AddScoped<IClosedPositionSessionsProvider, ClosedPositionSessionsProvider>();

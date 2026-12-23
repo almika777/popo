@@ -16,7 +16,7 @@ using Popo.Api.Validators;
 using Popo.Portfolio;
 using Popo.Portfolio.Returns;
 using Popo.Recommendations;
-using Popo.Core.Statistics;
+using Popo.MarketData.Statistics;
 
 namespace Popo.Tests;
 

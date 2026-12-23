@@ -1,4 +1,4 @@
-using Popo.Core.MarketData;
+using Popo.MarketData;
 namespace Popo.Recommendations;
 
 public static class BondYieldCashFlowBuilder

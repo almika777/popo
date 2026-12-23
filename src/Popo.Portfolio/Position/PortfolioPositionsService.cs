@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Popo.Portfolio.Models;
 using Popo.Core;
 using Popo.Core.Common;
-using Popo.Core.HttpClients;
+using Popo.MarketData.HttpClients;
 using Popo.Portfolio;
 using Popo.Portfolio.Position;
 using Popo.Portfolio.Trades;

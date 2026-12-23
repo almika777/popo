@@ -1,35 +1,29 @@
+using Popo.MarketData.Contracts.Iss;
+using Popo.MarketData;
 using System.Collections.Concurrent;
-using EFCore.BulkExtensions;
-using Mapster;
-using Microsoft.EntityFrameworkCore;
 using Popo.Core.Common;
-using Popo.Core.HttpClients;
+using Popo.MarketData.HttpClients;
 using Popo.Api.Jobs.Initialization;
-using Popo.Storage;
-using Popo.Storage.Entities.Moex;
 
 namespace Popo.Api.Jobs.Jobs;
 
 public sealed class MoexAmortsAndCouponsUpdateJob(
     IMoexHttpClient moexHttpClient,
-    IDbContextFactory<PopoDbContext> dbContextFactory,
+    IActiveMarketSecuritiesStore securitiesStore,
+    IBondAmortizationsStore amortsStore,
+    IBondCouponsStore couponsStore,
     ILogger<MoexAmortsAndCouponsUpdateJob> logger,
     IInitializationProgressReporter progressReporter)
-    : JobBase(dbContextFactory, logger, progressReporter), IMoexAmortsAndCouponsUpdateJob
+    : JobBase(logger, progressReporter), IMoexAmortsAndCouponsUpdateJob
 {
     public async Task UpdateAsync(CancellationToken ct = default)
     {
-        await using var initContext = await CreateDbContextAsync(ct);
-
-        var allowedBoards = RelationHelper.BoardCurrency.Keys.ToList();
-        var activeBonds = await initContext.ActiveSecEntities
-            .Where(x => allowedBoards.Contains(x.PrimaryBoardId))
-            .Select(x => x.SecId)
-            .ToListAsync(ct);
+        var activeBonds = (await securitiesStore.GetByBoardsAsync(RelationHelper.BoardCurrency.Keys, ct))
+            .Select(x => x.SecId).ToList();
         await ReportProgressAsync(0, activeBonds.Count, "Загрузка купонов и амортизаций", ct);
 
-        var amorts = new ConcurrentBag<MoexAmortsEntity>();
-        var coupons = new ConcurrentBag<MoexCouponsEntity>();
+        var amorts = new ConcurrentBag<MoexBondization.MoexBondAmortizations>();
+        var coupons = new ConcurrentBag<MoexBondization.MoexBondCoupons>();
         var failedSecIds = new ConcurrentBag<string>();
         var processedBonds = 0;
         await Parallel.ForEachAsync(activeBonds, new ParallelOptions()
@@ -41,8 +35,8 @@ public sealed class MoexAmortsAndCouponsUpdateJob(
             {
                 var bondization = await moexHttpClient.GetFutureAmortsAndCoupons(x, ctt);
 
-                bondization.Amortizations.ForEach(z => amorts.Add(z.Adapt<MoexAmortsEntity>()));
-                bondization.Coupons.ForEach(z => coupons.Add(z.Adapt<MoexCouponsEntity>()));
+                bondization.Amortizations.ForEach(z => amorts.Add(z));
+                bondization.Coupons.ForEach(z => coupons.Add(z));
             }
             catch (Exception ex)
             {
@@ -62,54 +56,34 @@ public sealed class MoexAmortsAndCouponsUpdateJob(
 
         foreach (var chunk in amortsList.Chunk(BatchSize))
         {
-            await SaveAmortsBatchAsync(chunk, ct);
+            try
+            {
+                await amortsStore.UpsertAsync(chunk, ct);
+            }
+            catch (Exception e)
+            {
+                logger.LogError(e, "Ошибка при сохранении пачки амортизаций");
+                throw;
+            }
         }
 
         foreach (var chunk in couponsList.Chunk(BatchSize))
         {
-            await SaveCouponsBatchAsync(chunk, ct);
+            try
+            {
+                await couponsStore.UpsertAsync(chunk, ct);
+            }
+            catch (Exception e)
+            {
+                logger.LogError(e, "Ошибка при сохранении пачки купонов");
+                throw;
+            }
         }
         await ReportProgressAsync(activeBonds.Count, activeBonds.Count, "Сохранение купонов и амортизаций", ct);
         if (!failedSecIds.IsEmpty)
         {
             throw new InvalidOperationException(
                 $"Не удалось синхронизировать купоны и амортизации MOEX для {failedSecIds.Distinct().Count()} бумаг.");
-        }
-    }
-
-    private async Task SaveAmortsBatchAsync(MoexAmortsEntity[] batch, CancellationToken ct)
-    {
-        try
-        {
-            await using var context = await CreateDbContextAsync(ct);
-            await context.BulkInsertOrUpdateAsync(batch, new BulkConfig
-            {
-                UpdateByProperties = [nameof(MoexAmortsEntity.SecId), nameof(MoexAmortsEntity.AmortDate)],
-                PropertiesToExcludeOnUpdate = [nameof(MoexAmortsEntity.SecId), nameof(MoexAmortsEntity.AmortDate)]
-            }, cancellationToken: ct);
-        }
-        catch (Exception e)
-        {
-            logger.LogError(e, "Ошибка при сохранении пачки амортизаций");
-            throw;
-        }
-    }
-
-    private async Task SaveCouponsBatchAsync(MoexCouponsEntity[] batch, CancellationToken ct)
-    {
-        try
-        {
-            await using var context = await CreateDbContextAsync(ct);
-            await context.BulkInsertOrUpdateAsync(batch, new BulkConfig
-            {
-                UpdateByProperties = [nameof(MoexCouponsEntity.SecId), nameof(MoexCouponsEntity.CouponDate)],
-                PropertiesToExcludeOnUpdate = [nameof(MoexCouponsEntity.SecId), nameof(MoexCouponsEntity.CouponDate)]
-            }, cancellationToken: ct);
-        }
-        catch (Exception e)
-        {
-            logger.LogError(e, "Ошибка при сохранении пачки купонов");
-            throw;
         }
     }
 }

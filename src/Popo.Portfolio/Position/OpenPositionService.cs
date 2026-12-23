@@ -4,8 +4,8 @@ using Popo.Portfolio.Position.Builders;
 
 using Popo.Core;
 using Popo.Core.Common;
-using Popo.Core.Contracts.Iss;
-using Popo.Core.HttpClients;
+using Popo.MarketData.Contracts.Iss;
+using Popo.MarketData.HttpClients;
 using Popo.Portfolio;
 using Popo.Portfolio.Trades;
 

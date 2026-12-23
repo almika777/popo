@@ -1,5 +1,5 @@
 using Popo.Core.Common;
-using Popo.Core.Contracts.Iss;
+using Popo.MarketData.Contracts.Iss;
 using Popo.Portfolio;
 
 namespace Popo.Portfolio.Position;

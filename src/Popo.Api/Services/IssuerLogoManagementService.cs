@@ -1,6 +1,6 @@
 using Popo.Api.Models;
 using Popo.Core.Common;
-using Popo.Core.Issuers;
+using Popo.MarketData.Issuers;
 
 namespace Popo.Api.Services;
 

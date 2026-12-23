@@ -1,3 +1,4 @@
+using Popo.MarketData;
 using Popo.Core.Enums;
 using Popo.Portfolio.Models;
 using Popo.Portfolio.Services;
@@ -12,9 +13,9 @@ using Popo.Api.Controllers;
 using Popo.Api.Models;
 using Popo.Api.Services;
 using Popo.Portfolio.Position;
-using Popo.Core.Contracts.Iss;
+using Popo.MarketData.Contracts.Iss;
 using Popo.Core.Common;
-using Popo.Core.HttpClients;
+using Popo.MarketData.HttpClients;
 using Popo.Portfolio;
 using Popo.Portfolio.Returns;
 

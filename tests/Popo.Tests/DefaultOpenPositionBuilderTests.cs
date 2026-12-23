@@ -2,7 +2,7 @@ using Popo.Core.Enums;
 using NUnit.Framework;
 using Popo.Portfolio.Position;
 using Popo.Portfolio.Position.Builders;
-using Popo.Core.Contracts.Iss;
+using Popo.MarketData.Contracts.Iss;
 using Popo.Portfolio;
 
 namespace Popo.Tests;

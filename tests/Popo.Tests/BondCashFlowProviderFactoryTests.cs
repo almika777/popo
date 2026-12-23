@@ -1,5 +1,5 @@
 using Popo.Core;
-using Popo.Core.Bonds;
+using Popo.MarketData.Bonds;
 using Popo.Recommendations;
 using NUnit.Framework;
 

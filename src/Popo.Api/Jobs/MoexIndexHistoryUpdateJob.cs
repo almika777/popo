@@ -1,19 +1,16 @@
-using Microsoft.EntityFrameworkCore;
+using Popo.MarketData;
 using Microsoft.Extensions.Logging;
-using Popo.Core.HttpClients;
-using Popo.Portfolio.Returns;
+using Popo.MarketData.HttpClients;
 using Popo.Api.Jobs.Initialization;
-using Popo.Storage;
 
 namespace Popo.Api.Jobs.Jobs;
 
 public sealed class MoexIndexHistoryUpdateJob(
     IMoexHttpClient moexHttpClient,
     IMoexIndexHistoryStore indexHistoryStore,
-    IDbContextFactory<PopoDbContext> dbContextFactory,
     ILogger<MoexIndexHistoryUpdateJob> logger,
     IInitializationProgressReporter progressReporter)
-    : JobBase(dbContextFactory, logger, progressReporter), IMoexIndexHistoryUpdateJob
+    : JobBase(logger, progressReporter), IMoexIndexHistoryUpdateJob
 {
     public async Task UpdateAsync(CancellationToken ct = default)
     {

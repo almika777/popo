@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Http;
 using NUnit.Framework;
-using Popo.Core.Contracts;
+using Popo.MarketData.Contracts;
 using Popo.HttpClients;
 
 namespace Popo.Tests;

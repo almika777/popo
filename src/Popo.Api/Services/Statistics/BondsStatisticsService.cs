@@ -1,6 +1,7 @@
+using Popo.MarketData;
 using Popo.Api.Models;
 using Popo.Core;
-using Popo.Core.Statistics;
+using Popo.MarketData.Statistics;
 
 namespace Popo.Api.Services.Statistics;
 

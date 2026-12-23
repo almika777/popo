@@ -1,35 +1,26 @@
-using EFCore.BulkExtensions;
-using Microsoft.EntityFrameworkCore;
+using Popo.MarketData.Bonds;
+using Popo.MarketData.Contracts;
+using Popo.MarketData;
 using Popo.Core.Common;
-using Popo.Core.HttpClients;
+using Popo.MarketData.HttpClients;
 using Popo.Api.Jobs.Initialization;
-using Popo.Storage;
-using Popo.Storage.Entities;
 
 namespace Popo.Api.Jobs.Jobs;
 
 public sealed class CbrCurrencyRatesUpdateJob(
     ICbrHttpClient cbrHttpClient,
-    IDbContextFactory<PopoDbContext> dbContextFactory,
+    IBondsProvider bondsProvider,
+    ICurrencyRatesStore store,
     ILogger<CbrCurrencyRatesUpdateJob> logger,
     IInitializationProgressReporter progressReporter)
-    : JobBase(dbContextFactory, logger, progressReporter), ICbrCurrencyRatesUpdateJob
+    : JobBase(logger, progressReporter), ICbrCurrencyRatesUpdateJob
 {
     private static readonly DateOnly HistoryStart = new(2025, 1, 1);
 
     public async Task UpdateAsync(CancellationToken ct = default)
     {
-        await using var context = await CreateDbContextAsync(ct);
-        var settlementCurrencies = await context.MoexBondSecurities
-            .AsNoTracking()
-            .Where(x => x.CurrencyId != null && x.CurrencyId != string.Empty)
-            .Select(x => x.CurrencyId!)
-            .ToListAsync(ct);
-        var faceCurrencies = await context.MoexBondSecurities
-            .AsNoTracking()
-            .Where(x => x.FaceUnit != string.Empty)
-            .Select(x => x.FaceUnit)
-            .ToListAsync(ct);
+        var settlementCurrencies = await bondsProvider.GetTradingCurrenciesAsync(ct);
+        var faceCurrencies = await bondsProvider.GetFaceUnitsAsync(ct);
         var currencies = settlementCurrencies
             .Concat(faceCurrencies)
             .Select(NormalizeCurrencyCode)
@@ -50,7 +41,7 @@ public sealed class CbrCurrencyRatesUpdateJob(
             ct);
         var definitionsByCode = definitions.ToDictionary(x => x.CurrencyCode, StringComparer.OrdinalIgnoreCase);
         var to = MoscowTime.Today;
-        var entities = new List<CurrencyRateEntity>();
+        var entities = new List<CbrCurrencyRateDto>();
 
         foreach (var currencyCode in currencies)
         {
@@ -64,15 +55,7 @@ public sealed class CbrCurrencyRatesUpdateJob(
                 () => cbrHttpClient.GetCurrencyRatesAsync(definition, HistoryStart, to, ct),
                 $"получение курсов ЦБ {currencyCode}",
                 ct);
-            entities.AddRange(rates.Select(x => new CurrencyRateEntity
-            {
-                RateDate = x.RateDate,
-                CurrencyCode = x.CurrencyCode,
-                Name = x.Name,
-                Nominal = x.Nominal,
-                Value = x.Value,
-                UnitRate = x.UnitRate
-            }));
+            entities.AddRange(rates);
             await ReportProgressAsync(currencies.IndexOf(currencyCode) + 1, currencies.Count,
                 "Загрузка курсов валют ЦБ", ct);
         }
@@ -83,16 +66,7 @@ public sealed class CbrCurrencyRatesUpdateJob(
             return;
         }
 
-        await context.BulkInsertOrUpdateAsync(
-            entities,
-            config =>
-            {
-                config.UpdateByProperties = [
-                    nameof(CurrencyRateEntity.RateDate),
-                    nameof(CurrencyRateEntity.CurrencyCode)
-                ];
-            },
-            cancellationToken: ct);
+        await store.UpsertAsync(entities, ct);
 
         logger.LogInformation(
             "Обновление курсов ЦБ завершено: загружено курсов — {RateCount}, валют — {CurrencyCount}.",
