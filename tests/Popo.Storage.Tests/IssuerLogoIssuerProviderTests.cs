@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore;
 using NUnit.Framework;
 using Popo.MarketData.Issuers;
 using Popo.Storage.Entities.Moex;
-using Popo.Storage.Providers;
 
 namespace Popo.Storage.Tests;
 

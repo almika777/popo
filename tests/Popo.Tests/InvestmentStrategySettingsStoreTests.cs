@@ -2,7 +2,6 @@ using Popo.Recommendations.Persistence;
 using Popo.Core.Enums;
 using NUnit.Framework;
 using Popo.Storage.Entities;
-using Popo.Storage.Providers;
 
 namespace Popo.Tests;
 

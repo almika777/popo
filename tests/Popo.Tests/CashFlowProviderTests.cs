@@ -3,7 +3,6 @@ using NUnit.Framework;
 using Popo.Recommendations;
 using Popo.Storage.Entities;
 using Popo.Storage.Entities.Moex;
-using Popo.Storage.Providers;
 
 namespace Popo.Tests;
 

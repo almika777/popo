@@ -1,4 +1,6 @@
-namespace Popo.Core.Initialization;
+using Popo.Core.Initialization;
+
+namespace Popo.Api.Jobs.Initialization;
 
 public interface IInitializationStateStore
 {

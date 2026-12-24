@@ -5,7 +5,6 @@ using NUnit.Framework;
 using Popo.Storage;
 using Popo.Storage.Entities;
 using Popo.Storage.Entities.Moex;
-using Popo.Storage.Providers;
 
 namespace Popo.Storage.Tests;
 

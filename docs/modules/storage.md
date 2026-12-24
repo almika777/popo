@@ -1,7 +1,7 @@
-# Popo.Storage
+# Хранение данных
 
 Провайдеры портфеля находятся в `Popo.Portfolio/Persistence`. EF-контекст, сущности и миграции
-находятся в `Popo.Database`. `Popo.Storage` регистрирует PostgreSQL и хранит состояние инициализации.
+находятся в `Popo.Database`, который также регистрирует PostgreSQL. Состояние первичной инициализации хранится через `Popo.Api/Jobs/Initialization`.
 
 `ClosedPositionSessions` хранит отдельный снимок завершённых сессий, публикуемый атомарно.
 Entity, configuration и providers отделены от открытых позиций; [подробности](closed-position-sessions.md).

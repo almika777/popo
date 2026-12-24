@@ -1,4 +1,4 @@
-namespace Popo.Core.Initialization;
+namespace Popo.Api.Jobs.Initialization;
 
 public sealed record InitializationJobDefinition(string Key, string DisplayName);
 

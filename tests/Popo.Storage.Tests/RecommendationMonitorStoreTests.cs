@@ -3,7 +3,6 @@ using Popo.Recommendations.Persistence;
 using NUnit.Framework;
 using Popo.Recommendations;
 using Popo.Recommendations.Monitoring;
-using Popo.Storage.Providers;
 
 namespace Popo.Storage.Tests;
 

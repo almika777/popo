@@ -20,7 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Popo.Core\Popo.Core.csproj" />
-    <ProjectReference Include="..\..\src\Popo.Storage\Popo.Storage.csproj" />
+    <ProjectReference Include="..\..\src\Popo.Database\Popo.Database.csproj" />
   </ItemGroup>
 
   <ItemGroup>

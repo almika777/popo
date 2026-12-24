@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Popo.Api.Filters;
+using Popo.Api.Jobs.Initialization;
 using Popo.Api.Controllers;
 using Popo.Api.Models;
 using Popo.Api.Services;
@@ -60,7 +61,8 @@ public static class ApiServiceCollectionExtensions
         services.AddExceptionHandler<ApiExceptionHandler>();
         services.AddProblemDetails();
         services.AddPopoHttpClients();
-        services.AddPopoStorage(configuration.GetPopoConnectionString());
+        services.AddPopoDatabase(configuration.GetPopoConnectionString());
+        services.AddScoped<IInitializationStateStore, InitializationStateStore>();
         services.AddSingleton(TimeProvider.System);
         services.AddClosedPositionSessionsApi();
         services.AddScoped<IValidator<BondSearchRequest>, BondSearchRequestValidator>();

@@ -1,8 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Popo.Core.Initialization;
+using Popo.Storage;
 using Popo.Storage.Entities;
 
-namespace Popo.Storage.Providers;
+namespace Popo.Api.Jobs.Initialization;
 
 public sealed class InitializationStateStore(IDbContextFactory<PopoDbContext> dbContextFactory)
     : IInitializationStateStore

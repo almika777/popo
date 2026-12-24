@@ -1,3 +1,4 @@
+using Popo.Api.Jobs.Initialization;
 using Hangfire;
 using Hangfire.Common;
 using Hangfire.States;

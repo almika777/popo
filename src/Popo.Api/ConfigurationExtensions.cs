@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Configuration;
 
-namespace Popo.Storage;
+namespace Popo.Api;
 
 public static class ConfigurationExtensions
 {

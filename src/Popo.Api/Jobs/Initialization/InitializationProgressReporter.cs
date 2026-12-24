@@ -1,4 +1,3 @@
-using Popo.Core.Initialization;
 
 namespace Popo.Api.Jobs.Initialization;
 

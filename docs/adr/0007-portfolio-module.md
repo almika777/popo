@@ -12,7 +12,7 @@
 сгруппированы внутри проекта по назначению.
 
 API сохраняет HTTP-маршруты, проверку HTTP-ввода и адаптеры Hangfire. Модуль использует
-общий `PopoDbContext` из `Popo.Database` и рыночные контракты из `Popo.Core`.
+общий `PopoDbContext` из `Popo.Database` и рыночные контракты из `Popo.MarketData`.
 Перечисления `TradeSide` и `PortfolioCashFlowType` остаются в `Core`, поскольку нужны
 EF-сущностям и модулю портфеля. Выбор портфеля хранится в общем контексте БД.
 

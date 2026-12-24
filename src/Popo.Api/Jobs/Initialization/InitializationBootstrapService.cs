@@ -1,5 +1,4 @@
 using Microsoft.Extensions.DependencyInjection;
-using Popo.Core.Initialization;
 using Popo.Api.Jobs.Jobs;
 
 namespace Popo.Api.Jobs.Initialization;

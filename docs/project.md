@@ -48,11 +48,10 @@
 | `Popo.MarketData` | Рыночные контракты, справочники, история, рейтинги, курсы валют, статистика и их хранение |
 | `Popo.Recommendations` | Стратегии, расчёты, мониторы и их хранение |
 | `Popo.Portfolio` | Сделки, позиции, закрытые сессии, доходность, фонды, валютная аналитика и хранение данных портфеля |
-| `Popo.Database` | EF-контекст, сущности, конфигурации и миграции |
+| `Popo.Database` | EF-контекст, регистрация PostgreSQL, сущности, конфигурации и миграции |
 | `Popo.HttpClients` | Клиенты MOEX/CBond/CBR, транспортные DTO MOEX, сериализация и преобразование в контракты MarketData |
-| `Popo.Storage` | Регистрация PostgreSQL и хранение состояния инициализации |
 | `Popo.Tests` | Тесты контрактов MOEX, преобразований, FluentValidation и схемы PostgreSQL |
-| `Popo.Storage.Tests` | Интеграционные тесты провайдеров Storage с Testcontainers PostgreSQL |
+| `Popo.Storage.Tests` | Интеграционные тесты провайдеров модулей с Testcontainers PostgreSQL |
 | `Popo.Frontend` | Локальный Next.js + Ant Design интерфейс для владельца |
 
 Каталоги `Popo.Moex`, `Popo.Ratings`, `Popo.Sync` и `Popo.Worker` не являются текущими проектами решения.
@@ -66,6 +65,6 @@
 
 Строка подключения PostgreSQL читается из `ConnectionStrings:DefaultConnection`.
 В Docker Compose по умолчанию используется контейнер `database` с volume `popo-postgres-data`.
-Оба host-а получают одну строку подключения через `ConnectionStrings__DefaultConnection`.
+API и Hangfire получают одну строку подключения через `ConnectionStrings__DefaultConnection`.
 Для внешней базы задайте полную `POPO_DB_CONNECTION_STRING` в `.env`.
 HTTP-клиент MOEX использует сертификаты НУЦ Минцифры из `certs/moex/` без установки в системное хранилище. При ротации обновите файлы по [инструкции MOEX](https://www.moex.com/en/keeping-access-to-moex-services) и пересоберите приложения и образы.

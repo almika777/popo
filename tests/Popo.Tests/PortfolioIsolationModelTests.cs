@@ -67,7 +67,7 @@ public sealed class PortfolioIsolationModelTests
     {
         var services = new ServiceCollection();
         services.AddPopoPortfolio();
-        services.AddPopoStorage("Host=localhost;Database=unused;Username=unused;Password=unused");
+        services.AddPopoDatabase("Host=localhost;Database=unused;Username=unused;Password=unused");
         using var provider = services.BuildServiceProvider();
         using var first = provider.CreateScope();
         using var second = provider.CreateScope();

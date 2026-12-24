@@ -6,7 +6,6 @@ using Microsoft.EntityFrameworkCore.Migrations;
 using Npgsql;
 using NUnit.Framework;
 using Popo.Storage.Entities.Moex;
-using Popo.Storage.Providers;
 
 namespace Popo.Storage.Tests;
 

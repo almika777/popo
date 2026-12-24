@@ -1,3 +1,4 @@
+using Popo.Api.Jobs.Initialization;
 using Popo.Core.Common;
 using Popo.Core.Initialization;
 

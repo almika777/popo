@@ -5,7 +5,6 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using NUnit.Framework;
 using Popo.MarketData.Contracts.Iss;
-using Popo.Storage.Providers;
 
 namespace Popo.Storage.Tests;
 

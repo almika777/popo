@@ -1,3 +1,4 @@
+using Popo.Api.Jobs.Initialization;
 using Hangfire;
 using Popo.Core.Initialization;
 using Popo.Portfolio.ClosedSessions;
