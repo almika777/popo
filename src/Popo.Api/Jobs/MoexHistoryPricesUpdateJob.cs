@@ -22,7 +22,7 @@ public sealed class MoexHistoryPricesUpdateJob(
 
     public async Task UpdateAsync(CancellationToken ct = default)
     {
-        var activeBonds = await securitiesStore.GetByBoardsAsync(RelationHelper.BoardCurrency.Keys, ct);
+        var activeBonds = await securitiesStore.GetByBoardsAsync(TradingBoardCurrencies.ByBoardId.Keys, ct);
         await ReportProgressAsync(0, activeBonds.Count, "Загрузка истории цен", ct);
         var maxDatesBySecIdBoardId = await historyStore.GetLatestDatesAsync(ct);
 

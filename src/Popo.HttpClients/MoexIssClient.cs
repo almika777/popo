@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
 using Microsoft.Extensions.Caching.Memory;
-using Popo.Core.Common;
+using Popo.MarketData;
 using Popo.HttpClients.Contracts.Iss;
 using Popo.HttpClients.Common;
 
@@ -63,7 +63,7 @@ namespace Popo.HttpClients
             return await GetOrCreateWithLockAsync(nameof(GetActiveBondsSecuritiesAsync), async () =>
             {
                 return await GetBoardDictionaryAsync<MoexBond>(
-                    RelationHelper.BoardCurrency.Keys,
+                    TradingBoardCurrencies.ByBoardId.Keys,
                     boardId =>
                         $"engines/stock/markets/bonds/boards/{boardId}/securities.json?iss.only=securities",
                     "securities", ct);
@@ -82,7 +82,7 @@ namespace Popo.HttpClients
         private Task<Dictionary<string, List<MoexMarketdata>>> GetBondsMarketdata(CancellationToken ct)
         {
             return GetBoardDictionaryAsync<MoexMarketdata>(
-                RelationHelper.BoardCurrency.Keys,
+                TradingBoardCurrencies.ByBoardId.Keys,
                 boardId =>
                     $"engines/stock/markets/bonds/boards/{boardId}/securities.json?iss.only=marketdata",
                 "marketdata", ct);

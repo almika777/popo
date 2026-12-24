@@ -1,6 +1,5 @@
 using Popo.Portfolio.Models;
 using Popo.Portfolio.Position;
-using Popo.Core.Common;
 using Popo.Portfolio;
 
 namespace Popo.Portfolio.Services;
@@ -15,7 +14,7 @@ public sealed class MoneyMarketFundsPageService(
     {
         var funds = await positionsService.GetMoneyMarketFundsAsync(cancellationToken);
 
-        var options = RelationHelper.MoneyMarketFunds
+        var options = SupportedMoneyMarketFunds.All
             .Select(x => new MoneyMarketFundOptionResponse(x.Key, x.Value.BoardId, x.Value.Name))
             .ToArray();
 

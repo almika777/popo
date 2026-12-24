@@ -1,4 +1,4 @@
-using Popo.Core.Common;
+using Popo.MarketData;
 using Popo.MarketData.Contracts.Iss;
 using Popo.Portfolio;
 
@@ -42,7 +42,7 @@ internal static class PositionDataResolver
         if (marketdataValue is null && marketdataBySecId.TryGetValue(position.SecId, out var quotes))
         {
             marketdataValue = quotes.FirstOrDefault(x =>
-                RelationHelper.BoardCurrency.TryGetValue(x.BoardId, out var currency)
+                TradingBoardCurrencies.ByBoardId.TryGetValue(x.BoardId, out var currency)
                 && string.Equals(currency, position.CurrencyId, StringComparison.OrdinalIgnoreCase));
         }
 

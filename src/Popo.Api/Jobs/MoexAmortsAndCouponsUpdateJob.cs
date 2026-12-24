@@ -1,7 +1,6 @@
 using Popo.MarketData.Contracts.Iss;
 using Popo.MarketData;
 using System.Collections.Concurrent;
-using Popo.Core.Common;
 using Popo.MarketData.HttpClients;
 using Popo.Api.Jobs.Initialization;
 
@@ -18,7 +17,7 @@ public sealed class MoexAmortsAndCouponsUpdateJob(
 {
     public async Task UpdateAsync(CancellationToken ct = default)
     {
-        var activeBonds = (await securitiesStore.GetByBoardsAsync(RelationHelper.BoardCurrency.Keys, ct))
+        var activeBonds = (await securitiesStore.GetByBoardsAsync(TradingBoardCurrencies.ByBoardId.Keys, ct))
             .Select(x => x.SecId).ToList();
         await ReportProgressAsync(0, activeBonds.Count, "Загрузка купонов и амортизаций", ct);
 

@@ -1,5 +1,3 @@
-using Popo.Core.Common;
-
 namespace Popo.MarketData.Statistics;
 
 internal static class BondDailyTurnoverRubConverter
@@ -38,7 +36,7 @@ internal static class BondDailyTurnoverRubConverter
 
         return boardId is null
             ? null
-            : NormalizeCurrencyId(RelationHelper.BoardCurrency.GetValueOrDefault(boardId));
+            : NormalizeCurrencyId(TradingBoardCurrencies.ByBoardId.GetValueOrDefault(boardId));
     }
 
     public static double? ConvertToRub(

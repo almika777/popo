@@ -1,4 +1,3 @@
-using Popo.Core.Common;
 using Popo.MarketData.Contracts.Iss;
 using Popo.MarketData.HttpClients;
 
@@ -45,7 +44,7 @@ public sealed class CurrentBondDailyPriceComparisonCalculator(
                 quote.CurrentPrice!.Value,
                 quote.NumTrades,
                 quote.ValueToday,
-                RelationHelper.BoardCurrency.GetValueOrDefault(quote.BoardId),
+                TradingBoardCurrencies.ByBoardId.GetValueOrDefault(quote.BoardId),
                 metadata?.IssuerCategory,
                 metadata?.EmitterId);
 

@@ -12,7 +12,7 @@ public sealed class MoneyMarketFundManagementService(
         CancellationToken cancellationToken)
     {
         var secId = request.SecId.Trim();
-        var definition = RelationHelper.MoneyMarketFunds[secId];
+        var definition = SupportedMoneyMarketFunds.All[secId];
 
         var existing = await moneyMarketFundsProvider.GetMoneyMarketFundsAsync(cancellationToken);
         if (existing.Any(x => string.Equals(x.SecId, secId, StringComparison.OrdinalIgnoreCase)))
@@ -28,7 +28,7 @@ public sealed class MoneyMarketFundManagementService(
         CancellationToken cancellationToken)
     {
         var secId = request.SecId.Trim();
-        var definition = RelationHelper.MoneyMarketFunds[secId];
+        var definition = SupportedMoneyMarketFunds.All[secId];
 
         var existing = await moneyMarketFundsProvider.GetMoneyMarketFundsAsync(cancellationToken);
         if (existing.Any(x => x.Id != id && string.Equals(x.SecId, secId, StringComparison.OrdinalIgnoreCase)))
