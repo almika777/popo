@@ -1,3 +1,4 @@
+using Popo.Core.Enums;
 using Popo.MarketData;
 using Popo.Storage;
 using System.Text.Json;

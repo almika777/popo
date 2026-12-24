@@ -12,7 +12,7 @@ public sealed class InvestmentStrategySettingsEntity
     // Устаревший флаг сохранён в схеме до отдельной миграции.
     public bool IsActive { get; set; }
 
-    public Rating MinimumRating { get; set; }
+    public CreditRating MinimumRating { get; set; }
 
     public int? MinimumMaturityDays { get; set; }
 

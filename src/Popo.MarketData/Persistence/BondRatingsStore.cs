@@ -8,14 +8,14 @@ namespace Popo.MarketData.Persistence;
 
 public sealed class BondRatingsStore(IDbContextFactory<PopoDbContext> factory) : IBondRatingsStore
 {
-    private static readonly Dictionary<string, Rating> RatingMap = new(StringComparer.OrdinalIgnoreCase)
+    private static readonly Dictionary<string, CreditRating> RatingMap = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["AAA"] = Rating.AAA, ["AAA-"] = Rating.AAA_minus, ["AA+"] = Rating.AA_plus, ["AA"] = Rating.AA,
-        ["AA-"] = Rating.AA_minus, ["A+"] = Rating.A_plus, ["A"] = Rating.A, ["A-"] = Rating.A_minus,
-        ["BBB+"] = Rating.BBB_plus, ["BBB"] = Rating.BBB, ["BBB-"] = Rating.BBB_minus,
-        ["BB+"] = Rating.BB_plus, ["BB"] = Rating.BB, ["BB-"] = Rating.BB_minus,
-        ["B+"] = Rating.B_plus, ["B"] = Rating.B, ["B-"] = Rating.B_minus,
-        ["CC"] = Rating.CC, ["C"] = Rating.C, ["D"] = Rating.D
+        ["AAA"] = CreditRating.AAA, ["AAA-"] = CreditRating.AAA_minus, ["AA+"] = CreditRating.AA_plus, ["AA"] = CreditRating.AA,
+        ["AA-"] = CreditRating.AA_minus, ["A+"] = CreditRating.A_plus, ["A"] = CreditRating.A, ["A-"] = CreditRating.A_minus,
+        ["BBB+"] = CreditRating.BBB_plus, ["BBB"] = CreditRating.BBB, ["BBB-"] = CreditRating.BBB_minus,
+        ["BB+"] = CreditRating.BB_plus, ["BB"] = CreditRating.BB, ["BB-"] = CreditRating.BB_minus,
+        ["B+"] = CreditRating.B_plus, ["B"] = CreditRating.B, ["B-"] = CreditRating.B_minus,
+        ["CC"] = CreditRating.CC, ["C"] = CreditRating.C, ["D"] = CreditRating.D
     };
 
     public async Task ReplaceAsync(IReadOnlyCollection<CbondSecurityDto> ratings, CancellationToken cancellationToken)
@@ -38,7 +38,7 @@ public sealed class BondRatingsStore(IDbContextFactory<PopoDbContext> factory) :
         await db.SaveChangesAsync(cancellationToken);
     }
 
-    internal static Rating? ParseRating(string? value)
+    internal static CreditRating? ParseRating(string? value)
     {
         if (string.IsNullOrWhiteSpace(value)) return null;
         var normalized = value.ToUpperInvariant().Replace("(RU.SF)", "").Replace("(RU)", "")

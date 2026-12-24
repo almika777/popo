@@ -1,3 +1,4 @@
+using Popo.Core.Enums;
 
 namespace Popo.MarketData;
 

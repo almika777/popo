@@ -1,9 +1,6 @@
-using System.Text.Json.Serialization;
-
 namespace Popo.Core.Enums;
 
-[JsonConverter(typeof(JsonStringEnumConverter))]
-public enum Rating
+public enum CreditRating
 {
     D,
     C,

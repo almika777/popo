@@ -55,7 +55,7 @@ public sealed class InvestmentStrategySettingsStore(IDbContextFactory<PopoDbCont
 
     internal static void Apply(InvestmentStrategySettingsEntity entity, InvestmentStrategySettings settings)
     {
-        entity.MinimumRating = (Rating)settings.MinimumRating;
+        entity.MinimumRating = settings.MinimumRating;
         entity.MinimumMaturityDays = settings.MinimumMaturityDays;
         entity.MaximumMaturityDays = settings.MaximumMaturityDays;
         entity.MinimumMedianDailyVolume = settings.MinimumMedianDailyVolume;
@@ -69,7 +69,7 @@ public sealed class InvestmentStrategySettingsStore(IDbContextFactory<PopoDbCont
     }
 
     internal static InvestmentStrategySettings ToDomain(InvestmentStrategySettingsEntity entity) => new(
-        (CreditRating)entity.MinimumRating, entity.MinimumMaturityDays, entity.MaximumMaturityDays,
+        entity.MinimumRating, entity.MinimumMaturityDays, entity.MaximumMaturityDays,
         entity.MinimumMedianDailyVolume,
         entity.OfferWindowDays,
         entity.MaximumYtm, entity.MinimumYtm, entity.InstrumentType, entity.FaceUnit, entity.CurrencyId);

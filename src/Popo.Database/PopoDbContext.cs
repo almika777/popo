@@ -160,7 +160,7 @@ public sealed class PopoDbContext(DbContextOptions<PopoDbContext> options, Portf
                 Id = 1,
                 Name = "Основной",
                 IsActive = true,
-                MinimumRating = Rating.AA_minus,
+                MinimumRating = CreditRating.AA_minus,
                 MinimumMaturityDays = 30,
                 MaximumMaturityDays = 730,
                 MinimumMedianDailyVolume = 1000d,
