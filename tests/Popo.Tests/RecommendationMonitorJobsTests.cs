@@ -1,4 +1,4 @@
-using Popo.Core.Enums;
+using Popo.MarketData;
 using Popo.Recommendations.Jobs;
 using Microsoft.Extensions.Logging.Abstractions;
 using NUnit.Framework;

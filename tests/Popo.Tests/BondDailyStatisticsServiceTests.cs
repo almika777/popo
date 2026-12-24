@@ -3,7 +3,6 @@ using NUnit.Framework;
 using Microsoft.Extensions.Caching.Memory;
 using Popo.Api.Models;
 using Popo.Api.Services;
-using Popo.Core;
 using Popo.MarketData.Bonds;
 using Popo.Core.Common;
 using Popo.Portfolio;

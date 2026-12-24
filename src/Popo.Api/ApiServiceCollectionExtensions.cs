@@ -20,7 +20,6 @@ using Popo.Portfolio.Position;
 using Popo.Portfolio.Trades;
 using Popo.Api.Services.ClosedPositions;
 using Popo.Api.Validators;
-using Popo.Core;
 using Popo.HttpClients;
 using Popo.Storage;
 

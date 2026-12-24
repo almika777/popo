@@ -1,4 +1,4 @@
-using Popo.Core.Enums;
+using Popo.MarketData;
 namespace Popo.Recommendations.Monitoring;
 
 public sealed record RecommendationMonitor(

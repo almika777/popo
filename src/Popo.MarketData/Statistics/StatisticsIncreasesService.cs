@@ -1,4 +1,3 @@
-using Popo.Core;
 using Popo.MarketData.HttpClients;
 using Popo.MarketData.Bonds;
 using Popo.Core.Common;

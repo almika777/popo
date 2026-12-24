@@ -2,7 +2,6 @@ using Popo.MarketData.Persistence;
 using Popo.MarketData;
 using Popo.Core.Enums;
 using Popo.Recommendations.Persistence;
-using Popo.Core;
 using Popo.MarketData.Bonds;
 using Popo.Core.Common;
 using Popo.MarketData.Contracts.Iss;

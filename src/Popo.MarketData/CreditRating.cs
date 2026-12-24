@@ -1,4 +1,4 @@
-namespace Popo.Core.Enums;
+namespace Popo.MarketData;
 
 public enum CreditRating
 {

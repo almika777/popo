@@ -1,3 +1,4 @@
+using Popo.MarketData;
 using Popo.Recommendations.Models;
 using Popo.Core.Enums;
 using NUnit.Framework;

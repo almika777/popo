@@ -1,7 +1,6 @@
 using Popo.Storage;
 using Popo.MarketData;
 using Microsoft.EntityFrameworkCore;
-using Popo.Core;
 
 namespace Popo.MarketData.Persistence;
 

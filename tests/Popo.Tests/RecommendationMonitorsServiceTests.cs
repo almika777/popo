@@ -1,4 +1,4 @@
-using Popo.Core.Enums;
+using Popo.MarketData;
 using Popo.Recommendations.Services;
 using Popo.Recommendations.Models;
 using Microsoft.AspNetCore.Mvc;

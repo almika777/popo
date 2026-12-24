@@ -1,4 +1,3 @@
-using Popo.Core;
 
 namespace Popo.MarketData;
 

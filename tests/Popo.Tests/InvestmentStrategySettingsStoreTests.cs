@@ -1,3 +1,4 @@
+using Popo.MarketData;
 using Popo.Recommendations.Persistence;
 using Popo.Core.Enums;
 using NUnit.Framework;
@@ -30,7 +31,7 @@ public sealed class InvestmentStrategySettingsStoreTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(settings.MinimumRating, Is.EqualTo(Popo.Core.Enums.CreditRating.A_plus));
+            Assert.That(settings.MinimumRating, Is.EqualTo(Popo.MarketData.CreditRating.A_plus));
             Assert.That(settings.MinimumMaturityDays, Is.EqualTo(21));
             Assert.That(settings.MaximumMaturityDays, Is.EqualTo(640));
             Assert.That(settings.MinimumMedianDailyVolume, Is.EqualTo(1_234d));
@@ -49,7 +50,7 @@ public sealed class InvestmentStrategySettingsStoreTests
     {
         var entity = new InvestmentStrategySettingsEntity { ExcludedIssuerIds = [17, 42] };
         var settings = new Popo.Recommendations.InvestmentStrategySettings(
-            Popo.Core.Enums.CreditRating.BB_plus,
+            Popo.MarketData.CreditRating.BB_plus,
             21,
             640,
             1_234d,

@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using Popo.Portfolio.Models;
-using Popo.Core;
 using Popo.Core.Common;
 using Popo.MarketData.HttpClients;
 using Popo.Portfolio;

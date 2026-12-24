@@ -1,4 +1,4 @@
-﻿namespace Popo.Core.Extensions;
+namespace Popo.Portfolio.Extensions;
 
 public static class DoubleExtensions
 {

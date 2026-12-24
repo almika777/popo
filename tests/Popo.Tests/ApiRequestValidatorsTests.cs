@@ -1,3 +1,4 @@
+using Popo.MarketData;
 using Popo.Portfolio.Models;
 using Popo.Core.Enums;
 using Popo.Recommendations.Models;

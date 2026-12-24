@@ -1,4 +1,3 @@
-using Popo.Core;
 using Popo.MarketData.Bonds;
 using Popo.Recommendations;
 using NUnit.Framework;

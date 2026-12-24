@@ -1,8 +1,8 @@
-﻿using Popo.Core.Enums;
+﻿using Popo.MarketData;
+using Popo.Core.Enums;
 using Popo.Portfolio.Models;
 using Popo.Portfolio.Position.Builders;
 
-using Popo.Core;
 using Popo.Core.Common;
 using Popo.MarketData.Contracts.Iss;
 using Popo.MarketData.HttpClients;

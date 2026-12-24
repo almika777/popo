@@ -1,3 +1,4 @@
+using Popo.MarketData;
 using Popo.Storage;
 using Microsoft.EntityFrameworkCore;
 using Popo.Core.Enums;

@@ -1,4 +1,4 @@
-using Popo.Core.Enums;
+using Popo.MarketData;
 using Popo.Recommendations.Models;
 using FluentValidation;
 using NUnit.Framework;

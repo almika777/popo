@@ -2,7 +2,7 @@ using Popo.Core.Enums;
 using Popo.Portfolio;
 using Popo.Portfolio.Persistence;
 using Popo.Core.Common;
-using Popo.Core.Extensions;
+using Popo.Portfolio.Extensions;
 
 namespace Popo.Portfolio.ClosedSessions;
 
