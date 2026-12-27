@@ -15,6 +15,24 @@ namespace Popo.Tests;
 public sealed class TradesControllerFaceValueTests
 {
     [Test]
+    public void FromRequest_NormalizesIdentifiersAndConvertsTotalAccruedInterest()
+    {
+        var request = new UpsertPortfolioTradeRequest(
+            " RU000A ", " TQCB ", " RUB ", new DateOnly(2024, 6, 20), TradeSide.Buy,
+            4, 500, 1_000, 120, 0.1);
+
+        var trade = PortfolioTrade.FromRequest(request);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(trade.SecId, Is.EqualTo("RU000A"));
+            Assert.That(trade.BoardId, Is.EqualTo("TQCB"));
+            Assert.That(trade.CurrencyId, Is.EqualTo("RUB"));
+            Assert.That(trade.AccruedInterest, Is.EqualTo(30));
+        });
+    }
+
+    [Test]
     public void TradesController_DependsOnlyOnApplicationService()
     {
         var constructorParameters = typeof(TradesController).GetConstructors().Single().GetParameters();

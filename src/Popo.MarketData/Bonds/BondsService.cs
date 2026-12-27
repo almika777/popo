@@ -5,7 +5,7 @@ public sealed class BondsService(IBondsProvider bondsProvider) : IBondsService
     public Task<IReadOnlyList<BondSearchResult>> SearchAsync(
         string query,
         CancellationToken cancellationToken)
-        => bondsProvider.SearchAsync(query, cancellationToken);
+        => bondsProvider.SearchAsync(query.Trim(), cancellationToken);
 
     public Task<IReadOnlyList<BondFaceValueResult>> GetHistoricalFaceValuesAsync(
         IReadOnlyList<BondFaceValueRequest> requests,

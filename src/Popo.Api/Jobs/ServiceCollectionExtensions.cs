@@ -5,6 +5,7 @@ using Popo.Storage;
 using Popo.Api.Jobs.Initialization;
 using Popo.Api.Jobs.Jobs;
 using Popo.Portfolio.ClosedSessions;
+using Popo.MarketData.Synchronization;
 
 namespace Popo.Api.Jobs;
 
@@ -55,6 +56,7 @@ public static class ApiJobsServiceCollectionExtensions
         services.AddSingleton<RecurringJobsScheduler>();
         services.AddScoped<InitializationExecutionContext>();
         services.AddScoped<IInitializationProgressReporter, InitializationProgressReporter>();
+        services.AddScoped<IMarketSyncProgress>(provider => provider.GetRequiredService<IInitializationProgressReporter>());
         services.AddHostedService<InitializationBootstrapService>();
         return services;
     }

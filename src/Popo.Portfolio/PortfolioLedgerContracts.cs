@@ -1,4 +1,5 @@
 using Popo.Core.Enums;
+using Popo.Portfolio.Models;
 
 namespace Popo.Portfolio;
 
@@ -15,6 +16,11 @@ public sealed record PortfolioTrade(
     double CommissionPercent = 0)
 {
     public Guid? Id { get; init; }
+
+    public static PortfolioTrade FromRequest(UpsertPortfolioTradeRequest request) =>
+        new(request.SecId.Trim(), request.BoardId.Trim(), request.CurrencyId.Trim(), request.TradeDate,
+            request.Side, request.Quantity, request.Price, request.FaceValue,
+            request.AccruedInterestTotal / request.Quantity, request.CommissionPercent);
 
     public double CleanAmount => Quantity * Price;
     public double AccruedInterestAmount => Quantity * AccruedInterest;

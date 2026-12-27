@@ -12,8 +12,5 @@ public sealed class BondsController(IBondsService bondsService) : ControllerBase
     public async Task<ActionResult<IReadOnlyList<BondSearchResult>>> Search(
         [FromQuery] BondSearchRequest request,
         CancellationToken cancellationToken)
-    {
-        var query = request.Query!.Trim();
-        return Ok(await bondsService.SearchAsync(query, cancellationToken));
-    }
+        => Ok(await bondsService.SearchAsync(request.Query!, cancellationToken));
 }

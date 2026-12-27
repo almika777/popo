@@ -23,7 +23,7 @@ public sealed class TradesController(
         [FromBody] UpsertPortfolioTradeRequest request,
         CancellationToken cancellationToken)
     {
-        var record = await tradesService.AddTradeAsync(ToTrade(request), cancellationToken);
+        var record = await tradesService.AddTradeAsync(PortfolioTrade.FromRequest(request), cancellationToken);
         return Created($"/api/trades/{record.Id}", record);
     }
 
@@ -33,7 +33,7 @@ public sealed class TradesController(
         [FromBody] UpsertPortfolioTradeRequest request,
         CancellationToken cancellationToken)
     {
-        await tradesService.UpdateTradeAsync(id, ToTrade(request), cancellationToken);
+        await tradesService.UpdateTradeAsync(id, PortfolioTrade.FromRequest(request), cancellationToken);
         return NoContent();
     }
 
@@ -43,11 +43,4 @@ public sealed class TradesController(
         await tradesService.DeleteTradeAsync(id, cancellationToken);
         return NoContent();
     }
-
-    private static PortfolioTrade ToTrade(UpsertPortfolioTradeRequest request) =>
-        new(request.SecId.Trim(), request.BoardId.Trim(), request.CurrencyId.Trim(), request.TradeDate,
-            request.Side, request.Quantity, request.Price, request.FaceValue,
-            request.AccruedInterestTotal / request.Quantity,
-            request.CommissionPercent);
-
 }

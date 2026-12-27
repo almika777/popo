@@ -1,8 +1,10 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Popo.MarketData.Bonds;
 using Popo.MarketData.Issuers;
 using Popo.MarketData.Persistence;
 using Popo.MarketData.Statistics;
+using Popo.MarketData.Synchronization;
 
 namespace Popo.MarketData;
 
@@ -11,6 +13,16 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddPopoMarketData(this IServiceCollection services)
     {
         MarketDataMapping.Register();
+        services.TryAddScoped<IMarketSyncProgress, NullMarketSyncProgress>();
+        services.AddScoped<MoexHistoryPricesSyncService>();
+        services.AddScoped<MoexAmortsAndCouponsSyncService>();
+        services.AddScoped<CbrCurrencyRatesSyncService>();
+        services.AddScoped<MoexBondSyncService>();
+        services.AddScoped<MoexBondSecuritiesSyncService>();
+        services.AddScoped<MoexEmitentSyncService>();
+        services.AddScoped<SecSyncService>();
+        services.AddScoped<BondRatingSyncService>();
+        services.AddScoped<MoexIndexHistorySyncService>();
         services.AddScoped<ICurrencyRatesProvider, CurrencyRatesProvider>();
         services.AddScoped<ICurrencyRateHistoryProvider, CurrencyRateHistoryProvider>();
         services.AddScoped<IBondReferenceDataProvider, BondReferenceDataProvider>();
