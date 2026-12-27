@@ -20,3 +20,10 @@
 Логотипы хранятся в каталоге `IssuerLogos:Directory`. API привязывает HTTP-файл и проверяет запрос,
 `IssuerLogoManagementService` проверяет наличие эмитента и сохраняет файл.
 Границы описаны в [ADR-0008](../adr/0008-market-data-module.md).
+
+
+`IBondReferenceDataProvider` предоставляет справочники и графики купонов.
+`IBondBenchmarkHistoryProvider` возвращает историю котировок и купонов для
+сравнения. `ICurrencyRateHistoryProvider` предоставляет историю курсов.
+При передаче `IReadSnapshot` провайдеры читают данные в общей транзакции
+`RepeatableRead`. Запросы к снимку выполняются последовательно.

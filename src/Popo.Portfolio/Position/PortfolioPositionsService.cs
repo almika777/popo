@@ -1,11 +1,10 @@
-using Microsoft.EntityFrameworkCore;
 using Popo.Portfolio.Models;
 using Popo.Core.Common;
+using Popo.MarketData;
 using Popo.MarketData.HttpClients;
 using Popo.Portfolio;
 using Popo.Portfolio.Position;
 using Popo.Portfolio.Trades;
-using Popo.Storage;
 using static Popo.Portfolio.Position.PositionCurrencyRates;
 
 namespace Popo.Portfolio.Position;
@@ -30,7 +29,7 @@ public sealed class PortfolioPositionsService(
     IPortfolioMoneyMarketFundsProvider moneyMarketFundsProvider,
     IPortfolioHoldingsProvider holdingsProvider,
     IMoexHttpClient moexHttpClient,
-    IDbContextFactory<PopoDbContext> dbContextFactory) : IPortfolioPositionsService
+    ICurrencyRateHistoryProvider rateHistory) : IPortfolioPositionsService
 {
     public async Task<IReadOnlyList<PortfolioCurrencyAnalyticsAsset>> GetCurrencyAnalyticsAssetsAsync(
         CancellationToken cancellationToken)
@@ -153,13 +152,11 @@ public sealed class PortfolioPositionsService(
         IReadOnlyCollection<string> currencies,
         CancellationToken cancellationToken)
     {
-        await using var dbContext = await dbContextFactory.CreateDbContextAsync(cancellationToken);
-        return await dbContext.CurrencyRates.AsNoTracking()
-            .Where(x => currencies.Contains(x.CurrencyCode))
-            .Select(x => new CurrencyRateSnapshot(x.RateDate, x.CurrencyCode, x.UnitRate))
-            .ToListAsync(cancellationToken);
+        var rates = await rateHistory.GetHistoryAsync(currencies, null, null, cancellationToken);
+        return rates.Select(x => new CurrencyRateSnapshot(x.RateDate, x.CurrencyId, x.RateToRub)).ToArray();
     }
 
 }
 
 public sealed record PortfolioOverview(PortfolioSummaryRecord Summary);
+

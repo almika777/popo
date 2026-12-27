@@ -19,5 +19,12 @@
 Фоновый пересчёт закрытых сессий вызывает `AllPortfoliosClosedSessionsService` через адаптер API.
 
 Общие рыночные контракты находятся в `Popo.MarketData`, EF-контекст и миграции — в `Popo.Database`.
-Курсы валют портфель получает через `ICurrencyRatesProvider` из `Popo.MarketData`.
+Курсы валют портфель получает через `ICurrencyRatesProvider` и
+`ICurrencyRateHistoryProvider` из `Popo.MarketData`.
 Регистрация зависимостей модуля выполняется через `AddPopoPortfolio`.
+
+
+Для закрытых сессий `ClosedPositionSessionSourceProvider` открывает снимок
+`RepeatableRead` и передаёт его провайдерам MarketData. Сделки, справочники,
+купоны, амортизации и курсы читаются в одной транзакции. Бенчмарки и купоны
+загружаются через отдельные контракты MarketData.

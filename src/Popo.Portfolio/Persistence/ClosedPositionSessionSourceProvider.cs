@@ -1,73 +1,46 @@
 using Popo.Storage;
-using System.Data;
 using Microsoft.EntityFrameworkCore;
 using Popo.Portfolio.ClosedSessions;
 using Popo.Storage.Entities;
-using Popo.Storage.Entities.Moex;
+using Popo.MarketData;
 
 namespace Popo.Portfolio.Persistence;
 
-public sealed class ClosedPositionSessionSourceProvider(IDbContextFactory<PopoDbContext> dbContextFactory)
+public sealed class ClosedPositionSessionSourceProvider(
+    IDbContextFactory<PopoDbContext> dbContextFactory,
+    IBondReferenceDataProvider bondReferences,
+    ICurrencyRateHistoryProvider rateHistory)
     : IClosedPositionSessionSourceProvider
 {
     /// <summary>Читает согласованные сделки и связанные данные для расчёта сессий на указанную дату.</summary>
     public async Task<IReadOnlyList<ClosedSessionInstrument>> GetAsync(DateOnly asOf,
         CancellationToken cancellationToken)
     {
-        await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
-        await using var transaction = await db.Database.BeginTransactionAsync(
-            IsolationLevel.RepeatableRead, cancellationToken);
-
-        var sourceData = await LoadSourceDataAsync(db, asOf, cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
-        return BuildInstruments(sourceData);
-    }
-
-    private static async Task<ClosedSessionSourceData> LoadSourceDataAsync(
-        PopoDbContext db,
-        DateOnly asOf,
-        CancellationToken cancellationToken)
-    {
-        var trades = await db.PortfolioTrades
+        await using var snapshot = await DatabaseReadSnapshot.CreateAsync(dbContextFactory, cancellationToken);
+        var db = DatabaseReadSnapshot.GetContext(snapshot);
+        var trades = await db.PortfolioTrades.AsNoTracking()
             .Where(x => x.TradeDate <= asOf)
             .OrderBy(x => x.TradeDate)
             .ThenBy(x => x.Id)
             .ToListAsync(cancellationToken);
 
         if (trades.Count == 0)
-            return new ClosedSessionSourceData([], [], [], [], [], []);
+        {
+            await snapshot.CommitAsync(cancellationToken);
+            return [];
+        }
 
         var secIds = trades.Select(x => x.SecId).Distinct().ToArray();
-
-        var bonds = await db.MoexBonds
-            .Where(x => secIds.Contains(x.SecId))
-            .ToListAsync(cancellationToken);
-
-        var securities = await db.MoexBondSecurities
-            .Where(x => secIds.Contains(x.SecId))
-            .ToListAsync(cancellationToken);
-
         // Будущая дата выплаты нужна, если сессия закончилась внутри этого купонного периода.
-        var coupons = await db.MoexCouponsEntities
-            .Where(x => secIds.Contains(x.SecId))
-            .ToListAsync(cancellationToken);
-
-        var amorts = await db.MoexAmortsEntities
-            .Where(x => secIds.Contains(x.SecId) && x.AmortDate <= asOf)
-            .ToListAsync(cancellationToken);
-
-        var currencies = trades
-            .Select(x => x.CurrencyId)
-            .Concat(coupons.Select(x => x.FaceUnit))
-            .Concat(amorts.Select(x => x.FaceUnit))
-            .Distinct()
-            .ToArray();
-
-        var rates = await db.CurrencyRates
-            .Where(x => currencies.Contains(x.CurrencyCode) && x.RateDate <= asOf)
-            .ToListAsync(cancellationToken);
-
-        return new(trades, bonds, securities, coupons, amorts, rates);
+        var references = await bondReferences.GetReferencesAsync(secIds, asOf, snapshot, cancellationToken);
+        var currencies = trades.Select(x => x.CurrencyId)
+            .Concat(references.Coupons.Select(x => x.FaceUnit))
+            .Concat(references.Amortizations.Select(x => x.FaceUnit))
+            .Distinct().ToArray();
+        var rates = await rateHistory.GetHistoryAsync(currencies, asOf, snapshot, cancellationToken);
+        await snapshot.CommitAsync(cancellationToken);
+        return BuildInstruments(new ClosedSessionSourceData(trades, references.Bonds, references.Securities,
+            references.Coupons, references.Amortizations, rates));
     }
 
     private static IReadOnlyList<ClosedSessionInstrument> BuildInstruments(ClosedSessionSourceData sourceData)
@@ -83,7 +56,7 @@ public sealed class ClosedPositionSessionSourceProvider(IDbContextFactory<PopoDb
             .GroupBy(x => x.SecId)
             .ToDictionary(group => group.Key, group => group.OrderBy(x => x.AmortDate).ToArray());
         var currencyRates = sourceData.Rates
-            .Select(x => new ClosedSessionCurrencyRate(x.RateDate, x.CurrencyCode, x.UnitRate))
+            .Select(x => new ClosedSessionCurrencyRate(x.RateDate, x.CurrencyId, x.RateToRub))
             .ToArray();
 
         var results = new List<ClosedSessionInstrument>();
@@ -103,17 +76,17 @@ public sealed class ClosedPositionSessionSourceProvider(IDbContextFactory<PopoDb
         return results;
     }
 
-    private static MoexBondSecurityEntity? SelectSecurity(
-        IReadOnlyList<MoexBondSecurityEntity> securities,
+    private static BondSecurityReference? SelectSecurity(
+        IReadOnlyList<BondSecurityReference> securities,
         string boardId)
         => securities.FirstOrDefault(x => x.BoardId == boardId) ?? securities.FirstOrDefault();
 
     private static ClosedSessionInstrument BuildClosedSessionInstrument(
         IGrouping<(string SecId, string BoardId, string CurrencyId), PortfolioTradeEntity> group,
-        MoexBondEntity? bond,
-        MoexBondSecurityEntity? security,
-        MoexCouponsEntity[] schedule,
-        MoexAmortsEntity[] amortizations,
+        BondReference? bond,
+        BondSecurityReference? security,
+        BondCouponReference[] schedule,
+        BondAmortizationReference[] amortizations,
         ClosedSessionCurrencyRate[] currencyRates)
     {
         var faceUnit = bond?.FaceUnit ?? security?.FaceUnit ?? schedule.FirstOrDefault()?.FaceUnit ?? "";
@@ -140,9 +113,12 @@ public sealed class ClosedPositionSessionSourceProvider(IDbContextFactory<PopoDb
 
     private sealed record ClosedSessionSourceData(
         IReadOnlyList<PortfolioTradeEntity> Trades,
-        IReadOnlyList<MoexBondEntity> Bonds,
-        IReadOnlyList<MoexBondSecurityEntity> Securities,
-        IReadOnlyList<MoexCouponsEntity> Coupons,
-        IReadOnlyList<MoexAmortsEntity> Amortizations,
-        IReadOnlyList<CurrencyRateEntity> Rates);
+        IReadOnlyList<BondReference> Bonds,
+        IReadOnlyList<BondSecurityReference> Securities,
+        IReadOnlyList<BondCouponReference> Coupons,
+        IReadOnlyList<BondAmortizationReference> Amortizations,
+        IReadOnlyList<CurrencyRateRecord> Rates);
 }
+
+
+

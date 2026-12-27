@@ -12,6 +12,9 @@ public static class ServiceCollectionExtensions
     {
         MarketDataMapping.Register();
         services.AddScoped<ICurrencyRatesProvider, CurrencyRatesProvider>();
+        services.AddScoped<ICurrencyRateHistoryProvider, CurrencyRateHistoryProvider>();
+        services.AddScoped<IBondReferenceDataProvider, BondReferenceDataProvider>();
+        services.AddScoped<IBondBenchmarkHistoryProvider, BondBenchmarkHistoryProvider>();
         services.AddScoped<HistoricalBondDailyPriceComparisonCalculator>();
         services.AddScoped<CurrentBondDailyPriceComparisonCalculator>();
         services.AddScoped<BondsStatisticsService>();
@@ -45,3 +48,4 @@ public static class ServiceCollectionExtensions
         return services;
     }
 }
+

@@ -14,7 +14,8 @@ public sealed class PortfolioBondBenchmarkHistoryProviderTests
     {
         var secId = $"BOND-{Guid.NewGuid():N}";
         await using var database = new SharedBondTestData(secId);
-        var provider = new PortfolioBondBenchmarkHistoryProvider(database.ContextFactory);
+        var provider = new PortfolioBondBenchmarkHistoryProvider(
+            new Popo.MarketData.Persistence.BondBenchmarkHistoryProvider(database.ContextFactory));
         var isin = $"ISIN-{Guid.NewGuid():N}";
         const string boardId = "TQCB";
         var from = new DateOnly(2026, 8, 10);
@@ -86,3 +87,4 @@ public sealed class PortfolioBondBenchmarkHistoryProviderTests
         ValueInRub = valueInRub
     };
 }
+
