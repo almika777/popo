@@ -17,7 +17,11 @@ internal static class MoexHttpHandler
         policy.ExtraStore.Add(LoadCertificate("russian_trusted_sub_ca.crt"));
         policy.ApplicationPolicy.Add(new Oid("1.3.6.1.5.5.7.3.1"));
 
-        var handler = new SocketsHttpHandler { AllowAutoRedirect = false };
+        var handler = new SocketsHttpHandler
+        {
+            AllowAutoRedirect = false,
+            MaxConnectionsPerServer = 4
+        };
         handler.SslOptions.CertificateChainPolicy = policy;
         return handler;
     }

@@ -45,4 +45,19 @@ public sealed class BondReferenceDataProvider(IDbContextFactory<PopoDbContext> f
                 x.Value, x.ValueInRub, x.FaceUnit, x.InitialFaceValue))
             .ToListAsync(cancellationToken);
     }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<BondAmortizationReference>> GetAmortizationScheduleAsync(
+        IReadOnlyCollection<string> secIds, DateOnly asOf, CancellationToken cancellationToken)
+    {
+        if (secIds.Count == 0) return [];
+
+        await using var db = await factory.CreateDbContextAsync(cancellationToken);
+        return await db.MoexAmortsEntities.AsNoTracking()
+            .Where(x => secIds.Contains(x.SecId) && x.AmortDate <= asOf)
+            .OrderBy(x => x.SecId).ThenBy(x => x.AmortDate)
+            .Select(x => new BondAmortizationReference(x.SecId, x.AmortDate, x.Value, x.ValueInRub,
+                x.ValuePercent, x.InitialFaceValue, x.FaceUnit))
+            .ToListAsync(cancellationToken);
+    }
 }

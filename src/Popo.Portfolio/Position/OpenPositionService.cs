@@ -62,6 +62,7 @@ public class OpenPositionService(
             Security = security,
             AsOf = asOf,
             Coupons = referenceData.CouponsBySecId[trades.Key.SecId].ToArray(),
+            Amortizations = referenceData.AmortizationsBySecId[trades.Key.SecId].ToArray(),
             CurrencyRates = referenceData.AllRates
         };
 

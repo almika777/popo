@@ -120,7 +120,8 @@ public sealed class OpenPositionServiceTests
         IPortfolioCouponProvider coupons, ICurrencyRatesProvider rates)
     {
         var factory = new PositionBuilderFactory();
-        return new OpenPositionService(trades, moex, factory, new OpenPositionReferenceDataLoader(coupons, rates, factory));
+        var references = Stub<IBondReferenceDataProvider>(_ => throw new NotSupportedException());
+        return new OpenPositionService(trades, moex, factory, new OpenPositionReferenceDataLoader(coupons, references, rates, factory));
     }
 
     private static T Stub<T>(Func<MethodInfo, object> handler) where T : class

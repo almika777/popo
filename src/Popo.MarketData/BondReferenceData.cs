@@ -34,4 +34,8 @@ public interface IBondReferenceDataProvider
     /// <summary>Возвращает периоды, начавшиеся не позже даты расчёта.</summary>
     Task<IReadOnlyList<BondCouponReference>> GetCouponScheduleAsync(
         IReadOnlyCollection<string> secIds, DateOnly asOf, CancellationToken cancellationToken);
+
+    /// <summary>Возвращает амортизации выбранных выпусков до даты расчёта включительно.</summary>
+    Task<IReadOnlyList<BondAmortizationReference>> GetAmortizationScheduleAsync(
+        IReadOnlyCollection<string> secIds, DateOnly asOf, CancellationToken cancellationToken);
 }

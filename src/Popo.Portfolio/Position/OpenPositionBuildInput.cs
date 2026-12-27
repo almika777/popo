@@ -12,6 +12,7 @@ public sealed record OpenPositionBuildInput
     public required MoexBond Security { get; init; }
     public required DateOnly AsOf { get; init; }
     public IReadOnlyList<OpenPositionCoupon> Coupons { get; init; } = [];
+    public IReadOnlyList<BondAmortizationReference> Amortizations { get; init; } = [];
     public CurrencyRateRecord? CurrentCurrencyRate { get; init; }
     public IReadOnlyList<CurrencyRateRecord> CurrencyRates { get; init; } = [];
 }
