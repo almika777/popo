@@ -1,8 +1,8 @@
+using Popo.MarketData.Persistence;
 using Microsoft.EntityFrameworkCore;
 using NUnit.Framework;
-using Popo.Core.Issuers;
+using Popo.MarketData.Issuers;
 using Popo.Storage.Entities.Moex;
-using Popo.Storage.Providers;
 
 namespace Popo.Storage.Tests;
 

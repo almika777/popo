@@ -1,5 +1,6 @@
+using Popo.Core.Enums;
 using NUnit.Framework;
-using Popo.Core.PortfolioReturns;
+using Popo.Portfolio.Returns;
 
 namespace Popo.Tests;
 

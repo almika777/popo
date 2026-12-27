@@ -1,3 +1,7 @@
+using Popo.MarketData;
+using Popo.Portfolio.Models;
+using Popo.Core.Enums;
+using Popo.Recommendations.Models;
 using FluentValidation;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -10,10 +14,10 @@ using NUnit.Framework;
 using Popo.Api.Filters;
 using Popo.Api.Models;
 using Popo.Api.Validators;
-using Popo.Core.Portfolio;
-using Popo.Core.PortfolioReturns;
-using Popo.Core.Recommendations;
-using Popo.Core.Statistics;
+using Popo.Portfolio;
+using Popo.Portfolio.Returns;
+using Popo.Recommendations;
+using Popo.MarketData.Statistics;
 
 namespace Popo.Tests;
 

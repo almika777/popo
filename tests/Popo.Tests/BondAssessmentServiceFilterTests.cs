@@ -1,10 +1,12 @@
-using Popo.Core;
-using Popo.Core.Bonds;
-using Popo.Core.Calculators;
+using Popo.MarketData.Persistence;
+using Popo.MarketData;
+using Popo.Core.Enums;
+using Popo.Recommendations.Persistence;
+using Popo.MarketData.Bonds;
 using Popo.Core.Common;
-using Popo.Core.Contracts.Iss;
-using Popo.Core.HttpClients;
-using Popo.Core.Recommendations;
+using Popo.MarketData.Contracts.Iss;
+using Popo.MarketData.HttpClients;
+using Popo.Recommendations;
 using NUnit.Framework;
 
 namespace Popo.Tests;

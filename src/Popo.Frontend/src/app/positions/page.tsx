@@ -36,10 +36,10 @@ function MobilePositionDetailRow({ label, value, separated = false }: { label: R
 function MobilePositionSheetContent({ row }: { row: PortfolioPosition }) {
   const bondName = row.shortName || row.secId;
   const averagePrice = getPositionAverageBuyPrice(row);
-  const costBasis = row.marketValue == null || row.unrealizedPnl == null ? null : row.marketValue - row.unrealizedPnl;
+  const costBasis = row.averageBuyPrice == null ? null : row.averageBuyPrice * row.quantity;
   const totalPnlType = row.approximateTotalPnl == null ? undefined : row.approximateTotalPnl >= 0 ? "success" : "danger";
   const formatResult = (value: number) => `${value >= 0 ? "+" : ""}${number.format(value)}`;
-  const resultExplanation = "Итого, оценка = переоценка тела + приблизительный купонный результат − комиссия покупки. Не учитываются будущие купоны, налоги и будущая комиссия продажи.";
+  const resultExplanation = "Тело = рыночная стоимость + полученные амортизации − стоимость покупки. Итого = тело + купоны − комиссия покупки. Будущие выплаты и налоги не учитываются.";
 
   return <section className="position-mobile-sheet__content" role="dialog" aria-modal="true" aria-labelledby="position-mobile-sheet-title">
     <div className="position-mobile-sheet__handle" aria-hidden="true" />
@@ -74,6 +74,7 @@ function MobilePositionSheetContent({ row }: { row: PortfolioPosition }) {
               {formatResult(row.unrealizedPnl)} {row.currencyId}{row.unrealizedPnlPercent == null ? "" : ` (${formatResult(row.unrealizedPnlPercent)}%)`}
             </Typography.Text>}
       />
+      {(row.amortizationIncome ?? 0) > 0 && <MobilePositionDetailRow label="Амортизации остатка" value={`${formatResult(row.amortizationIncome!)} ${row.currencyId}`} />}
       <MobilePositionDetailRow label="Купоны, оценка" value={row.approximateCouponIncome == null ? "Нет данных" : `${formatResult(row.approximateCouponIncome)} ${row.currencyId}`} />
       <MobilePositionDetailRow
         label="Итого, оценка"
@@ -190,12 +191,13 @@ export default function PositionsPage() {
             - Math.round((value + Number.EPSILON) * 100) / 100;
         const annotation = <div className="position-pnl-breakdown">
           <Typography.Text strong>Состав результата, {row.currencyId}</Typography.Text>
-          <Typography.Text>Переоценка тела по чистой цене: {cleanPnl == null ? "нет данных" : formatResult(cleanPnl)}</Typography.Text>
+          <Typography.Text>Результат по телу: {cleanPnl == null ? "нет данных" : formatResult(cleanPnl)}</Typography.Text>
+          {(row.amortizationIncome ?? 0) > 0 && <Typography.Text>В том числе амортизации остатка: {formatResult(row.amortizationIncome!)}</Typography.Text>}
           <Typography.Text>Купонная часть: {couponIncome == null ? "нет данных" : formatResult(couponIncome)}</Typography.Text>
           <Typography.Text>Комиссия покупки открытых лотов: {buyCommission == null ? "нет данных" : `−${number.format(Math.max(0, buyCommission))}`}</Typography.Text>
           <Typography.Text strong>Итого: {value == null ? "нет данных" : formatResult(value)}</Typography.Text>
-          <Typography.Text type="secondary">Формула: переоценка тела + купонная часть − комиссия покупки. Тело — текущая стоимость оставшихся бумаг по чистой цене MOEX минус их чистая себестоимость.</Typography.Text>
-          <Typography.Text type="secondary">Купонная часть приблизительная: для ЗО и флоатеров учитываются доступная история выплат и НКД; для остальных бумаг — начисление по текущему размеру купона за срок владения.</Typography.Text>
+          <Typography.Text type="secondary">Тело — текущая стоимость плюс полученные амортизации остатка минус чистая стоимость покупки. Итого — тело плюс купоны минус комиссия покупки.</Typography.Text>
+          <Typography.Text type="secondary">Купонная часть приблизительная: для ЗО, флоатеров и амортизируемых бумаг учитывается доступная история купонов; для остальных — текущий купон за срок владения.</Typography.Text>
           <Typography.Text type="secondary">Учитывается только открытый остаток. Не учтены налоги, будущие купоны и будущая комиссия продажи.</Typography.Text>
         </div>;
 
@@ -228,7 +230,7 @@ export default function PositionsPage() {
           key: "open",
           label: "Открытые позиции",
           children: <>
-            <Typography.Paragraph className="positions-page-description" type="secondary">Средняя цена покупки показывает фактическую чистую цену сделок. Ценовой результат рассчитывается относительно текущего номинала; купонный результат остаётся приблизительной оценкой.</Typography.Paragraph>
+            <Typography.Paragraph className="positions-page-description" type="secondary">Средняя цена покупки показывает фактическую чистую цену сделок. Результат по телу учитывает полученные амортизации оставшихся бумаг; купонный результат приблизительный.</Typography.Paragraph>
             <Card className="positions-open-card">
               <div className="positions-summary positions-summary-desktop">
                 <div className="position-summary-item">

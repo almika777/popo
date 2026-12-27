@@ -1,8 +1,11 @@
+using Popo.Core.Enums;
+using Popo.MarketData;
+using Popo.Recommendations.Models;
 using FluentValidation;
 using NUnit.Framework;
 using Popo.Api.Models;
 using Popo.Api.Validators;
-using Popo.Core.Recommendations;
+using Popo.Recommendations;
 
 namespace Popo.Tests;
 

@@ -22,7 +22,7 @@ public sealed class HangfireJobTypeCompatibilityTests
     public void Resolve_OldDispatcher_HasPersistedMethodSignature(string typeName)
     {
         var resolved = HangfireJobTypeCompatibility.Resolve(typeName, TypeHelper.DefaultTypeResolver);
-        Assert.That(resolved, Is.EqualTo(typeof(LegacyRecommendationMonitorDispatcherJob)));
+        Assert.That(resolved, Is.EqualTo(typeof(IRecommendationMonitorDispatcherJob)));
         Assert.That(resolved.GetMethod("DispatchAsync", [typeof(CancellationToken)]), Is.Not.Null);
     }
 

@@ -1,18 +1,37 @@
+using Popo.Core.Enums;
+using Popo.Portfolio.Models;
 using Microsoft.AspNetCore.Mvc;
 using NUnit.Framework;
 using Popo.Api.Controllers;
 using Popo.Api.Models;
-using Popo.Api.Services.Trades;
-using Popo.Core.Bonds;
-using Popo.Core.Contracts.Iss;
-using Popo.Core.HttpClients;
-using Popo.Core.Portfolio;
-using Popo.Core.Portfolio.Trades;
+using Popo.Portfolio.Trades;
+using Popo.MarketData.Bonds;
+using Popo.MarketData.Contracts.Iss;
+using Popo.MarketData.HttpClients;
+using Popo.Portfolio;
 
 namespace Popo.Tests;
 
 public sealed class TradesControllerFaceValueTests
 {
+    [Test]
+    public void FromRequest_NormalizesIdentifiersAndConvertsTotalAccruedInterest()
+    {
+        var request = new UpsertPortfolioTradeRequest(
+            " RU000A ", " TQCB ", " RUB ", new DateOnly(2024, 6, 20), TradeSide.Buy,
+            4, 500, 1_000, 120, 0.1);
+
+        var trade = PortfolioTrade.FromRequest(request);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(trade.SecId, Is.EqualTo("RU000A"));
+            Assert.That(trade.BoardId, Is.EqualTo("TQCB"));
+            Assert.That(trade.CurrencyId, Is.EqualTo("RUB"));
+            Assert.That(trade.AccruedInterest, Is.EqualTo(30));
+        });
+    }
+
     [Test]
     public void TradesController_DependsOnlyOnApplicationService()
     {

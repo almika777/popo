@@ -1,13 +1,12 @@
+using Popo.MarketData;
 using NUnit.Framework;
 using Microsoft.Extensions.Caching.Memory;
 using Popo.Api.Models;
 using Popo.Api.Services;
-using Popo.Api.Services.Statistics;
-using Popo.Core;
-using Popo.Core.Bonds;
+using Popo.MarketData.Bonds;
 using Popo.Core.Common;
-using Popo.Core.Portfolio;
-using Popo.Core.Statistics;
+using Popo.Portfolio;
+using Popo.MarketData.Statistics;
 using Popo.HttpClients;
 using Popo.HttpClients.Contracts.Iss;
 
@@ -373,9 +372,9 @@ public sealed class BondDailyStatisticsServiceTests
         var timeProvider = new FixedTimeProvider(new DateTimeOffset(today.ToDateTime(new TimeOnly(12, 0)), TimeSpan.FromHours(3)));
         var historyProvider = (IHistoryProvider)history;
         var bondsProvider = new FakeBondsProvider(((FakeHistoryProvider)history).Securities);
-        var moexClient = new MoexIssClient(
+        var moexClient = new MoexHttpClient(new MoexIssClient(
             new FixedHttpClientFactory(new HttpClient(new MarketdataResponseHandler(quotes))),
-            new MemoryCache(new MemoryCacheOptions()));
+            new MemoryCache(new MemoryCacheOptions())));
         var currencyRatesProvider = new FakeCurrencyRatesProvider(ratesToRub ?? new Dictionary<string, double>());
         return new DailyStatisticsTestService(new BondsStatisticsService(
             historyProvider,
@@ -392,13 +391,7 @@ public sealed class BondDailyStatisticsServiceTests
             int minimumTrades = 5,
             double minimumTurnoverRub = 1_000_000,
             BondIssuerCategory? issuerCategory = null) =>
-            service.GetDailyStatisticsAsync(new BondDailyStatisticsRequest
-            {
-                Date = date,
-                MinimumTrades = minimumTrades,
-                MinimumTurnoverRub = minimumTurnoverRub,
-                IssuerCategory = issuerCategory
-            }, cancellationToken);
+            service.GetDailyStatisticsAsync(new BondDailyStatisticsQuery(date, minimumTrades, minimumTurnoverRub, issuerCategory), cancellationToken);
     }
 
     private static BondDailyPricePoint Price(
@@ -537,15 +530,15 @@ public sealed class BondDailyStatisticsServiceTests
     }
 
     private sealed class FakeCurrencyRatesProvider(IReadOnlyDictionary<string, double> ratesToRub)
-        : IPortfolioCurrencyRatesProvider
+        : ICurrencyRatesProvider
     {
-        public Task<IReadOnlyList<PortfolioCurrencyRateRecord>> GetLatestRatesAsync(
+        public Task<IReadOnlyList<CurrencyRateRecord>> GetLatestRatesAsync(
             IReadOnlyCollection<string> currencyIds,
             DateOnly asOf,
             CancellationToken cancellationToken) =>
-            Task.FromResult<IReadOnlyList<PortfolioCurrencyRateRecord>>(currencyIds
+            Task.FromResult<IReadOnlyList<CurrencyRateRecord>>(currencyIds
                 .Where(ratesToRub.ContainsKey)
-                .Select(currencyId => new PortfolioCurrencyRateRecord(currencyId, asOf, ratesToRub[currencyId]))
+                .Select(currencyId => new CurrencyRateRecord(currencyId, asOf, ratesToRub[currencyId]))
                 .ToArray());
 
         public Task<IReadOnlyList<string>> GetAvailableCurrencyIdsAsync(DateOnly asOf, CancellationToken cancellationToken) =>

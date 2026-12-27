@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Popo.Api.Models;
-using Popo.Api.Services.Statistics;
-using Popo.Core.Statistics;
+using Popo.MarketData.Statistics;
 
 namespace Popo.Api.Controllers;
 
@@ -14,5 +13,6 @@ public sealed class StatisticsController(BondsStatisticsService statisticsServic
     public async Task<ActionResult<BondDailyStatisticsResult>> GetDailyBondMovers(
         [FromQuery] BondDailyStatisticsRequest request,
         CancellationToken cancellationToken) =>
-        Ok(await statisticsService.GetDailyStatisticsAsync(request, cancellationToken));
+        Ok(await statisticsService.GetDailyStatisticsAsync(new BondDailyStatisticsQuery(
+            request.Date, request.MinimumTrades, request.MinimumTurnoverRub, request.IssuerCategory), cancellationToken));
 }

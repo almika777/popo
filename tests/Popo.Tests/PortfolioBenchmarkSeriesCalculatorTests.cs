@@ -1,6 +1,7 @@
+using Popo.Core.Enums;
 using NUnit.Framework;
-using Popo.Core.Contracts.Iss;
-using Popo.Core.PortfolioReturns;
+using Popo.MarketData.Contracts.Iss;
+using Popo.Portfolio.Returns;
 
 namespace Popo.Tests;
 

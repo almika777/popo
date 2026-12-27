@@ -1,6 +1,6 @@
 using Hangfire;
 using Popo.Core.Common;
-using Popo.Core.Portfolio.ClosedSessions;
+using Popo.Portfolio.ClosedSessions;
 using Popo.Api.Jobs.Jobs;
 
 namespace Popo.Api.Jobs;

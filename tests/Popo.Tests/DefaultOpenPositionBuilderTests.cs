@@ -1,8 +1,9 @@
+using Popo.Core.Enums;
 using NUnit.Framework;
-using Popo.Api.Services.Position;
-using Popo.Api.Services.Position.Builders;
-using Popo.Core.Contracts.Iss;
-using Popo.Core.Portfolio;
+using Popo.Portfolio.Position;
+using Popo.Portfolio.Position.Builders;
+using Popo.MarketData.Contracts.Iss;
+using Popo.Portfolio;
 
 namespace Popo.Tests;
 

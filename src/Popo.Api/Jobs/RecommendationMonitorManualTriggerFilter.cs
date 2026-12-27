@@ -1,9 +1,8 @@
-using Hangfire.Client;
 using Hangfire.States;
 
 namespace Popo.Api.Jobs.Jobs;
 
-public sealed class RecommendationMonitorManualTriggerFilter : IClientFilter
+public sealed class RecommendationMonitorManualTriggerFilter : IElectStateFilter
 {
     public const string JobParameterName = "Popo.RecommendationMonitor.IsManual";
 
@@ -12,17 +11,13 @@ public sealed class RecommendationMonitorManualTriggerFilter : IClientFilter
     public int Order => 0;
     public bool AllowMultiple => false;
 
-    public void OnCreating(CreatingContext context)
+    public void OnStateElection(ElectStateContext context)
     {
-        if (context.Job.Type == typeof(IRecommendationMonitorDispatcherJob)
-            && context.Job.Method.Name == nameof(IRecommendationMonitorDispatcherJob.DispatchAsync)
-            && context.InitialState is EnqueuedState { Reason: ManualTriggerReason })
+        if (context.BackgroundJob.Job.Type == typeof(IRecommendationMonitorDispatcherJob)
+            && context.BackgroundJob.Job.Method.Name == nameof(IRecommendationMonitorDispatcherJob.DispatchAsync)
+            && context.CandidateState is EnqueuedState { Reason: ManualTriggerReason })
         {
             context.SetJobParameter(JobParameterName, true);
         }
-    }
-
-    public void OnCreated(CreatedContext context)
-    {
     }
 }

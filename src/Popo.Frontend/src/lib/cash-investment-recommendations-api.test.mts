@@ -15,9 +15,9 @@ test("recalculate requests the current liquidity snapshot", async () => {
   };
 
   try {
-    const result = await cashInvestmentRecommendationsApi.recalculate();
+    const result = await cashInvestmentRecommendationsApi.recalculate(3);
     assert.deepEqual(result.bonds, []);
-    assert.deepEqual(calls, [{ url: "http://localhost:5109/api/recommendations/cash/recalculate", method: "POST" }]);
+    assert.deepEqual(calls, [{ url: "http://localhost:5109/api/recommendations/cash/recalculate?presetId=3", method: "POST" }]);
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -28,7 +28,7 @@ test("recalculate accepts an empty 202 response", async () => {
   globalThis.fetch = async () => new Response(null, { status: 202 });
 
   try {
-    await cashInvestmentRecommendationsApi.recalculate();
+    await cashInvestmentRecommendationsApi.recalculate(3);
   } finally {
     globalThis.fetch = originalFetch;
   }

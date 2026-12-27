@@ -1,0 +1,21 @@
+namespace Popo.Portfolio.Returns;
+
+public interface IPortfolioValuationsProvider
+{
+    Task<IReadOnlyList<PortfolioValuationRecord>> GetValuationsAsync(CancellationToken cancellationToken);
+
+    Task<PortfolioValuationRecord> AddValuationAsync(
+        DateOnly date,
+        double totalValue,
+        string comment,
+        CancellationToken cancellationToken);
+
+    Task<bool> UpdateValuationAsync(
+        Guid id,
+        DateOnly date,
+        double totalValue,
+        string comment,
+        CancellationToken cancellationToken);
+
+    Task<bool> DeleteValuationAsync(Guid id, CancellationToken cancellationToken);
+}

@@ -1,3 +1,4 @@
+using Popo.Api.Jobs.Initialization;
 using NUnit.Framework;
 using Popo.Core.Initialization;
 

@@ -8,4 +8,3 @@ public sealed class IssuerLogoUploadRequest
     public IFormFile? File { get; set; }
 }
 
-public sealed record IssuerLogoListItem(int EmitterId, string Title, bool HasLogo);

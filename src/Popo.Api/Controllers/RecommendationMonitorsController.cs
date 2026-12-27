@@ -1,6 +1,6 @@
+using Popo.Recommendations.Services;
+using Popo.Recommendations.Models;
 using Microsoft.AspNetCore.Mvc;
-using Popo.Api.Models;
-using Popo.Api.Services;
 
 namespace Popo.Api.Controllers;
 

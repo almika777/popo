@@ -1,12 +1,13 @@
+using Popo.Api.Jobs.Initialization;
 using Hangfire;
 using Popo.Core.Initialization;
-using Popo.Core.Portfolio.ClosedSessions;
+using Popo.Portfolio.ClosedSessions;
 
 namespace Popo.Api.Jobs.Jobs;
 
 public sealed class ClosedPositionSessionsJob(
     AllPortfoliosClosedSessionsService service,
-    IInitializationStateStore initializationStateStore,
+    IInitializationStateService initializationStateStore,
     JobStorage jobStorage,
     ILogger<ClosedPositionSessionsJob> logger) : IClosedPositionSessionsJob
 {

@@ -1,3 +1,4 @@
+using Popo.Portfolio.Models;
 using FluentValidation;
 using Popo.Api.Models;
 

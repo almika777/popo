@@ -1,6 +1,6 @@
 using NUnit.Framework;
 using Popo.Storage.Entities.Moex;
-using Popo.Storage.Providers.Portfolio;
+using Popo.Portfolio.Persistence;
 
 namespace Popo.Storage.Tests;
 
@@ -24,7 +24,8 @@ public sealed class PortfolioCouponProviderTests
             await context.SaveChangesAsync();
         }
 
-        var result = await new PortfolioCouponProvider(database.ContextFactory)
+        var result = await new PortfolioCouponProvider(
+                new Popo.MarketData.Persistence.BondReferenceDataProvider(database.ContextFactory))
             .GetCouponScheduleAsync([secId], start.AddDays(40), CancellationToken.None);
 
         Assert.Multiple(() =>
@@ -42,3 +43,4 @@ public sealed class PortfolioCouponProviderTests
         FaceUnit = "RUB", InitialFaceValue = 1_000, FaceValue = 1_000, Value = value
     };
 }
+

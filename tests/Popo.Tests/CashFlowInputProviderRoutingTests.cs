@@ -1,5 +1,5 @@
-using Popo.Core;
-using Popo.Core.Recommendations;
+using Popo.MarketData;
+using Popo.Recommendations;
 using NUnit.Framework;
 
 namespace Popo.Tests;

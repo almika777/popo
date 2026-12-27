@@ -1,11 +1,15 @@
+using Popo.Core.Enums;
+using Popo.MarketData;
+using Popo.Recommendations.Services;
+using Popo.Recommendations.Models;
 using Microsoft.AspNetCore.Mvc;
 using NUnit.Framework;
 using Popo.Api.Services;
 using Popo.Api.Controllers;
 using Popo.Api.Models;
 using Popo.Core.Common;
-using Popo.Core.Recommendations;
-using Popo.Core.Recommendations.Monitoring;
+using Popo.Recommendations;
+using Popo.Recommendations.Monitoring;
 
 namespace Popo.Tests;
 

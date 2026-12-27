@@ -1,9 +1,10 @@
+using Popo.MarketData;
+using Popo.Core.Enums;
 using NUnit.Framework;
-using Popo.Api.Services.Position;
-using Popo.Api.Services.Position.Builders;
-using Popo.Core.Contracts.Iss;
-using Popo.Core.Portfolio;
-using Popo.Core.Portfolio.Position;
+using Popo.Portfolio.Position;
+using Popo.Portfolio.Position.Builders;
+using Popo.MarketData.Contracts.Iss;
+using Popo.Portfolio;
 
 namespace Popo.Tests;
 
@@ -50,7 +51,7 @@ public sealed class CurrencyOpenPositionBuilderTests
                 new OpenPositionCoupon("CURRENCY-ONE", new DateOnly(2026, 1, 1), new DateOnly(2026, 1, 31),
                     30, "USD")
             ],
-            CurrentCurrencyRate = new PortfolioCurrencyRateRecord("USD", new DateOnly(2026, 1, 20), 90)
+            CurrentCurrencyRate = new CurrencyRateRecord("USD", new DateOnly(2026, 1, 20), 90)
         };
 
         yield return new TestCaseData(new Scenario(inputWithOnePurchase,
@@ -78,7 +79,7 @@ public sealed class CurrencyOpenPositionBuilderTests
                 new OpenPositionCoupon("REPLACEMENT", new DateOnly(2026, 1, 31), new DateOnly(2026, 3, 2),
                     30, "USD")
             ],
-            CurrentCurrencyRate = new PortfolioCurrencyRateRecord("USD", new DateOnly(2026, 2, 9), 100)
+            CurrentCurrencyRate = new CurrencyRateRecord("USD", new DateOnly(2026, 2, 9), 100)
         };
 
         yield return new TestCaseData(new Scenario(input,
@@ -102,7 +103,7 @@ public sealed class CurrencyOpenPositionBuilderTests
             Marketdata = new MoexMarketdata { SecId = "CURRENCY-BUYS", BoardId = "TQCB", LCurrentPrice = 100 },
             AsOf = new DateOnly(2026, 1, 20),
             Coupons = [new OpenPositionCoupon("CURRENCY-BUYS", new DateOnly(2026, 1, 1), new DateOnly(2026, 1, 31), 30, "USD")],
-            CurrentCurrencyRate = new PortfolioCurrencyRateRecord("USD", new DateOnly(2026, 1, 20), 90)
+            CurrentCurrencyRate = new CurrencyRateRecord("USD", new DateOnly(2026, 1, 20), 90)
         };
         yield return new TestCaseData(new Scenario(inputWithMultiplePurchases,
                 new ExpectedResult(20, 85_000, 90_000, 1_800_000, 100_000, 27_000, 125_000)))
@@ -125,7 +126,7 @@ public sealed class CurrencyOpenPositionBuilderTests
             Marketdata = new MoexMarketdata { SecId = "CURRENCY-PARTIAL", BoardId = "TQCB", LCurrentPrice = 100 },
             AsOf = new DateOnly(2026, 1, 20),
             Coupons = [new OpenPositionCoupon("CURRENCY-PARTIAL", new DateOnly(2026, 1, 1), new DateOnly(2026, 1, 31), 30, "USD")],
-            CurrentCurrencyRate = new PortfolioCurrencyRateRecord("USD", new DateOnly(2026, 1, 20), 90)
+            CurrentCurrencyRate = new CurrencyRateRecord("USD", new DateOnly(2026, 1, 20), 90)
         };
         yield return new TestCaseData(new Scenario(inputWithPartialSale,
                 new ExpectedResult(6, 80_000, 90_000, 540_000, 60_000, 10_800, 70_200)))
@@ -150,7 +151,7 @@ public sealed class CurrencyOpenPositionBuilderTests
             Marketdata = new MoexMarketdata { SecId = "CURRENCY-BUYS-SALE", BoardId = "TQCB", LCurrentPrice = 100 },
             AsOf = new DateOnly(2026, 1, 20),
             Coupons = [new OpenPositionCoupon("CURRENCY-BUYS-SALE", new DateOnly(2026, 1, 1), new DateOnly(2026, 1, 31), 30, "USD")],
-            CurrentCurrencyRate = new PortfolioCurrencyRateRecord("USD", new DateOnly(2026, 1, 20), 90)
+            CurrentCurrencyRate = new CurrencyRateRecord("USD", new DateOnly(2026, 1, 20), 90)
         };
         yield return new TestCaseData(new Scenario(inputWithPartialSaleAfterMultiplePurchases,
                 new ExpectedResult(10, 85_000, 90_000, 900_000, 50_000, 13_500, 62_500)))
@@ -175,7 +176,7 @@ public sealed class CurrencyOpenPositionBuilderTests
             Marketdata = new MoexMarketdata { SecId = "CURRENCY-BUY-AGAIN", BoardId = "TQCB", LCurrentPrice = 100 },
             AsOf = new DateOnly(2026, 1, 20),
             Coupons = [new OpenPositionCoupon("CURRENCY-BUY-AGAIN", new DateOnly(2026, 1, 1), new DateOnly(2026, 1, 31), 30, "USD")],
-            CurrentCurrencyRate = new PortfolioCurrencyRateRecord("USD", new DateOnly(2026, 1, 20), 90)
+            CurrentCurrencyRate = new CurrencyRateRecord("USD", new DateOnly(2026, 1, 20), 90)
         };
         yield return new TestCaseData(new Scenario(inputWithPurchaseAfterSale,
                 new ExpectedResult(10, 84_000, 90_000, 900_000, 60_000, 12_600, 71_600)))
@@ -200,7 +201,7 @@ public sealed class CurrencyOpenPositionBuilderTests
             Marketdata = new MoexMarketdata { SecId = "CURRENCY-REOPEN", BoardId = "TQCB", LCurrentPrice = 80 },
             AsOf = new DateOnly(2026, 1, 20),
             Coupons = [new OpenPositionCoupon("CURRENCY-REOPEN", new DateOnly(2026, 1, 1), new DateOnly(2026, 1, 31), 30, "USD")],
-            CurrentCurrencyRate = new PortfolioCurrencyRateRecord("USD", new DateOnly(2026, 1, 20), 90)
+            CurrentCurrencyRate = new CurrencyRateRecord("USD", new DateOnly(2026, 1, 20), 90)
         };
         yield return new TestCaseData(new Scenario(inputWithReopenedPosition,
                 new ExpectedResult(4, 85_000, 72_000, 288_000, -52_000, 3_600, -48_800)))
@@ -226,7 +227,7 @@ public sealed class CurrencyOpenPositionBuilderTests
                 new OpenPositionCoupon("CURRENCY-PAID", new DateOnly(2026, 1, 31), new DateOnly(2026, 3, 2), 30, "USD", 2_400),
                 new OpenPositionCoupon("CURRENCY-PAID", new DateOnly(2026, 3, 2), new DateOnly(2026, 4, 1), 30, "USD")
             ],
-            CurrentCurrencyRate = new PortfolioCurrencyRateRecord("USD", new DateOnly(2026, 3, 11), 100)
+            CurrentCurrencyRate = new CurrencyRateRecord("USD", new DateOnly(2026, 3, 11), 100)
         };
         yield return new TestCaseData(new Scenario(inputWithMultiplePaidCoupons,
                 new ExpectedResult(10, 8_500, 10_000, 100_000, 15_000, 43_000, 57_900)))
@@ -251,7 +252,7 @@ public sealed class CurrencyOpenPositionBuilderTests
             Marketdata = new MoexMarketdata { SecId = "CURRENCY-MULTI-SALE", BoardId = "TQCB", LCurrentPrice = 100 },
             AsOf = new DateOnly(2026, 1, 20),
             Coupons = [new OpenPositionCoupon("CURRENCY-MULTI-SALE", new DateOnly(2026, 1, 1), new DateOnly(2026, 1, 31), 30, "USD")],
-            CurrentCurrencyRate = new PortfolioCurrencyRateRecord("USD", new DateOnly(2026, 1, 20), 90)
+            CurrentCurrencyRate = new CurrencyRateRecord("USD", new DateOnly(2026, 1, 20), 90)
         };
         yield return new TestCaseData(new Scenario(inputWithMultiplePartialSales,
                 new ExpectedResult(3, 80_000, 90_000, 270_000, 30_000, 5_400, 35_100)))
@@ -278,7 +279,7 @@ public sealed class CurrencyOpenPositionBuilderTests
                 new OpenPositionCoupon("CURRENCY-PERIOD-BUYS", new DateOnly(2026, 1, 1), new DateOnly(2026, 1, 31), 30, "USD", 2_700),
                 new OpenPositionCoupon("CURRENCY-PERIOD-BUYS", new DateOnly(2026, 1, 31), new DateOnly(2026, 3, 2), 30, "USD")
             ],
-            CurrentCurrencyRate = new PortfolioCurrencyRateRecord("USD", new DateOnly(2026, 2, 9), 100)
+            CurrentCurrencyRate = new CurrencyRateRecord("USD", new DateOnly(2026, 2, 9), 100)
         };
         yield return new TestCaseData(new Scenario(inputWithPurchasesInDifferentPeriods,
                 new ExpectedResult(15, 132_500d / 15, 10_000, 150_000, 17_500, 21_500, 38_850)))
@@ -317,9 +318,9 @@ public sealed class CurrencyOpenPositionBuilderTests
             ],
             CurrencyRates =
             [
-                new PortfolioCurrencyRateRecord("USD", new DateOnly(2026, 2, 9), 100),
-                new PortfolioCurrencyRateRecord("CNY", new DateOnly(2026, 1, 31), 9),
-                new PortfolioCurrencyRateRecord("CNY", new DateOnly(2026, 2, 9), 10)
+                new CurrencyRateRecord("USD", new DateOnly(2026, 2, 9), 100),
+                new CurrencyRateRecord("CNY", new DateOnly(2026, 1, 31), 9),
+                new CurrencyRateRecord("CNY", new DateOnly(2026, 2, 9), 10)
             ]
         };
         yield return new TestCaseData(new Scenario(inputWithCnyPosition,

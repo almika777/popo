@@ -1,4 +1,4 @@
-using CoreModels = Popo.Core.Contracts.Iss;
+using CoreModels = Popo.MarketData.Contracts.Iss;
 using Iss = Popo.HttpClients.Contracts.Iss;
 
 namespace Popo.HttpClients.Common;

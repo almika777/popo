@@ -1,10 +1,11 @@
+using Popo.Recommendations.Jobs;
 using Hangfire;
 using Hangfire.PostgreSql;
 using Popo.Storage;
 using Popo.Api.Jobs.Initialization;
 using Popo.Api.Jobs.Jobs;
-using Popo.Api.Jobs.Jobs.Mappings;
-using Popo.Core.Portfolio.ClosedSessions;
+using Popo.Portfolio.ClosedSessions;
+using Popo.MarketData.Synchronization;
 
 namespace Popo.Api.Jobs;
 
@@ -14,7 +15,6 @@ public static class ApiJobsServiceCollectionExtensions
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        MapConfig.Register();
         HangfireJobTypeCompatibility.RegisterLegacyTypeResolver();
         var connectionString = configuration.GetPopoConnectionString();
         services.AddHangfire(hangfire => hangfire
@@ -51,12 +51,12 @@ public static class ApiJobsServiceCollectionExtensions
         services.AddScoped<IClosedPositionSessionsJob, ClosedPositionSessionsJob>();
         services.AddScoped<IRecommendationMonitorDispatcherJob, RecommendationMonitorDispatcherJob>();
         services.AddScoped<IRecommendationMonitorRunJob, RecommendationMonitorRunJob>();
-        services.AddScoped<LegacyRecommendationMonitorDispatcherJob>();
         services.AddScoped<LegacyRecommendationMonitorRunJob>();
         services.AddScoped<IRecommendationMonitorJobEnqueuer, HangfireRecommendationMonitorJobEnqueuer>();
         services.AddSingleton<RecurringJobsScheduler>();
         services.AddScoped<InitializationExecutionContext>();
         services.AddScoped<IInitializationProgressReporter, InitializationProgressReporter>();
+        services.AddScoped<IMarketSyncProgress>(provider => provider.GetRequiredService<IInitializationProgressReporter>());
         services.AddHostedService<InitializationBootstrapService>();
         return services;
     }

@@ -1,9 +1,10 @@
+using Popo.Core.Enums;
+using Popo.Portfolio.Models;
 using NUnit.Framework;
-using Popo.Api.Services.Position;
-using Popo.Api.Services.Position.Builders;
-using Popo.Core.Contracts.Iss;
-using Popo.Core.Portfolio.Position;
-using Popo.Core.Portfolio;
+using Popo.Portfolio.Position;
+using Popo.Portfolio.Position.Builders;
+using Popo.MarketData.Contracts.Iss;
+using Popo.Portfolio;
 
 namespace Popo.Tests;
 
@@ -75,7 +76,7 @@ public sealed class OpenPositionContinuityTests
         ]));
     }
 
-    private static Popo.Api.Models.PositionResponse Build(IReadOnlyList<PortfolioTradeRecord> trades, DateOnly asOf) =>
+    private static Popo.Portfolio.Models.PositionResponse Build(IReadOnlyList<PortfolioTradeRecord> trades, DateOnly asOf) =>
         new DefaultOpenPositionBuilder().Build(new OpenPositionBuildInput
         {
             Trades = trades,

@@ -1,7 +1,10 @@
+using Popo.MarketData;
+using Popo.Recommendations.Persistence;
+using Popo.Recommendations.Models;
+using Popo.Core.Enums;
 using NUnit.Framework;
-using Popo.Core.Bonds;
-using Popo.Core.Calculators;
-using Popo.Core.Recommendations;
+using Popo.MarketData.Bonds;
+using Popo.Recommendations;
 
 namespace Popo.Tests;
 
@@ -330,7 +333,7 @@ public sealed class CashRecommendationServiceTests
         {
             var service = new CashRecommendationService(new SettingsStore(Settings() with { MinimumRating = rating }),
                 new AssessmentService(Assessment()), new ExcludedStore([excludedIssuerId]), new ExcludedSecurityStore([]));
-            var recommendations = await service.GetRecommendations(CancellationToken.None);
+            var recommendations = await service.GetRecommendations(1, CancellationToken.None);
             Assert.That(recommendations, Has.Count.EqualTo(expected ? 1 : 0));
         }
     }
@@ -344,7 +347,7 @@ public sealed class CashRecommendationServiceTests
             new ExcludedStore([]),
             new ExcludedSecurityStore(["SEC"]));
 
-        var recommendations = await service.GetRecommendations(CancellationToken.None);
+        var recommendations = await service.GetRecommendations(1, CancellationToken.None);
 
         Assert.That(recommendations, Is.Empty);
     }
@@ -472,24 +475,19 @@ public sealed class CashRecommendationServiceTests
     private sealed class FakeCashRecommendationService(BondAssessment assessment, InvestmentStrategySettings settings)
         : CashRecommendationService(new SettingsStore(settings), new AssessmentService(assessment), new ExcludedStore([]), new ExcludedSecurityStore([]))
     {
-        public Task<List<BondCandidate>> GetRecommendations() => base.GetRecommendations(CancellationToken.None);
+        public Task<List<BondCandidate>> GetRecommendations() => base.GetRecommendations(1, CancellationToken.None);
     }
 
     private sealed class SettingsStore(InvestmentStrategySettings? settings = null)
         : ICashInvestmentRecommendationStore
     {
-        public Task<InvestmentStrategySettings> GetSettingsAsync(CancellationToken cancellationToken) =>
-            Task.FromResult(settings ?? Settings());
-
         public Task<IReadOnlyList<InvestmentStrategyPreset>> GetPresetsAsync(CancellationToken cancellationToken) =>
             throw new NotImplementedException();
         public Task<InvestmentStrategyPreset?> GetPresetAsync(int id, CancellationToken cancellationToken) =>
-            throw new NotImplementedException();
+            Task.FromResult<InvestmentStrategyPreset?>(id == 1 ? new(1, "Test", settings ?? Settings()) : null);
         public Task<InvestmentStrategyPreset> SavePresetAsync(InvestmentStrategyPreset preset, CancellationToken cancellationToken) =>
             throw new NotImplementedException();
         public Task<bool> DeletePresetAsync(int id, CancellationToken cancellationToken) =>
-            throw new NotImplementedException();
-        public Task<bool> ActivatePresetAsync(int id, CancellationToken cancellationToken) =>
             throw new NotImplementedException();
     }
 

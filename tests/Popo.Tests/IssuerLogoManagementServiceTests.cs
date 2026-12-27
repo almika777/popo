@@ -1,9 +1,6 @@
-using Microsoft.AspNetCore.Http;
 using NUnit.Framework;
-using Popo.Api.Models;
-using Popo.Api.Services;
 using Popo.Core.Common;
-using Popo.Core.Issuers;
+using Popo.MarketData.Issuers;
 
 namespace Popo.Tests;
 
@@ -26,11 +23,8 @@ public sealed class IssuerLogoManagementServiceTests
             var service = new IssuerLogoManagementService(issuerProvider, fileStore);
 
             var beforeUpload = await service.GetIssuersAsync(CancellationToken.None);
-            await service.UploadAsync(new IssuerLogoUploadRequest
-            {
-                EmitterId = 11004,
-                File = new FormFile(new MemoryStream(Png), 0, Png.Length, "file", "mgkl.png")
-            }, CancellationToken.None);
+            using var content = new MemoryStream(Png);
+            await service.UploadAsync(11004, ".png", content, CancellationToken.None);
             var afterUpload = await service.GetIssuersAsync(CancellationToken.None);
             var image = await service.GetLogoAsync(11004, CancellationToken.None);
 
@@ -58,11 +52,9 @@ public sealed class IssuerLogoManagementServiceTests
                 new FakeIssuerProvider([]),
                 new IssuerLogoFileStore(directory));
 
-            Assert.ThrowsAsync<ApplicationResourceNotFoundException>(async () => await service.UploadAsync(new IssuerLogoUploadRequest
-            {
-                EmitterId = 99999,
-                File = new FormFile(new MemoryStream(Png), 0, Png.Length, "file", "logo.png")
-            }, CancellationToken.None));
+            using var content = new MemoryStream(Png);
+            Assert.ThrowsAsync<ApplicationResourceNotFoundException>(async () =>
+                await service.UploadAsync(99999, ".png", content, CancellationToken.None));
 
             Assert.That(Directory.Exists(directory), Is.False);
         }

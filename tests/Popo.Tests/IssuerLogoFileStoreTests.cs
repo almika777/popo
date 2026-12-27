@@ -2,7 +2,7 @@ using System.Text;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using NUnit.Framework;
-using Popo.Api.Services;
+using Popo.MarketData.Issuers;
 using Popo.Api.Models;
 using Popo.Api.Validators;
 
@@ -21,7 +21,8 @@ public sealed class IssuerLogoFileStoreTests
     public async Task DefaultDirectory_FindsAndReadsTheExistingEmitterLogo()
     {
         var builder = WebApplication.CreateBuilder();
-        var store = new IssuerLogoFileStore(builder.Configuration, builder.Environment);
+        var store = new IssuerLogoFileStore(IssuerLogoFileStore.ResolveDirectory(
+            builder.Configuration["IssuerLogos:Directory"], builder.Environment.ContentRootPath));
         var image = await store.GetAsync(11004, CancellationToken.None);
 
         Assert.Multiple(() =>

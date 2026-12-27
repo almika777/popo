@@ -1,9 +1,10 @@
+using Popo.MarketData;
+using Popo.Core.Enums;
 using NUnit.Framework;
-using Popo.Api.Services.Position;
+using Popo.Portfolio.Position;
 using Popo.Api.Validators;
-using Popo.Core.Contracts.Iss;
-using Popo.Core.Portfolio;
-using Popo.Core.Portfolio.Position;
+using Popo.MarketData.Contracts.Iss;
+using Popo.Portfolio;
 
 namespace Popo.Tests;
 
@@ -45,7 +46,7 @@ public sealed class CurrencyOpenPositionInputValidatorTests
                 new OpenPositionCoupon("NO-PAID-COUPON", new DateOnly(2026, 1, 1), new DateOnly(2026, 1, 31), 30, "USD"),
                 new OpenPositionCoupon("NO-PAID-COUPON", new DateOnly(2026, 1, 31), new DateOnly(2026, 3, 2), 30, "USD")
             ],
-            CurrentCurrencyRate = new PortfolioCurrencyRateRecord("USD", new DateOnly(2026, 2, 9), 90)
+            CurrentCurrencyRate = new CurrencyRateRecord("USD", new DateOnly(2026, 2, 9), 90)
         };
 
         var result = new CurrencyOpenPositionInputValidator().Validate(input);

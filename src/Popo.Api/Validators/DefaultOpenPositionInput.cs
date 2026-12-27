@@ -1,5 +1,5 @@
-using Popo.Core.Contracts.Iss;
-using Popo.Core.Portfolio;
+using Popo.MarketData.Contracts.Iss;
+using Popo.Portfolio;
 
 namespace Popo.Api.Validators;
 

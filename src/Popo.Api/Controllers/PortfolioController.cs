@@ -1,7 +1,9 @@
+using Popo.Portfolio.Models;
+using Popo.Portfolio.Services;
 using Microsoft.AspNetCore.Mvc;
 using Popo.Api.Models;
 using Popo.Api.Services;
-using Popo.Core.PortfolioReturns;
+using Popo.Portfolio.Returns;
 
 namespace Popo.Api.Controllers;
 
@@ -80,12 +82,12 @@ public sealed class PortfolioController(
     public async Task<ActionResult<PortfolioReturnResult>> CalculateReturn(
         [FromQuery] PortfolioReturnQuery request,
         CancellationToken cancellationToken)
-        => Ok(await dataService.CalculateReturnAsync(request, cancellationToken));
+        => Ok(await dataService.CalculateReturnAsync(request.ToOptions(), cancellationToken));
 
     [HttpGet("benchmark")]
     public async Task<ActionResult<PortfolioBenchmarkResult>> CalculateBenchmark(
         [FromQuery] PortfolioReturnQuery request,
         CancellationToken cancellationToken)
-        => Ok(await dataService.CalculateBenchmarkAsync(request, cancellationToken));
+        => Ok(await dataService.CalculateBenchmarkAsync(request.ToOptions(), cancellationToken));
 
 }

@@ -1,12 +1,12 @@
 using FluentValidation;
 using Popo.Api.Models;
-using Popo.Api.Services;
+using Popo.MarketData.Issuers;
 
 namespace Popo.Api.Validators;
 
 public sealed class IssuerLogoUploadRequestValidator : AbstractValidator<IssuerLogoUploadRequest>
 {
-    public const long MaximumFileSize = 2 * 1024 * 1024;
+    public const long MaximumFileSize = IssuerLogoFileStore.MaximumFileSize;
 
     public IssuerLogoUploadRequestValidator()
     {

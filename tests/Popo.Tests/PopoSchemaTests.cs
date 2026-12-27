@@ -1,3 +1,4 @@
+using Popo.MarketData;
 using Microsoft.EntityFrameworkCore;
 using NUnit.Framework;
 using Popo.Storage;

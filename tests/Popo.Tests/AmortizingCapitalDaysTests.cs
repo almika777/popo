@@ -1,6 +1,7 @@
+using Popo.Core.Enums;
 using NUnit.Framework;
-using Popo.Core.Portfolio;
-using Popo.Core.Portfolio.ClosedSessions;
+using Popo.Portfolio;
+using Popo.Portfolio.ClosedSessions;
 
 namespace Popo.Tests;
 

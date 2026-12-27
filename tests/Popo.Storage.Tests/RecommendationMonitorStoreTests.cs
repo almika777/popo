@@ -1,7 +1,9 @@
+using Popo.MarketData;
+using Popo.Core.Enums;
+using Popo.Recommendations.Persistence;
 using NUnit.Framework;
-using Popo.Core.Recommendations;
-using Popo.Core.Recommendations.Monitoring;
-using Popo.Storage.Providers;
+using Popo.Recommendations;
+using Popo.Recommendations.Monitoring;
 
 namespace Popo.Storage.Tests;
 

@@ -1,8 +1,9 @@
+using Popo.Core.Enums;
 using Microsoft.EntityFrameworkCore;
 using NUnit.Framework;
-using Popo.Core.Portfolio;
+using Popo.Portfolio;
 using Popo.Storage.Entities;
-using Popo.Storage.Providers.Portfolio;
+using Popo.Portfolio.Persistence;
 
 namespace Popo.Storage.Tests;
 

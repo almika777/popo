@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Popo.Api.Models;
 using Popo.Api.Services.ClosedPositions;
-using Popo.Core.Portfolio.ClosedSessions;
+using Popo.Portfolio.ClosedSessions;
 
 namespace Popo.Api.Controllers;
 

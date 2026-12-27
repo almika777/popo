@@ -1,3 +1,7 @@
+using Popo.MarketData;
+using Popo.Core.Enums;
+using Popo.Portfolio.Models;
+using Popo.Portfolio.Services;
 using System.Net.Http;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
@@ -8,12 +12,12 @@ using Popo.Api;
 using Popo.Api.Controllers;
 using Popo.Api.Models;
 using Popo.Api.Services;
-using Popo.Api.Services.Position;
-using Popo.Core.Contracts.Iss;
+using Popo.Portfolio.Position;
+using Popo.MarketData.Contracts.Iss;
 using Popo.Core.Common;
-using Popo.Core.HttpClients;
-using Popo.Core.Portfolio;
-using Popo.Core.PortfolioReturns;
+using Popo.MarketData.HttpClients;
+using Popo.Portfolio;
+using Popo.Portfolio.Returns;
 
 namespace Popo.Tests;
 
@@ -138,7 +142,7 @@ public sealed class PortfolioReturnsApiContractTests
         var service = CreateDataService(provider);
 
         var exception = Assert.ThrowsAsync<InvalidApplicationRequestException>(async () => await service.CalculateReturnAsync(
-            new PortfolioReturnQuery { From = new DateOnly(2026, 1, 1), To = new DateOnly(2026, 2, 1) },
+            new PortfolioReturnOptions { From = new DateOnly(2026, 1, 1), To = new DateOnly(2026, 2, 1) },
             CancellationToken.None));
 
         Assert.That(exception!.Message, Does.Contain("2026-01-04"));
@@ -200,7 +204,7 @@ public sealed class PortfolioReturnsApiContractTests
                 [new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 1, 2), Close = 1.01d }],
                 [new MoexIndexHistory { SecId = "LQDT", TradeDate = new DateOnly(2026, 1, 2), Close = 1.01d }])
             .CalculateBenchmarkAsync(
-                new PortfolioReturnQuery { From = from, To = to }, CancellationToken.None);
+                new PortfolioReturnOptions { From = from, To = to }, CancellationToken.None);
 
         Assert.Multiple(() =>
         {
@@ -237,7 +241,7 @@ public sealed class PortfolioReturnsApiContractTests
                 new PortfolioBenchmarkCalculator()));
 
         var result = await service.CalculateBenchmarkAsync(
-            new PortfolioReturnQuery { From = from, To = to }, CancellationToken.None);
+            new PortfolioReturnOptions { From = from, To = to }, CancellationToken.None);
 
         Assert.Multiple(() =>
         {
@@ -278,7 +282,7 @@ public sealed class PortfolioReturnsApiContractTests
                 new PortfolioBenchmarkCalculator()));
 
         var result = await service.CalculateBenchmarkAsync(
-            new PortfolioReturnQuery { From = from, To = to, IncludeIndexedBond = false, IncludeTmon = true },
+            new PortfolioReturnOptions { From = from, To = to, IncludeIndexedBond = false, IncludeTmon = true },
             CancellationToken.None);
 
         Assert.Multiple(() =>
@@ -318,7 +322,7 @@ public sealed class PortfolioReturnsApiContractTests
                 new PortfolioBenchmarkCalculator()));
 
         var result = await service.CalculateBenchmarkAsync(
-            new PortfolioReturnQuery { From = from, To = to, IncludeIndexedBond = false, IncludeTmon = true },
+            new PortfolioReturnOptions { From = from, To = to, IncludeIndexedBond = false, IncludeTmon = true },
             CancellationToken.None);
 
         Assert.Multiple(() =>
@@ -360,7 +364,7 @@ public sealed class PortfolioReturnsApiContractTests
         cancellationSource.Cancel();
 
         Assert.ThrowsAsync<OperationCanceledException>(async () => await service.CalculateBenchmarkAsync(
-            new PortfolioReturnQuery { From = from, To = to, IncludeIndexedBond = false, IncludeTmon = true },
+            new PortfolioReturnOptions { From = from, To = to, IncludeIndexedBond = false, IncludeTmon = true },
             cancellationSource.Token));
     }
 
@@ -397,7 +401,7 @@ public sealed class PortfolioReturnsApiContractTests
                 new PortfolioBenchmarkCalculator()));
 
         var result = await service.CalculateBenchmarkAsync(
-            new PortfolioReturnQuery { From = from, To = to }, CancellationToken.None);
+            new PortfolioReturnOptions { From = from, To = to }, CancellationToken.None);
 
         Assert.Multiple(() =>
         {
@@ -444,7 +448,7 @@ public sealed class PortfolioReturnsApiContractTests
                 new PortfolioBenchmarkCalculator()));
 
         var result = await service.CalculateBenchmarkAsync(
-            new PortfolioReturnQuery { From = from, To = to }, CancellationToken.None);
+            new PortfolioReturnOptions { From = from, To = to }, CancellationToken.None);
 
         Assert.Multiple(() =>
         {
@@ -473,7 +477,7 @@ public sealed class PortfolioReturnsApiContractTests
         ]);
 
         var result = await service.CalculateBenchmarkAsync(
-            new PortfolioReturnQuery { From = from, To = to }, CancellationToken.None);
+            new PortfolioReturnOptions { From = from, To = to }, CancellationToken.None);
 
         Assert.Multiple(() =>
         {
@@ -504,7 +508,7 @@ public sealed class PortfolioReturnsApiContractTests
         ]);
 
         var result = await service.CalculateBenchmarkAsync(
-            new PortfolioReturnQuery { From = from, To = to }, CancellationToken.None);
+            new PortfolioReturnOptions { From = from, To = to }, CancellationToken.None);
 
         Assert.Multiple(() =>
         {
@@ -540,7 +544,7 @@ public sealed class PortfolioReturnsApiContractTests
         var service = new PortfolioDataService(provider, provider, returnCalculator, benchmarkService);
 
         Assert.ThrowsAsync<InvalidOperationException>(async () => await service.CalculateBenchmarkAsync(
-            new PortfolioReturnQuery { From = from, To = to }, CancellationToken.None));
+            new PortfolioReturnOptions { From = from, To = to }, CancellationToken.None));
     }
 
     [Test]
@@ -561,7 +565,7 @@ public sealed class PortfolioReturnsApiContractTests
 
         Assert.ThrowsAsync<InvalidPortfolioBenchmarkHistoryException>(async () =>
             await service.CalculateBenchmarkAsync(
-                new PortfolioReturnQuery { From = from, To = to }, CancellationToken.None));
+                new PortfolioReturnOptions { From = from, To = to }, CancellationToken.None));
     }
 
     private static PortfolioController CreateController() => CreateController(new FakeProvider());

@@ -1,10 +1,11 @@
+using Popo.MarketData.Persistence;
+using Popo.MarketData;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Npgsql;
 using NUnit.Framework;
 using Popo.Storage.Entities.Moex;
-using Popo.Storage.Providers;
 
 namespace Popo.Storage.Tests;
 

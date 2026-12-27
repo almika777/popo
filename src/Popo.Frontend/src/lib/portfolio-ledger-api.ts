@@ -9,8 +9,8 @@ export type BondSearchResult = { secId: string; boardId: string; currency: strin
 export type PortfolioTrade = { id: string; secId: string; boardId: string; currencyId: string; tradeDate: string; side: TradeSide; quantity: number; price: number; faceValue: number; accruedInterest: number; commission: number; commissionPercent: number; amount: number; shortName: string };
 export type PositionAnnualizedLotBreakdown = { tradeDate: string; quantity: number; purchaseCleanPricePerUnit: number; paidAccruedInterestPerUnit: number; commissionPerUnit: number; investedCapital: number; holdingDays: number; capitalDays: number };
 export type PositionAnnualizedReturnBreakdown = { valuationDate: string; totalPnl: number; investedCapitalDays: number; annualizedPercent: number; lots: PositionAnnualizedLotBreakdown[] };
-export type OpenPositionResponse = { secId: string; boardId: string; currencyId: string; shortName: string; bondType: string | null; quantity: number; avgBuyPrice: number; marketPrice: number; totalCost: number; unrealizedPnl: number; couponIncome: number; totalPnl: number };
-export type PortfolioPosition = { secId: string; boardId: string; currencyId: string; quantity: number; bondType: string | null; averageBuyPrice: number | null; averageBuyPriceAtCurrentFaceValue: number | null; currentFaceValue: number | null; faceUnit: string | null; marketPricePercent: number | null; marketPrice: number | null; marketValue: number | null; unrealizedPnl: number | null; unrealizedPnlPercent: number | null; approximateCouponIncome: number | null; approximateTotalPnl: number | null; approximateTotalPnlPercent: number | null; approximateAnnualizedTotalPnlPercent: number | null; approximateAnnualizedReturnBreakdown?: PositionAnnualizedReturnBreakdown | null; approximateAnnualizedReturnUnavailableReason?: "QuoteBeforeLatestOpenPurchase" | null; shortName: string; averageDailyVolume: number | null; medianDailyVolume: number | null; isNominalIndexed: boolean };
+export type OpenPositionResponse = { secId: string; boardId: string; currencyId: string; shortName: string; bondType: string | null; quantity: number; avgBuyPrice: number; marketPrice: number; totalCost: number; unrealizedPnl: number; amortizationIncome?: number; couponIncome: number; totalPnl: number };
+export type PortfolioPosition = { secId: string; boardId: string; currencyId: string; quantity: number; bondType: string | null; averageBuyPrice: number | null; averageBuyPriceAtCurrentFaceValue: number | null; currentFaceValue: number | null; faceUnit: string | null; marketPricePercent: number | null; marketPrice: number | null; marketValue: number | null; unrealizedPnl: number | null; unrealizedPnlPercent: number | null; amortizationIncome?: number; approximateCouponIncome: number | null; approximateTotalPnl: number | null; approximateTotalPnlPercent: number | null; approximateAnnualizedTotalPnlPercent: number | null; approximateAnnualizedReturnBreakdown?: PositionAnnualizedReturnBreakdown | null; approximateAnnualizedReturnUnavailableReason?: "QuoteBeforeLatestOpenPurchase" | null; shortName: string; averageDailyVolume: number | null; medianDailyVolume: number | null; isNominalIndexed: boolean };
 export type PortfolioSummary = { asOf: string; totalValueRub: number; positionsValueRub: number; moneyMarketFundsValueRub: number };
 export type PositionTotals = { marketValueRub: number | null; investedAmountRub: number | null; unrealizedPnlRub: number | null; unrealizedPnlPercent: number | null };
 export type PositionsPage = { positions: PortfolioPosition[]; totals: PositionTotals };
@@ -20,11 +20,11 @@ export type MoneyMarketFundsPage = { moneyMarketFunds: MoneyMarketFund[]; moneyM
 type TradePayload = Omit<PortfolioTrade, "id" | "amount" | "commission" | "accruedInterest" | "shortName"> & { accruedInterestTotal: number };
 
 function toPortfolioPosition(row: OpenPositionResponse): PortfolioPosition {
-  const costBasis = row.avgBuyPrice * row.quantity;
+  const costBasis = row.avgBuyPrice * row.quantity - (row.amortizationIncome ?? 0);
   return {
     secId: row.secId, boardId: row.boardId, currencyId: row.currencyId, shortName: row.shortName, bondType: row.bondType ?? null,
     quantity: row.quantity, averageBuyPrice: row.avgBuyPrice, marketPrice: row.marketPrice,
-    marketValue: row.totalCost, unrealizedPnl: row.unrealizedPnl,
+    marketValue: row.totalCost, unrealizedPnl: row.unrealizedPnl, amortizationIncome: row.amortizationIncome ?? 0,
     approximateCouponIncome: row.couponIncome, approximateTotalPnl: row.totalPnl,
     averageBuyPriceAtCurrentFaceValue: null, currentFaceValue: null, faceUnit: null,
     marketPricePercent: null,

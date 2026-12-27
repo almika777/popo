@@ -1,6 +1,7 @@
+using Popo.Recommendations.Models;
 using FluentValidation;
 using Popo.Api.Models;
-using Popo.Core.Recommendations;
+using Popo.Recommendations;
 
 namespace Popo.Api.Validators;
 

@@ -1,11 +1,28 @@
+using Popo.MarketData;
+using Popo.Core.Enums;
 using NUnit.Framework;
-using Popo.Core.Recommendations;
+using Popo.Recommendations;
 
 namespace Popo.Tests;
 
 [TestFixture]
 public sealed class RecommendationMonitorFilterTests
 {
+    [Test]
+    public void Filter_UsesCandidateYieldDisplayedInSnapshot()
+    {
+        var assessments = new[]
+        {
+            Assessment("IN_RANGE", 22d, CreditRating.AA) with { Ytm = 10d },
+            Assessment("OUT_OF_RANGE", 10d, CreditRating.AA) with { Ytm = 22d }
+        };
+
+        var candidates = RecommendationMonitorFilter.Filter(
+            assessments, Settings(minimumYtm: 20d, maximumYtm: 25d), null, [], []);
+
+        Assert.That(candidates.Select(x => x.SecId), Is.EqualTo(new[] { "IN_RANGE" }));
+    }
+
     [Test]
     public void Filter_IncludesBothRatingAndYtmBoundaries()
     {

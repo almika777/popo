@@ -1,9 +1,10 @@
+using Popo.MarketData.Persistence;
+using Popo.Portfolio.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using NUnit.Framework;
-using Popo.Core.Contracts.Iss;
-using Popo.Storage.Providers;
+using Popo.MarketData.Contracts.Iss;
 
 namespace Popo.Storage.Tests;
 

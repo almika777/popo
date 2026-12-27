@@ -1,6 +1,6 @@
 using NUnit.Framework;
-using Popo.Core.Portfolio;
-using Popo.Storage.Providers.Portfolio;
+using Popo.Portfolio;
+using Popo.Portfolio.Persistence;
 
 namespace Popo.Storage.Tests;
 

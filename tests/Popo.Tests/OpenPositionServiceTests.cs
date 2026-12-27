@@ -1,14 +1,15 @@
+using Popo.MarketData;
+using Popo.Core.Enums;
 using System.Reflection;
 using System.Text.Json;
 using NUnit.Framework;
-using Popo.Api.Services.Position.Builders;
-using Popo.Api.Services.Position;
+using Popo.Portfolio.Position.Builders;
+using Popo.Portfolio.Position;
 using Popo.Core.Common;
-using Popo.Core.Contracts.Iss;
-using Popo.Core.HttpClients;
-using Popo.Core.Portfolio;
-using Popo.Core.Portfolio.Position;
-using Popo.Core.Portfolio.Trades;
+using Popo.MarketData.Contracts.Iss;
+using Popo.MarketData.HttpClients;
+using Popo.Portfolio;
+using Popo.Portfolio.Trades;
 
 namespace Popo.Tests;
 
@@ -39,8 +40,8 @@ public sealed class OpenPositionServiceTests
         });
         var coupons = Stub<IPortfolioCouponProvider>(_ => Task.FromResult<IReadOnlyList<OpenPositionCoupon>>(
             [new OpenPositionCoupon("CURRENCY-SERVICE", today.AddDays(-10), today.AddDays(20), 30, "USD")]));
-        var rates = Stub<IPortfolioCurrencyRatesProvider>(_ => Task.FromResult<IReadOnlyList<PortfolioCurrencyRateRecord>>(
-            [new PortfolioCurrencyRateRecord("USD", today, 90)]));
+        var rates = Stub<ICurrencyRatesProvider>(_ => Task.FromResult<IReadOnlyList<CurrencyRateRecord>>(
+            [new CurrencyRateRecord("USD", today, 90)]));
 
         var result = await CreateService(trades, moex, coupons, rates).GetAsync(CancellationToken.None);
 
@@ -76,7 +77,7 @@ public sealed class OpenPositionServiceTests
             nameof(IMoexHttpClient.GetActiveBondsMarketdataAsync) => Task.FromResult(new Dictionary<string, List<MoexMarketdata>> { ["TQCB"] = quotes }),
             _ => throw new NotSupportedException()
         });
-        var rates = Stub<IPortfolioCurrencyRatesProvider>(_ => throw new NotSupportedException());
+        var rates = Stub<ICurrencyRatesProvider>(_ => throw new NotSupportedException());
         var coupons = Stub<IPortfolioCouponProvider>(_ => throw new NotSupportedException());
         var result = await CreateService(trades, moex, coupons, rates).GetAsync(CancellationToken.None);
 
@@ -100,7 +101,7 @@ public sealed class OpenPositionServiceTests
             nameof(IMoexHttpClient.GetActiveBondsMarketdataAsync) => Task.FromResult(new Dictionary<string, List<MoexMarketdata>> { ["TQCB"] = [quote] }),
             _ => throw new NotSupportedException()
         });
-        var rates = Stub<IPortfolioCurrencyRatesProvider>(_ => throw new NotSupportedException());
+        var rates = Stub<ICurrencyRatesProvider>(_ => throw new NotSupportedException());
         var coupons = Stub<IPortfolioCouponProvider>(_ => throw new NotSupportedException());
         var result = await CreateService(trades, moex, coupons, rates).GetAsync(CancellationToken.None);
 
@@ -116,10 +117,11 @@ public sealed class OpenPositionServiceTests
     }
 
     private static OpenPositionService CreateService(IPortfolioTradesProvider trades, IMoexHttpClient moex,
-        IPortfolioCouponProvider coupons, IPortfolioCurrencyRatesProvider rates)
+        IPortfolioCouponProvider coupons, ICurrencyRatesProvider rates)
     {
         var factory = new PositionBuilderFactory();
-        return new OpenPositionService(trades, moex, factory, new OpenPositionReferenceDataLoader(coupons, rates, factory));
+        var references = Stub<IBondReferenceDataProvider>(_ => throw new NotSupportedException());
+        return new OpenPositionService(trades, moex, factory, new OpenPositionReferenceDataLoader(coupons, references, rates, factory));
     }
 
     private static T Stub<T>(Func<MethodInfo, object> handler) where T : class

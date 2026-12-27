@@ -1,8 +1,9 @@
+using Popo.Core.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using NUnit.Framework;
-using Popo.Core.Portfolio;
+using Popo.Portfolio;
 using Popo.Storage;
 using Popo.Storage.Entities.Moex;
 

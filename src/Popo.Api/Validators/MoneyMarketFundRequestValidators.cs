@@ -1,7 +1,7 @@
+using Popo.Portfolio.Models;
 using FluentValidation;
 using Popo.Api.Models;
-using Popo.Core.Common;
-using Popo.Core.Portfolio;
+using Popo.Portfolio;
 
 namespace Popo.Api.Validators;
 
@@ -13,7 +13,7 @@ public sealed class UpsertMoneyMarketFundRequestValidator : AbstractValidator<Up
 
         RuleFor(request => request.SecId)
             .Must(secId => !string.IsNullOrWhiteSpace(secId)
-                && RelationHelper.MoneyMarketFunds.ContainsKey(secId.Trim()))
+                && SupportedMoneyMarketFunds.All.ContainsKey(secId.Trim()))
             .WithMessage("Поддерживаются только LQDT и TMON.");
         RuleFor(request => request.Quantity)
             .Must(quantity => double.IsFinite(quantity) && quantity > 0 && quantity == Math.Truncate(quantity))
