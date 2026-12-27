@@ -3,7 +3,7 @@ namespace Popo.Api.Jobs.Initialization;
 
 public sealed class InitializationProgressReporter(
     InitializationExecutionContext executionContext,
-    IInitializationStateStore stateStore) : IInitializationProgressReporter
+    IInitializationStateService stateStore) : IInitializationProgressReporter
 {
     public void Begin(string jobKey) => executionContext.JobKey = jobKey;
 

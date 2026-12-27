@@ -13,7 +13,7 @@ public sealed record ClosedPositionSessionsJobStatus(string JobId, string State)
 
 public sealed class ClosedPositionSessionsPageService(
     IClosedPositionSessionsProvider provider,
-    IInitializationStateStore initializationStateStore,
+    IInitializationStateService initializationStateStore,
     IBackgroundJobClient jobClient,
     JobStorage jobStorage)
 {

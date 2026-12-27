@@ -2,7 +2,7 @@ using Popo.Core.Initialization;
 
 namespace Popo.Api.Jobs.Initialization;
 
-public interface IInitializationStateStore
+public interface IInitializationStateService
 {
     Task EnsureCurrentBootstrapAsync(CancellationToken cancellationToken);
 

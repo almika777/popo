@@ -12,15 +12,17 @@ public sealed class InitializationBootstrapService(
     {
         try
         {
-            await using var setupScope = scopeFactory.CreateAsyncScope();
-            var setupStore = setupScope.ServiceProvider.GetRequiredService<IInitializationStateStore>();
-            await setupStore.EnsureCurrentBootstrapAsync(stoppingToken);
-            await setupStore.RecoverUnfinishedJobsAsync(stoppingToken);
+            await using (var setupScope = scopeFactory.CreateAsyncScope())
+            {
+                var stateService = setupScope.ServiceProvider.GetRequiredService<IInitializationStateService>();
+                await stateService.EnsureCurrentBootstrapAsync(stoppingToken);
+                await stateService.RecoverUnfinishedJobsAsync(stoppingToken);
+            }
 
             while (!stoppingToken.IsCancellationRequested)
             {
                 await using var scope = scopeFactory.CreateAsyncScope();
-                var store = scope.ServiceProvider.GetRequiredService<IInitializationStateStore>();
+                var store = scope.ServiceProvider.GetRequiredService<IInitializationStateService>();
 
                 if (await store.IsCompleteAsync(stoppingToken))
                 {

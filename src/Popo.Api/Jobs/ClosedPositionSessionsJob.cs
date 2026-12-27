@@ -7,7 +7,7 @@ namespace Popo.Api.Jobs.Jobs;
 
 public sealed class ClosedPositionSessionsJob(
     AllPortfoliosClosedSessionsService service,
-    IInitializationStateStore initializationStateStore,
+    IInitializationStateService initializationStateStore,
     JobStorage jobStorage,
     ILogger<ClosedPositionSessionsJob> logger) : IClosedPositionSessionsJob
 {

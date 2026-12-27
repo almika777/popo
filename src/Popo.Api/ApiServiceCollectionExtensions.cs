@@ -61,7 +61,7 @@ public static class ApiServiceCollectionExtensions
         services.AddProblemDetails();
         services.AddPopoHttpClients();
         services.AddPopoDatabase(configuration.GetPopoConnectionString());
-        services.AddScoped<IInitializationStateStore, InitializationStateStore>();
+        services.AddScoped<IInitializationStateService, InitializationStateService>();
         services.AddSingleton(TimeProvider.System);
         services.AddClosedPositionSessionsApi();
         services.AddScoped<IValidator<BondSearchRequest>, BondSearchRequestValidator>();

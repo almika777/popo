@@ -11,6 +11,11 @@ API обслуживает очереди `fast`/`default` одним worker-о�
 имена задач, расписание и настройки Hangfire. Прогресс первичной загрузки передаётся
 через `IMarketSyncProgress`.
 
+`InitializationBootstrapService` запускает задачи в порядке `InitializationBootstrap`.
+`InitializationStateService` управляет переходами и ограничивает автоматические
+повторы тремя попытками. `InitializationJobStateProvider` в `Popo.Database`
+сохраняет состояние и обновляет его при совпадении ожидаемого статуса и числа попыток.
+
 ## Расписание
 
 Девять синхронизаций запускаются ежедневно в 09:00 по Москве:
