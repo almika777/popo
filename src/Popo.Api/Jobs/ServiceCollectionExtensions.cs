@@ -1,4 +1,4 @@
-using Popo.Recommendations.Jobs;
+using Popo.Monitoring.Jobs;
 using Hangfire;
 using Hangfire.PostgreSql;
 using Popo.Storage;

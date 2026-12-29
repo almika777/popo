@@ -18,7 +18,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Popo.Portfolio\Popo.Portfolio.csproj" />
     <ProjectReference Include="..\Popo.Database\Popo.Database.csproj" />
-    <ProjectReference Include="..\Popo.Recommendations\Popo.Recommendations.csproj" />
+    <ProjectReference Include="..\Popo.Monitoring\Popo.Monitoring.csproj" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Popo.Core\Popo.Core.csproj" />

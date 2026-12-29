@@ -3,9 +3,9 @@ using Popo.Portfolio.Models;
 using Popo.MarketData;
 using Popo.Portfolio.Services;
 using Popo.Portfolio;
-using Popo.Recommendations;
-using Popo.Recommendations.Services;
-using Popo.Recommendations.Models;
+using Popo.Monitoring;
+using Popo.Monitoring.Services;
+using Popo.Monitoring.Models;
 using System.Text.Json.Serialization;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
@@ -55,7 +55,7 @@ public static class ApiServiceCollectionExtensions
             .AllowAnyHeader()
             .AllowAnyMethod()));
         services.AddPopoMarketData();
-        services.AddPopoRecommendations();
+        services.AddPopoMonitoring();
         services.AddPopoPortfolio();
         services.AddExceptionHandler<ApiExceptionHandler>();
         services.AddProblemDetails();
@@ -68,13 +68,8 @@ public static class ApiServiceCollectionExtensions
         services.AddScoped<IValidator<BondDailyStatisticsRequest>, BondDailyStatisticsRequestValidator>();
         services.AddScoped<IValidator<IssuerLogoUploadRequest>, IssuerLogoUploadRequestValidator>();
         services.AddScoped<IValidator<ClosedPositionSessionsJobStatusRequest>, ClosedPositionSessionsJobStatusRequestValidator>();
-        services.AddScoped<InvestmentStrategySettingsRequestValidator>();
-        services.AddScoped<IValidator<InvestmentStrategySettingsRequest>>(provider =>
-            provider.GetRequiredService<InvestmentStrategySettingsRequestValidator>());
-        services.AddScoped<IValidator<UpdateExcludedIssuersRequest>, UpdateExcludedIssuersRequestValidator>();
         services.AddScoped<IValidator<RecommendationMonitorRequest>, RecommendationMonitorRequestValidator>();
         services.AddScoped<IValidator<RecommendationMonitorExclusionsRequest>, RecommendationMonitorExclusionsRequestValidator>();
-        services.AddScoped<IValidator<InvestmentStrategyPresetRequest>, InvestmentStrategyPresetRequestValidator>();
         services.AddScoped<IValidator<UpsertMoneyMarketFundRequest>, UpsertMoneyMarketFundRequestValidator>();
         services.AddScoped<IValidator<UpsertPortfolioValuationRequest>, UpsertPortfolioValuationRequestValidator>();
         services.AddScoped<IValidator<UpsertPortfolioCashFlowRequest>, UpsertPortfolioCashFlowRequestValidator>();

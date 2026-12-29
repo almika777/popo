@@ -17,7 +17,7 @@ public sealed class ModuleArchitectureTests
         ["Popo.Database"] = ["Popo.Core"],
         ["Popo.MarketData"] = ["Popo.Core", "Popo.Database"],
         ["Popo.Portfolio"] = ["Popo.Core", "Popo.Database", "Popo.MarketData"],
-        ["Popo.Recommendations"] = ["Popo.Core", "Popo.Database", "Popo.MarketData"],
+        ["Popo.Monitoring"] = ["Popo.Core", "Popo.Database", "Popo.MarketData"],
         ["Popo.HttpClients"] = ["Popo.Core", "Popo.MarketData"]
     };
 
@@ -34,9 +34,9 @@ public sealed class ModuleArchitectureTests
             "ClosedPositionSessions", "MoneyMarketFunds", "PortfolioCashFlows",
             "PortfolioTrades", "PortfolioValuations", "Portfolios"
         ],
-        ["Popo.Recommendations"] =
+        ["Popo.Monitoring"] =
         [
-            "ExcludedIssuers", "ExcludedSecurities", "InvestmentStrategySettings",
+            "ExcludedIssuers", "ExcludedSecurities",
             "RecommendationMonitorRuns", "RecommendationMonitors"
         ]
     };
@@ -44,7 +44,7 @@ public sealed class ModuleArchitectureTests
     private static readonly Dictionary<string, int> SqlExceptions = new(StringComparer.Ordinal)
     {
         ["Popo.MarketData/Persistence/DailyVolumeStatisticsStore.cs"] = 2,
-        ["Popo.Recommendations/Persistence/RecommendationMonitorStore.cs"] = 1
+        ["Popo.Monitoring/Persistence/RecommendationMonitorStore.cs"] = 1
     };
 
     private static readonly Regex ContextAccess = new(@"\b(?:db|dbContext|context|_context|_db)\s*\.\s*(?<set>\w+)");

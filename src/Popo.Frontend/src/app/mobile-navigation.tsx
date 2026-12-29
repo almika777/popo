@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  BarChartOutlined,
   BellOutlined,
   DatabaseOutlined,
   LineChartOutlined,
@@ -18,7 +17,6 @@ const navigationItems = [
   { key: "/positions", label: "Позиции", ariaLabel: "Позиции", icon: UnorderedListOutlined },
   { key: "/trades", label: "Сделки", ariaLabel: "Сделки", icon: SwapOutlined },
   { key: "/liquidity", label: "Ликвидн.", ariaLabel: "Ликвидность", icon: DatabaseOutlined },
-  { key: "/recommendations", label: "Рекоменд.", ariaLabel: "Рекомендации", icon: BarChartOutlined },
   { key: "/recommendation-monitors", label: "Мониторы", ariaLabel: "Мониторы рекомендаций", icon: BellOutlined },
   { key: "/statistics", label: "Статистика", ariaLabel: "Статистика", icon: LineChartOutlined }
 ];

@@ -1,6 +1,6 @@
 using Popo.Portfolio.Models;
 using Popo.Portfolio.Services;
-using Popo.Recommendations.Models;
+using Popo.Monitoring.Models;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
@@ -76,8 +76,8 @@ public sealed class ApiDependencyRegistrationTests
             typeof(UpsertPortfolioCashFlowRequest),
             typeof(PortfolioReturnQuery),
             typeof(PortfolioCurrencyAnalyticsRequest),
-            typeof(InvestmentStrategySettingsRequest),
-            typeof(InvestmentStrategyPresetRequest)
+            typeof(RecommendationMonitorRequest),
+            typeof(RecommendationMonitorExclusionsRequest)
         };
 
         foreach (var requestType in requestTypes)

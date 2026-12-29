@@ -1,7 +1,7 @@
 using Popo.MarketData;
 using Popo.Portfolio.Models;
 using Popo.Core.Enums;
-using Popo.Recommendations.Models;
+using Popo.Monitoring.Models;
 using FluentValidation;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -16,7 +16,7 @@ using Popo.Api.Models;
 using Popo.Api.Validators;
 using Popo.Portfolio;
 using Popo.Portfolio.Returns;
-using Popo.Recommendations;
+using Popo.Monitoring;
 using Popo.MarketData.Statistics;
 
 namespace Popo.Tests;
@@ -245,34 +245,6 @@ public sealed class ApiRequestValidatorsTests
             Assert.That(result.Errors.Any(error => error.PropertyName == "CashBalances"), Is.True);
             Assert.That(result.Errors.Any(error => error.PropertyName == "ManualRates"), Is.True);
         });
-    }
-
-    [Test]
-    public async Task Recommendation_preset_validator_validates_nested_settings()
-    {
-        var settingsValidator = new InvestmentStrategySettingsRequestValidator();
-        var invalidSettings = new InvestmentStrategySettingsRequest(
-            CreditRating.AA,
-            -1,
-            10,
-            100,
-            5);
-        var presetValidator = new InvestmentStrategyPresetRequestValidator(settingsValidator);
-
-        var settingsResult = await settingsValidator.ValidateAsync(invalidSettings);
-        var presetResult = await presetValidator.ValidateAsync(new InvestmentStrategyPresetRequest("preset", invalidSettings));
-        var missingSettingsResult = await presetValidator.ValidateAsync(
-            new InvestmentStrategyPresetRequest("preset", null!));
-        var missingPresetNameResult = await presetValidator.ValidateAsync(
-            new InvestmentStrategyPresetRequest(" ", new InvestmentStrategySettingsRequest(
-                CreditRating.AA_minus, 30, 730, 1000, 90)));
-
-        Assert.That(settingsResult.Errors.Single().ErrorMessage,
-            Is.EqualTo("Минимальный срок до погашения не может быть отрицательным."));
-        Assert.That(presetResult.Errors.Single().ErrorMessage,
-            Is.EqualTo("Минимальный срок до погашения не может быть отрицательным."));
-        Assert.That(missingSettingsResult.Errors.Single().ErrorMessage, Is.EqualTo("Параметры стратегии не переданы."));
-        Assert.That(missingPresetNameResult.Errors.Single().ErrorMessage, Is.EqualTo("Укажите название пресета."));
     }
 
     [Test]

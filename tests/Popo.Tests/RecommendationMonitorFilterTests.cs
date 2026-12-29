@@ -1,7 +1,7 @@
 using Popo.MarketData;
 using Popo.Core.Enums;
 using NUnit.Framework;
-using Popo.Recommendations;
+using Popo.Monitoring;
 
 namespace Popo.Tests;
 
@@ -66,7 +66,7 @@ public sealed class RecommendationMonitorFilterTests
         Assert.That(candidates.Select(x => x.SecId), Is.EqualTo(new[] { "ALLOWED" }));
     }
 
-    private static InvestmentStrategySettings Settings(double minimumYtm, double maximumYtm) => new(
+    private static RecommendationMonitorSettings Settings(double minimumYtm, double maximumYtm) => new(
         CreditRating.AA,
         null,
         null,

@@ -19,7 +19,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Popo.Storage.Tests", "tests
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Popo.Database", "src\Popo.Database\Popo.Database.csproj", "{F554DBF1-71A6-43B1-BCDC-169D53093E16}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Popo.Recommendations", "src\Popo.Recommendations\Popo.Recommendations.csproj", "{AF04DB62-811E-43B1-B774-A0F307DB7D28}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Popo.Monitoring", "src\Popo.Monitoring\Popo.Monitoring.csproj", "{AF04DB62-811E-43B1-B774-A0F307DB7D28}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Popo.Portfolio", "src\Popo.Portfolio\Popo.Portfolio.csproj", "{8785589E-9465-4A72-8F0C-ADB750E791D3}"
 EndProject
