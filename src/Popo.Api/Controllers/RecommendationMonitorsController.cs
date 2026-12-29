@@ -1,5 +1,5 @@
-using Popo.Recommendations.Services;
-using Popo.Recommendations.Models;
+using Popo.Monitoring.Services;
+using Popo.Monitoring.Models;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Popo.Api.Controllers;
@@ -7,8 +7,13 @@ namespace Popo.Api.Controllers;
 [ApiController]
 [Route("api/recommendation-monitors")]
 public sealed class RecommendationMonitorsController(
-    RecommendationMonitorsService service) : ControllerBase
+    RecommendationMonitorsService service,
+    RecommendationMonitorReferenceDataService referenceDataService) : ControllerBase
 {
+    [HttpGet("reference-data")]
+    public async Task<ActionResult<RecommendationMonitorReferenceDataResponse>> GetReferenceData(CancellationToken cancellationToken) =>
+        Ok(await referenceDataService.GetAsync(cancellationToken));
+
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<RecommendationMonitorResponse>>> GetMonitors(CancellationToken cancellationToken)
     {

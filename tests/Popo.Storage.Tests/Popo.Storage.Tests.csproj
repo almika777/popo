@@ -8,7 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Popo.Recommendations\Popo.Recommendations.csproj" />
+    <ProjectReference Include="..\..\src\Popo.Monitoring\Popo.Monitoring.csproj" />
     <ProjectReference Include="..\..\src\Popo.MarketData\Popo.MarketData.csproj" />
     <ProjectReference Include="..\..\src\Popo.Portfolio\Popo.Portfolio.csproj" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />

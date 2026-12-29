@@ -1,0 +1,10 @@
+main.page {
+  width: calc(100vw - 48px);
+  max-width: none;
+}
+
+@media (max-width: 767px) {
+  main.page {
+    width: 100%;
+  }
+}

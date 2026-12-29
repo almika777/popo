@@ -1,12 +1,12 @@
 using Popo.Core.Enums;
 using Popo.MarketData;
-using Popo.Recommendations.Jobs;
+using Popo.Monitoring.Jobs;
 using Microsoft.Extensions.Logging.Abstractions;
 using NUnit.Framework;
 using Popo.Api.Jobs;
 using Popo.Core.Common;
-using Popo.Recommendations;
-using Popo.Recommendations.Monitoring;
+using Popo.Monitoring;
+using Popo.Monitoring.Monitors;
 using Popo.Api.Jobs.Jobs;
 
 namespace Popo.Tests;
@@ -61,7 +61,7 @@ public sealed class RecommendationMonitorJobsTests
     [Test]
     public async Task RunJob_StoresTheCompleteCandidateSnapshotForItsOwnCriteria()
     {
-        var settings = new InvestmentStrategySettings(CreditRating.BBB, 30, 730, 1_000d, 90, 25d, 22d);
+        var settings = new RecommendationMonitorSettings(CreditRating.BBB, 30, 730, 1_000d, 90, 25d, 22d);
         var monitor = new RecommendationMonitor(3, "BBB–AA 22–25%", settings, CreditRating.AA, true);
         var run = new RecommendationMonitorRun(
             19, 3, DateTimeOffset.UtcNow, DateTimeOffset.UtcNow, DateTimeOffset.UtcNow,
@@ -86,7 +86,7 @@ public sealed class RecommendationMonitorJobsTests
     [Test]
     public void RunJob_DoesNotPersistCalculationFailure()
     {
-        var monitor = new RecommendationMonitor(3, "Monitor", InvestmentStrategySettings.Defaults, null, true);
+        var monitor = new RecommendationMonitor(3, "Monitor", RecommendationMonitorSettings.Defaults, null, true);
         var store = new FakeMonitorStore([3], monitor);
         var job = CreateRunJob(
             store,
@@ -105,7 +105,7 @@ public sealed class RecommendationMonitorJobsTests
     [Test]
     public void RunJob_PropagatesCancellation()
     {
-        var monitor = new RecommendationMonitor(3, "Monitor", InvestmentStrategySettings.Defaults, null, true);
+        var monitor = new RecommendationMonitor(3, "Monitor", RecommendationMonitorSettings.Defaults, null, true);
         var store = new FakeMonitorStore([3], monitor);
         var job = CreateRunJob(
             store, new FakeCalculationService(new OperationCanceledException()),
@@ -173,14 +173,14 @@ public sealed class RecommendationMonitorJobsTests
     {
         private readonly IReadOnlyList<BondCandidate>? _candidates;
         private readonly Exception? _exception;
-        public InvestmentStrategySettings? Settings { get; private set; }
+        public RecommendationMonitorSettings? Settings { get; private set; }
         public CreditRating? MaximumRating { get; private set; }
 
         public FakeCalculationService(IReadOnlyList<BondCandidate> candidates) => _candidates = candidates;
         public FakeCalculationService(Exception exception) => _exception = exception;
 
         public Task<IReadOnlyList<BondCandidate>> GetRecommendationsAsync(
-            InvestmentStrategySettings settings,
+            RecommendationMonitorSettings settings,
             CreditRating? maximumRating,
             CancellationToken cancellationToken)
         {

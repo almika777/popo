@@ -161,40 +161,6 @@ body {
   padding: 48px 24px;
 }
 
-.recommendations-page {
-  width: calc(100vw - 48px);
-  max-width: none;
-}
-
-.recommendations-result-card {
-  width: 100%;
-}
-
-.recommendations-settings-trigger {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-  min-height: 44px;
-  padding: 4px 8px 4px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 8px;
-  background: #141b24;
-}
-
-.recommendations-settings-open {
-  padding-inline: 0;
-}
-
-.recommendations-preset-controls {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-
 .positions-summary {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1356,10 +1322,6 @@ input[type="number"]::-webkit-outer-spin-button {
     margin-top: 4px;
     font-size: 9px;
     line-height: 1.45;
-  }
-
-  .recommendations-page {
-    width: 100%;
   }
 }
 

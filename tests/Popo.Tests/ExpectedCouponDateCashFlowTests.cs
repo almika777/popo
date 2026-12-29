@@ -1,7 +1,7 @@
 using Popo.MarketData;
 using NUnit.Framework;
 using Popo.MarketData.Bonds;
-using Popo.Recommendations;
+using Popo.Monitoring;
 
 namespace Popo.Tests;
 

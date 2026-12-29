@@ -44,7 +44,6 @@ public sealed class PopoDbContext(DbContextOptions<PopoDbContext> options, Portf
     public DbSet<PortfolioCashFlowEntity> PortfolioCashFlows => Set<PortfolioCashFlowEntity>();
     public DbSet<PortfolioTradeEntity> PortfolioTrades => Set<PortfolioTradeEntity>();
     public DbSet<MoneyMarketFundEntity> MoneyMarketFunds => Set<MoneyMarketFundEntity>();
-    public DbSet<InvestmentStrategySettingsEntity> InvestmentStrategySettings => Set<InvestmentStrategySettingsEntity>();
     public DbSet<ExcludedIssuersEntity> ExcludedIssuers => Set<ExcludedIssuersEntity>();
     public DbSet<ExcludedSecuritiesEntity> ExcludedSecurities => Set<ExcludedSecuritiesEntity>();
     public DbSet<RecommendationMonitorEntity> RecommendationMonitors => Set<RecommendationMonitorEntity>();
@@ -151,27 +150,6 @@ public sealed class PopoDbContext(DbContextOptions<PopoDbContext> options, Portf
         {
             entity.HasKey(x => x.Id);
             entity.HasIndex(x => new { x.PortfolioId, x.SecId, x.BoardId }).IsUnique();
-        });
-        modelBuilder.Entity<InvestmentStrategySettingsEntity>(entity =>
-        {
-            entity.HasKey(x => x.Id);
-            entity.HasData(new InvestmentStrategySettingsEntity
-            {
-                Id = 1,
-                Name = "Основной",
-                IsActive = true,
-                MinimumRating = CreditRating.AA_minus,
-                MinimumMaturityDays = 30,
-                MaximumMaturityDays = 730,
-                MinimumMedianDailyVolume = 1000d,
-                OfferWindowDays = 90,
-                MaximumYtm = 30d,
-                MinimumYtm = 15d,
-                InstrumentType = BondInstrumentType.Any,
-                FaceUnit = null,
-                CurrencyId = null,
-                UpdatedAt = new DateTimeOffset(2026, 8, 15, 0, 0, 0, TimeSpan.Zero)
-            });
         });
         modelBuilder.Entity<InitializationJobStateEntity>(entity =>
         {

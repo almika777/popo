@@ -1,5 +1,5 @@
 using Popo.MarketData.Persistence;
-using Popo.Recommendations.Persistence;
+using Popo.Monitoring.Persistence;
 using Microsoft.EntityFrameworkCore;
 using NUnit.Framework;
 using Popo.Storage;

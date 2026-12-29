@@ -1,9 +1,9 @@
 using Popo.MarketData;
 using Popo.Core.Enums;
-using Popo.Recommendations.Persistence;
+using Popo.Monitoring.Persistence;
 using NUnit.Framework;
-using Popo.Recommendations;
-using Popo.Recommendations.Monitoring;
+using Popo.Monitoring;
+using Popo.Monitoring.Monitors;
 
 namespace Popo.Storage.Tests;
 
@@ -190,7 +190,7 @@ public sealed class RecommendationMonitorStoreTests
         });
     }
 
-    private static InvestmentStrategySettings Settings(CreditRating rating, double minimumYtm, double maximumYtm) => new(
+    private static RecommendationMonitorSettings Settings(CreditRating rating, double minimumYtm, double maximumYtm) => new(
         rating, 30, 730, 1_000d, 90, maximumYtm, minimumYtm);
 
     private static BondCandidate Candidate(string secId, double ytm) => new(

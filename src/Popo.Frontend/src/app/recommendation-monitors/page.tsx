@@ -3,9 +3,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { App as AntdApp, Alert, Button, Card, Col, Empty, Form, Input, InputNumber, Modal, Row, Select, Space, Spin, Switch, Table, Tag, Typography } from "antd";
 import type { ColumnsType } from "antd/es/table";
-import { recommendationMonitorsApi, type RecommendationMonitor, type RecommendationMonitorExclusions, type RecommendationMonitorIssuer, type RecommendationMonitorRun, type RecommendationMonitorRunDetails } from "../../lib/recommendation-monitors-api";
-import { formatMonitorRunStatus, getLatestMonitorRun, normalizeExcludedSecurityIds, toMonitorFormValues, toMonitorRequest, type RecommendationMonitorFormValues } from "../../lib/recommendation-monitors-page-model";
-import type { CashRecommendationBond, CreditRating } from "../../lib/cash-investment-recommendations-api";
+import styles from "./monitoring.module.css";
+import { recommendationMonitorsApi, type RecommendationMonitor, type RecommendationMonitorExclusions, type RecommendationMonitorIssuer, type RecommendationMonitorRun, type RecommendationMonitorRunDetails } from "./_monitoring/api";
+import { formatMonitorRunStatus, getLatestMonitorRun, normalizeExcludedSecurityIds, toMonitorFormValues, toMonitorRequest, type RecommendationMonitorFormValues } from "./_monitoring/page-model";
+import type { BondCandidate, CreditRating } from "./_monitoring/bond-candidate";
 
 const ratingValues: CreditRating[] = [
   "AAA", "AAA_minus", "AA_plus", "AA", "AA_minus", "A_plus", "A", "A_minus", "BBB_plus", "BBB", "BBB_minus",
@@ -27,7 +28,7 @@ function formatSettings(monitor: RecommendationMonitor) {
   return `${monitor.settings.minimumRating.replace("_minus", "−").replace("_plus", "+")}${maximumRating}, YTM ${numberFormat.format(monitor.settings.minimumYtm)}–${numberFormat.format(monitor.settings.maximumYtm)}%`;
 }
 
-function getSnapshotColumns(): ColumnsType<CashRecommendationBond> {
+function getSnapshotColumns(): ColumnsType<BondCandidate> {
   return [
     {
       title: "Бумага",
@@ -279,7 +280,7 @@ export default function RecommendationMonitorsPage() {
   if (loading) return <main className="app-content"><Spin size="large" /></main>;
 
   return (
-    <main className="app-content recommendations-page">
+    <main className={`app-content ${styles.page}`}>
       <Space orientation="vertical" size="large" style={{ width: "100%" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16, flexWrap: "wrap" }}>
           <div>

@@ -18,7 +18,7 @@ public sealed class PopoSchemaTests
             "ActiveSecEntities", "MoexBonds", "MoexBondSecurities", "MoexHistoryYieldsEntities",
             "MoexCouponsEntities", "MoexAmortsEntities", "MoexEmitents", "BondRatings",
             "CurrencyRates", "Portfolios", "PortfolioValuations", "PortfolioCashFlows", "PortfolioTrades",
-            "MoneyMarketFunds", "InvestmentStrategySettings", "ExcludedIssuers",
+            "MoneyMarketFunds", "ExcludedIssuers",
             "ExcludedSecurities", "RecommendationMonitors", "RecommendationMonitorRuns",
             "DailyVolumeStatistics", "InitializationJobStates",
             "ClosedPositionSessions",
@@ -76,20 +76,6 @@ public sealed class PopoSchemaTests
             .FindProperty(nameof(Popo.Storage.Entities.PortfolioTradeEntity.FaceValue))!;
 
         Assert.That(property.GetDefaultValue(), Is.EqualTo(1_000));
-    }
-
-    [Test]
-    public void Investment_strategy_settings_store_nominal_and_trading_currency_filters()
-    {
-        using var context = CreateContext();
-        var entity = context.Model.GetEntityTypes()
-            .Single(x => x.ClrType.Name == "InvestmentStrategySettingsEntity");
-
-        Assert.Multiple(() =>
-        {
-            Assert.That(entity.FindProperty("FaceUnit"), Is.Not.Null);
-            Assert.That(entity.FindProperty("CurrencyId"), Is.Not.Null);
-        });
     }
 
     [TestCase("Popo.Storage.Entities.Moex.MoexBondSecurityEntity", "SecId", "BoardId")]

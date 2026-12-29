@@ -1,5 +1,5 @@
 using Popo.Portfolio.Models;
-using Popo.Recommendations.Models;
+using Popo.Monitoring.Models;
 using NUnit.Framework;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Routing;
@@ -112,19 +112,6 @@ public sealed class PageApiContractTests
             Assert.That(result.Declines, Is.Empty);
             Assert.That(result.Increases, Is.Empty);
             Assert.That(result.Turnovers, Is.Empty);
-        });
-    }
-
-    [Test]
-    public void CashRecommendationsPageResponse_ContainsPresetsAndCurrencyFilters()
-    {
-        var response = new CashRecommendationsPageResponse([], ["RUB"], ["RUB", "USD"]);
-
-        Assert.Multiple(() =>
-        {
-            Assert.That(response.Presets, Is.Empty);
-            Assert.That(response.TradingCurrencies, Is.EqualTo(new[] { "RUB" }));
-            Assert.That(response.FaceUnits, Is.EqualTo(new[] { "RUB", "USD" }));
         });
     }
 

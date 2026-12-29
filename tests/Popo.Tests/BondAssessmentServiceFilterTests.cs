@@ -1,12 +1,12 @@
 using Popo.MarketData.Persistence;
 using Popo.MarketData;
 using Popo.Core.Enums;
-using Popo.Recommendations.Persistence;
+using Popo.Monitoring.Persistence;
 using Popo.MarketData.Bonds;
 using Popo.Core.Common;
 using Popo.MarketData.Contracts.Iss;
 using Popo.MarketData.HttpClients;
-using Popo.Recommendations;
+using Popo.Monitoring;
 using NUnit.Framework;
 
 namespace Popo.Tests;
@@ -173,13 +173,13 @@ public sealed class BondAssessmentServiceFilterTests
         });
     }
 
-    private static InvestmentStrategySettings Settings() => new(
+    private static RecommendationMonitorSettings Settings() => new(
         CreditRating.D, null, null, 0d, 0, 100d, 0d);
 
     private static async Task<BondAssessment> AssessAsync(
         int maturityDays,
         int? offerDays = null,
-        InvestmentStrategySettings? settings = null,
+        RecommendationMonitorSettings? settings = null,
         Func<BondSecurityDto, BondSecurityDto>? transformSecurity = null,
         Func<BondYieldSchedule, BondYieldSchedule?>? transformSchedule = null,
         ICashFlowProvider? fallbackProvider = null)

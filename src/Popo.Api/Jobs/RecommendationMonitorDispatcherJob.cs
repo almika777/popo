@@ -3,7 +3,7 @@ using Hangfire.Common;
 using Hangfire.Server;
 using Hangfire.States;
 using Popo.Api.Jobs.Jobs;
-using Popo.Recommendations.Jobs;
+using Popo.Monitoring.Jobs;
 
 namespace Popo.Api.Jobs;
 
